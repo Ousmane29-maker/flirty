@@ -1,0 +1,83 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Flirty | Trouvez votre partenaire idéal{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('../assets/styles/landing.css') }}">
+{% endblock %}
+
+{% block body %}
+
+{# NAVBAR #}
+<header class="navbar">
+    <div class="container">
+        <a href="/" class="logo">Flirty<span class = "text-primary">.</span></a>
+        <nav>
+            <a href="/login" class="nav-link">Connexion</a>
+            <a href="/register" class="btn btn-main">S'inscrire</a>
+        </nav>
+    </div>
+</header>
+
+{# HERO #}
+<section class="hero">
+    <div class="container">
+        <h1>L'amour n'est pas un hasard, <br><span class="text-gradient">c'est une connexion.</span></h1>
+        <p>Rejoignez Flirty et rencontrez des personnes qui partagent réellement votre univers.</p>
+        <a href="/register" class=" btn btn-main">Créer mon profil gratuitement</a>
+    </div>
+</section>
+
+{# FEATURES #}
+<section class="features">
+    <div class="container">
+        <div class="section-title">
+            <h2>Pourquoi <span class="text-gradient">Flirty</span> ?</h2>
+            <p>Une expérience de rencontre pensée pour de vraies connexions.</p>
+        </div>
+        
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                </div>
+                <h3>Matching intelligent</h3>
+                <p>Trouvez des profils vraiment compatibles avec vos centres d'intérêt.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                </div>
+                <h3>100% sécurisé</h3>
+                <p>Tous les profils sont vérifiés. Vos données sont protégées.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                </div>
+                <h3>Chat en direct</h3>
+                <p>Démarrez des conversations naturelles et authentiques.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+{# CTA #}
+<section class="cta">
+    <div class="container">
+        <h2>Prêt à trouver votre moitié ?</h2>
+        <p>Rejoignez des milliers de célibataires dès maintenant.</p>
+        <a href="/register" class="btn btn-white">Créer mon compte</a>
+    </div>
+</section>
+
+{% endblock %}
