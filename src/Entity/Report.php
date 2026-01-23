@@ -35,8 +35,6 @@ class Report
     #[ORM\JoinColumn(nullable: false)]
     private ?User $concern = null;
 
-    #[ORM\ManyToOne(inversedBy: 'reports')]
-    private ?Conversation $conversation = null;
 
     public function getId(): ?int
     {
@@ -115,15 +113,4 @@ class Report
         return $this;
     }
 
-    public function getConversation(): ?Conversation
-    {
-        return $this->conversation;
-    }
-
-    public function setConversation(?Conversation $conversation): static
-    {
-        $this->conversation = $conversation;
-
-        return $this;
-    }
 }
