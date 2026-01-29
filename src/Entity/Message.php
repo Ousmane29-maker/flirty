@@ -24,9 +24,9 @@ class Message
     #[ORM\JoinColumn(nullable: false)]
     private ?conversation $conversation = null;
 
-    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\ManyToOne(targetEntity: RegisteredUser::class)]
     #[ORM\JoinColumn(nullable: false)]
-    private ?User $author = null;
+    private ?RegisteredUser $author = null;
 
     public function getId(): ?int
     {
@@ -69,12 +69,12 @@ class Message
         return $this;
     }
 
-    public function getAuthor(): ?User
+    public function getAuthor(): ?RegisteredUser
     {
         return $this->author;
     }
 
-    public function setAuthor(?User $author): static
+    public function setAuthor(?RegisteredUser $author): static
     {
         $this->author = $author;
         return $this;

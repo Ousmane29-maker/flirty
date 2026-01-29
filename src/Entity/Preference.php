@@ -31,7 +31,7 @@ class Preference
 
     #[ORM\OneToOne(inversedBy: 'preference', cascade: ['persist', 'remove'])]
     #[ORM\JoinColumn(nullable: false)]
-    private ?user $user = null;
+    private ?RegisteredUser $user = null;
 
     public function getId(): ?int
     {
@@ -98,12 +98,12 @@ class Preference
         return $this;
     }
 
-    public function getUser(): ?user
+    public function getUser(): ?RegisteredUser
     {
         return $this->user;
     }
 
-    public function setUser(user $user): static
+    public function setUser(RegisteredUser $user): static
     {
         $this->user = $user;
 

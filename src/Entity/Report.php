@@ -29,11 +29,11 @@ class Report
 
     #[ORM\ManyToOne(inversedBy: 'reports')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?User $transmitter = null;
+    private ?RegisteredUser $transmitter = null;
 
     #[ORM\ManyToOne(inversedBy: 'reports')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?User $concern = null;
+    private ?RegisteredUser $concern = null;
 
 
     public function getId(): ?int
@@ -89,24 +89,24 @@ class Report
         return $this;
     }
 
-    public function getTransmitter(): ?User
+    public function getTransmitter(): ?RegisteredUser
     {
         return $this->transmitter;
     }
 
-    public function setTransmitter(?User $transmitter): static
+    public function setTransmitter(?RegisteredUser $transmitter): static
     {
         $this->transmitter = $transmitter;
 
         return $this;
     }
 
-    public function getConcern(): ?User
+    public function getConcern(): ?RegisteredUser
     {
         return $this->concern;
     }
 
-    public function setConcern(?User $concern): static
+    public function setConcern(?RegisteredUser $concern): static
     {
         $this->concern = $concern;
 

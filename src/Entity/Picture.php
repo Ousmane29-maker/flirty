@@ -14,7 +14,7 @@ class Picture
     private ?int $id = null;
 
     #[ORM\ManyToOne(inversedBy: 'pictures')]
-    private ?user $user = null;
+    private ?RegisteredUser $user = null;
 
     #[ORM\Column(length: 255)]
     private ?string $path = null;
@@ -24,12 +24,12 @@ class Picture
         return $this->id;
     }
 
-    public function getUser(): ?user
+    public function getUser(): ?RegisteredUser
     {
         return $this->user;
     }
 
-    public function setUser(?user $user): static
+    public function setUser(?RegisteredUser $user): static
     {
         $this->user = $user;
 

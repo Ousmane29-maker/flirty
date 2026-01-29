@@ -8,7 +8,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: ModeratorRepository::class)]
-class Moderator extends Person
+class Moderator extends User
 {
     /**
      * @var Collection<int, document>

@@ -2,366 +2,136 @@
 
 namespace App\Entity;
 
-use App\Enum\Gender;
-use App\Repository\UserRepository;
-use Doctrine\Common\Collections\ArrayCollection;
-use Doctrine\Common\Collections\Collection;
-use Doctrine\DBAL\Types\Types;
+use App\Repository\RegisteredUserRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
 
-#[ORM\Entity(repositoryClass: UserRepository::class)]
-#[ORM\Table(name: "user")]
-class User extends Person
+#[ORM\Entity(repositoryClass: RegisteredUserRepository::class)]
+#[ORM\InheritanceType("JOINED")]
+#[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
+#[ORM\DiscriminatorMap([
+    "registeredUser" => RegisteredUser::class,
+    "moderator" => Moderator::class,
+    "unregisteredUser" => UnregisteredUser::class,
+])]
+class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\Column(length: 180)]
+    private ?string $email = null;
+
+    /**
+     * @var list<string> The user roles
+     */
+    #[ORM\Column]
+    private array $roles = [];
+
+    /**
+     * @var string The hashed password
+     */
+    #[ORM\Column]
+    private ?string $password = null;
 
     #[ORM\Column(length: 255)]
-    private ?string $status = null;
-
-    #[ORM\Column(enumType: Gender::class)]
-    private ?Gender $gender = null;
-
-    #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
-    private ?\DateTime $birth_date = null;
-
-    #[ORM\Column(length: 255, nullable: true)]
-    private ?string $city = null;
-
-    #[ORM\Column(length: 255, nullable: true)]
-    private ?string $neighborhood = null;
-
-    #[ORM\Column(type: Types::TEXT, nullable: true)]
-    private ?string $presentation = null;
-
-    #[ORM\Column(options: ['default' => true])]
-    private bool $visible = true;
-
-    /**
-     * @var Collection<int, Picture>
-     */
-    #[ORM\OneToMany(targetEntity: Picture::class, mappedBy: 'user')]
-    private Collection $pictures;
-
-    #[ORM\OneToOne(mappedBy: 'user', cascade: ['persist', 'remove'])]
-    private ?Preference $preference = null;
-
-    /**
-     * @var Collection<int, Conversation>
-     */
-    #[ORM\OneToMany(targetEntity: Conversation::class, mappedBy: 'user1')]
-    private Collection $conversations;
-
-    /**
-     * @var Collection<int, Report>
-     */
-    #[ORM\OneToMany(targetEntity: Report::class, mappedBy: 'transmitter')]
-    private Collection $reports;
-
-    /**
-     * @var Collection<int, CenterOfInterest>
-     */
-    #[ORM\ManyToMany(targetEntity: CenterOfInterest::class, inversedBy: 'users')]
-    #[ORM\JoinTable(name: 'user_center_of_interest')]
-    private Collection $centerOfInterests;
-
-    /**
-     * @var Collection<int, MutualLike>
-     */
-    #[ORM\OneToMany(targetEntity: MutualLike::class, mappedBy: 'user1')]
-    private Collection $mutualLikes;
-
-    /**
-     * @var Collection<int, ShowInterest>
-     */
-    #[ORM\OneToMany(targetEntity: ShowInterest::class, mappedBy: 'fromUser', orphanRemoval: true)]
-    private Collection $showInterests;
+    private ?string $pseudo = null;
 
 
-
-    public function __construct()
+    public function getId(): ?int
     {
-        $this->pictures = new ArrayCollection();
-        $this->conversations = new ArrayCollection();
-        $this->reports = new ArrayCollection();
-        $this->centerOfInterests = new ArrayCollection();
-        $this->mutualLikes = new ArrayCollection();
-        $this->showInterests = new ArrayCollection();
+        return $this->id;
     }
 
-
-    public function getStatus(): ?string
+    public function getEmail(): ?string
     {
-        return $this->status;
+        return $this->email;
     }
 
-    public function setStatus(string $status): static
+    public function setEmail(string $email): static
     {
-        $this->status = $status;
-
-        return $this;
-    }
-
-    public function getGender(): ?Gender
-    {
-        return $this->gender;
-    }
-
-    public function setGender(?Gender $gender): static
-    {
-        $this->gender = $gender;
-
-        return $this;
-    }
-
-    public function getBirthDate(): ?\DateTime
-    {
-        return $this->birth_date;
-    }
-
-    public function setBirthDate(?\DateTime $birth_date): static
-    {
-        $this->birth_date = $birth_date;
-
-        return $this;
-    }
-
-    public function getCity(): ?string
-    {
-        return $this->city;
-    }
-
-    public function setCity(?string $city): static
-    {
-        $this->city = $city;
-
-        return $this;
-    }
-
-    public function getNeighborhood(): ?string
-    {
-        return $this->neighborhood;
-    }
-
-    public function setNeighborhood(?string $neighborhood): static
-    {
-        $this->neighborhood = $neighborhood;
-
-        return $this;
-    }
-
-    public function getPresentation(): ?string
-    {
-        return $this->presentation;
-    }
-
-    public function setPresentation(?string $presentation): static
-    {
-        $this->presentation = $presentation;
-
-        return $this;
-    }
-
-    public function isVisible(): bool
-    {
-        return $this->visible;
-    }
-
-    public function setVisible(bool $visible): static
-    {
-        $this->visible = $visible;
+        $this->email = $email;
 
         return $this;
     }
 
     /**
-     * @return Collection<int, Picture>
+     * A visual identifier that represents this user.
+     *
+     * @see UserInterface
      */
-    public function getPictures(): Collection
+    public function getUserIdentifier(): string
     {
-        return $this->pictures;
+        return (string) $this->email;
     }
 
-    public function addPicture(Picture $picture): static
+    /**
+     * @see UserInterface
+     */
+    public function getRoles(): array
     {
-        if (!$this->pictures->contains($picture)) {
-            $this->pictures->add($picture);
-            $picture->setUser($this);
-        }
+        $roles = $this->roles;
+        // guarantee every user at least has ROLE_USER
+        $roles[] = 'ROLE_USER';
 
-        return $this;
+        return array_unique($roles);
     }
 
-    public function removePicture(Picture $picture): static
+    /**
+     * @param list<string> $roles
+     */
+    public function setRoles(array $roles): static
     {
-        if ($this->pictures->removeElement($picture)) {
-            // set the owning side to null (unless already changed)
-            if ($picture->getUser() === $this) {
-                $picture->setUser(null);
-            }
-        }
-
-        return $this;
-    }
-
-    public function getPreference(): ?Preference
-    {
-        return $this->preference;
-    }
-
-    public function setPreference(Preference $preference): static
-    {
-        // set the owning side of the relation if necessary
-        if ($preference->getUser() !== $this) {
-            $preference->setUser($this);
-        }
-
-        $this->preference = $preference;
+        $this->roles = $roles;
 
         return $this;
     }
 
     /**
-     * @return Collection<int, Conversation>
+     * @see PasswordAuthenticatedUserInterface
      */
-    public function getConversations(): Collection
+    public function getPassword(): ?string
     {
-        return $this->conversations;
+        return $this->password;
     }
 
-    public function addConversation(Conversation $conversation): static
+    public function setPassword(string $password): static
     {
-        if (!$this->conversations->contains($conversation)) {
-            $this->conversations->add($conversation);
-        }
-        return $this;
-    }
-
-    public function removeConversation(Conversation $conversation): static
-    {
-        if ($this->conversations->removeElement($conversation)) {
-            // set the owning side to null (unless already changed)
-            if ($conversation->getUser1() === $this) {
-                $conversation->setUser1(null);
-            }
-            if ($conversation->getUser2() === $this) {
-                $conversation->setUser2(null);
-            }
-        }
+        $this->password = $password;
 
         return $this;
     }
 
     /**
-     * @return Collection<int, Report>
+     * Ensure the session doesn't contain actual password hashes by CRC32C-hashing them, as supported since Symfony 7.3.
      */
-    public function getReports(): Collection
+    public function __serialize(): array
     {
-        return $this->reports;
+        $data = (array) $this;
+        $data["\0".self::class."\0password"] = hash('crc32c', $this->password);
+
+        return $data;
     }
 
-    public function addReport(Report $report): static
+    #[\Deprecated]
+    public function eraseCredentials(): void
     {
-        if (!$this->reports->contains($report)) {
-            $this->reports->add($report);
-            $report->setTransmitter($this);
-        }
+        // @deprecated, to be removed when upgrading to Symfony 8
+    }
+
+    public function getPseudo(): ?string
+    {
+        return $this->pseudo;
+    }
+
+    public function setPseudo(string $pseudo): static
+    {
+        $this->pseudo = $pseudo;
 
         return $this;
     }
-
-    public function removeReport(Report $report): static
-    {
-        if ($this->reports->removeElement($report)) {
-            // set the owning side to null (unless already changed)
-            if ($report->getTransmitter() === $this) {
-                $report->setTransmitter(null);
-            }
-        }
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, CenterOfInterest>
-     */
-    public function getCenterOfInterests(): Collection
-    {
-        return $this->centerOfInterests;
-    }
-
-    public function addCenterOfInterest(CenterOfInterest $centerOfInterest): static
-    {
-        if (!$this->centerOfInterests->contains($centerOfInterest)) {
-            $this->centerOfInterests->add($centerOfInterest);
-        }
-        return $this;
-    }
-
-    public function removeCenterOfInterest(CenterOfInterest $centerOfInterest): static
-    {
-        $this->centerOfInterests->removeElement($centerOfInterest);
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, MutualLike>
-     */
-    public function getMutualLikes(): Collection
-    {
-        return $this->mutualLikes;
-    }
-
-    public function addMutualLike(MutualLike $mutualLike): static
-    {
-        if (!$this->mutualLikes->contains($mutualLike)) {
-            $this->mutualLikes->add($mutualLike);
-            $mutualLike->setUser1($this);
-        }
-
-        return $this;
-    }
-
-    public function removeMutualLike(MutualLike $mutualLike): static
-    {
-        if ($this->mutualLikes->removeElement($mutualLike)) {
-            // set the owning side to null (unless already changed)
-            if ($mutualLike->getUser1() === $this) {
-                $mutualLike->setUser1(null);
-            }
-        }
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, ShowInterest>
-     */
-    public function getShowInterests(): Collection
-    {
-        return $this->showInterests;
-    }
-
-    public function addShowInterest(ShowInterest $showInterest): static
-    {
-        if (!$this->showInterests->contains($showInterest)) {
-            $this->showInterests->add($showInterest);
-            $showInterest->setFromUser($this);
-        }
-
-        return $this;
-    }
-
-    public function removeShowInterest(ShowInterest $showInterest): static
-    {
-        if ($this->showInterests->removeElement($showInterest)) {
-            // set the owning side to null (unless already changed)
-            if ($showInterest->getFromUser() === $this) {
-                $showInterest->setFromUser(null);
-            }
-        }
-
-        return $this;
-    }
-
-
 
 }

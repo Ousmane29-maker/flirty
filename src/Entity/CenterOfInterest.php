@@ -20,9 +20,9 @@ class CenterOfInterest
     private ?string $name = null;
 
     /**
-     * @var Collection<int, User>
+     * @var Collection<int, RegisteredUser>
      */
-    #[ORM\ManyToMany(targetEntity: User::class, mappedBy: 'centerOfInterests')]
+    #[ORM\ManyToMany(targetEntity: RegisteredUser::class, mappedBy: 'centerOfInterests')]
     private Collection $users;
 
     public function __construct()
@@ -48,14 +48,14 @@ class CenterOfInterest
     }
 
     /**
-     * @return Collection<int, User>
+     * @return Collection<int, RegisteredUser>
      */
     public function getUsers(): Collection
     {
         return $this->users;
     }
 
-    public function addUser(User $user): static
+    public function addUser(RegisteredUser $user): static
     {
         if (!$this->users->contains($user)) {
             $this->users->add($user);
@@ -64,7 +64,7 @@ class CenterOfInterest
         return $this;
     }
 
-    public function removeUser(User $user): static
+    public function removeUser(RegisteredUser $user): static
     {
         if ($this->users->removeElement($user)) {
             $user->removeCenterOfInterest($this);

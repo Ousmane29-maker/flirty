@@ -3,14 +3,14 @@
 namespace App\Repository;
 
 use App\Entity\Moderator;
-use App\Entity\Person;
+use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
  * @extends ServiceEntityRepository<Moderator>
  */
-class ModeratorRepository extends Person
+class ModeratorRepository extends User
 {
     public function __construct(ManagerRegistry $registry)
     {

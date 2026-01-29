@@ -17,11 +17,11 @@ class ShowInterest
 
     #[ORM\ManyToOne(inversedBy: 'showInterests')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?User $fromUser = null;
+    private ?RegisteredUser $fromUser = null;
 
     #[ORM\ManyToOne(inversedBy: 'showInterests')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?User $toUser = null;
+    private ?RegisteredUser $toUser = null;
 
 
     public function getId(): ?int
@@ -29,24 +29,24 @@ class ShowInterest
         return $this->id;
     }
 
-    public function getFromUser(): ?User
+    public function getFromUser(): ?RegisteredUser
     {
         return $this->fromUser;
     }
 
-    public function setFromUser(?User $fromUser): static
+    public function setFromUser(?RegisteredUser $fromUser): static
     {
         $this->fromUser = $fromUser;
 
         return $this;
     }
 
-    public function getToUser(): ?User
+    public function getToUser(): ?RegisteredUser
     {
         return $this->toUser;
     }
 
-    public function setToUser(?User $toUser): static
+    public function setToUser(?RegisteredUser $toUser): static
     {
         $this->toUser = $toUser;
 
