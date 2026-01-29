@@ -1,6 +1,16 @@
 /* public/css/landing.css */
 /* Homepage specific styles ONLY */
 
+/* Masquer la barre de défilement */
+html {
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE 10+ */
+}
+
+html::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Opera */
+}
+
 /* HERO */
 .hero {
     background: linear-gradient(135deg, var(--primary-light) 0%, var(--accent-light) 100%);
@@ -60,12 +70,12 @@
 }
 
 .feature-icon svg {
-    transition: var(--transition); 
+    transition: var(--transition);
 }
 
 .feature-card:hover .feature-icon svg {
     transform: scale(1.1) rotate(5deg);
-    stroke: var(--primary-dark); 
+    stroke: var(--primary-dark);
 }
 
 .feature-card h3 {
@@ -103,15 +113,15 @@
     .hero h1 {
         font-size: 32px;
     }
-    
+
     .hero p {
         font-size: 16px;
     }
-    
+
     .features-grid {
         grid-template-columns: 1fr;
     }
-    
+
     .cta h2 {
         font-size: 28px;
     }
