@@ -11,15 +11,15 @@ use Doctrine\ORM\Mapping as ORM;
 class Moderator extends User
 {
     /**
-     * @var Collection<int, document>
+     * @var Collection<int, Document>
      */
-    #[ORM\OneToMany(targetEntity: document::class, mappedBy: 'moderator')]
+    #[ORM\OneToMany(targetEntity: Document::class, mappedBy: 'moderator')]
     private Collection $verifDoc;
 
     /**
-     * @var Collection<int, report>
+     * @var Collection<int, Report>
      */
-    #[ORM\OneToMany(targetEntity: report::class, mappedBy: 'moderator')]
+    #[ORM\OneToMany(targetEntity: Report::class, mappedBy: 'moderator')]
     private Collection $reportTreatment;
 
     public function __construct()
@@ -29,14 +29,14 @@ class Moderator extends User
     }
 
     /**
-     * @return Collection<int, document>
+     * @return Collection<int, Document>
      */
     public function getVerifDoc(): Collection
     {
         return $this->verifDoc;
     }
 
-    public function addVerifDoc(document $verifDoc): static
+    public function addVerifDoc(Document $verifDoc): static
     {
         if (!$this->verifDoc->contains($verifDoc)) {
             $this->verifDoc->add($verifDoc);
@@ -46,7 +46,7 @@ class Moderator extends User
         return $this;
     }
 
-    public function removeVerifDoc(document $verifDoc): static
+    public function removeVerifDoc(Document $verifDoc): static
     {
         if ($this->verifDoc->removeElement($verifDoc)) {
             // set the owning side to null (unless already changed)
@@ -59,14 +59,14 @@ class Moderator extends User
     }
 
     /**
-     * @return Collection<int, report>
+     * @return Collection<int, Report>
      */
     public function getReportTreatment(): Collection
     {
         return $this->reportTreatment;
     }
 
-    public function addReportTreatment(report $reportTreatment): static
+    public function addReportTreatment(Report $reportTreatment): static
     {
         if (!$this->reportTreatment->contains($reportTreatment)) {
             $this->reportTreatment->add($reportTreatment);
@@ -76,7 +76,7 @@ class Moderator extends User
         return $this;
     }
 
-    public function removeReportTreatment(report $reportTreatment): static
+    public function removeReportTreatment(Report $reportTreatment): static
     {
         if ($this->reportTreatment->removeElement($reportTreatment)) {
             // set the owning side to null (unless already changed)

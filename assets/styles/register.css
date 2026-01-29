@@ -4,12 +4,12 @@
 
 /* Masquer la barre de défilement */
 html {
-    scrollbar-width: none;          /* Firefox */
-    -ms-overflow-style: none;       /* IE 10+ */
+    scrollbar-width: none;
+    -ms-overflow-style: none;
 }
 
 html::-webkit-scrollbar {
-    display: none;                  /* Chrome, Safari, Opera */
+    display: none;
 }
 
 /* ============================= */
@@ -83,26 +83,6 @@ html::-webkit-scrollbar {
     gap: 18px;
 }
 
-/* Symfony form rows */
-.registration-card form > div {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-}
-
-.registration-card form > div.registrationForm_agreeTerms {
-    flex-direction: row;
-    align-items: center;
-    width: auto;
-}
-
-
-.registration-card form > div:has(.form-check) {
-    flex-direction: row;
-    align-items: center;
-    width: auto;
-}
-
 /* Labels */
 .registration-card label {
     font-weight: 600;
@@ -135,23 +115,6 @@ html::-webkit-scrollbar {
 /* ============================= */
 /* CHECKBOX */
 /* ============================= */
-
-.registration-card .form-check {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.registration-card .form-check label {
-    font-size: 14px;
-    font-weight: 400;
-    color: var(--gray);
-    margin: 0;
-    cursor: pointer;
-    width: auto;
-    white-space: normal;
-}
-
 .registration-card input[type="checkbox"] {
     width: 20px;
     height: 20px;
@@ -160,13 +123,11 @@ html::-webkit-scrollbar {
     flex-shrink: 0;
 }
 
-.registration-card .form-check label a {
-    color: var(--primary);
-    text-decoration: underline;
-}
-
-.registration-card .form-check label a:hover {
-    color: var(--primary-dark);
+.registration-card form > div:has(input[type="checkbox"]) {
+    padding-top: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px; /* espace entre checkbox et label */
 }
 
 /* ============================= */
@@ -191,6 +152,11 @@ html::-webkit-scrollbar {
 /* ============================= */
 /* ERRORS */
 /* ============================= */
+.field-error {
+    color: var(--danger);
+    font-size: 13px;
+    margin-top: 4px;
+}
 
 .alert {
     padding: 14px 18px;
