@@ -115,6 +115,23 @@ html::-webkit-scrollbar {
 /* ============================= */
 /* CHECKBOX */
 /* ============================= */
+
+.checkbox-group {
+    display: flex;
+    flex-direction: column; 
+    gap: 5px;
+    padding-top: 10px;
+}
+
+.checkbox-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between; 
+    flex-direction: row-reverse; 
+    cursor: pointer;
+    gap: 15px;
+}
+
 .registration-card input[type="checkbox"] {
     width: 20px;
     height: 20px;
@@ -123,11 +140,22 @@ html::-webkit-scrollbar {
     flex-shrink: 0;
 }
 
-.registration-card form > div:has(input[type="checkbox"]) {
-    padding-top: 15px;
-    display: flex;
-    align-items: center;
-    gap: 10px; /* espace entre checkbox et label */
+.checkbox-wrapper label {
+    flex-grow: 1;
+    cursor: pointer;
+    margin-bottom: 0; 
+}
+
+.checkbox-group .error-message {
+    color: var(--danger);
+    font-size: 13px;
+    margin-top: 2px;
+}
+
+.checkbox-group ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
 }
 
 /* ============================= */
@@ -187,6 +215,20 @@ html::-webkit-scrollbar {
 
 .form-errors li {
     margin: 5px 0;
+}
+
+.registration-card .form-group ul,
+.checkbox-group ul {
+    list-style: none;
+    padding: 0;
+    margin: 5px 0 0 0;
+}
+
+.registration-card .form-group ul li,
+.checkbox-group ul li {
+    color: var(--danger);
+    font-size: 13px;
+    font-weight: 500;
 }
 
 /* ============================= */

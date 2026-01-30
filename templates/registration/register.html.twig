@@ -1,16 +1,15 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Register{% endblock %}
+{% block title %}Créer un compte{% endblock %}
 
 {% block stylesheets %}
     <link rel="stylesheet" href="{{ asset('../assets/styles/register.css') }}">
 {% endblock %}
 
 {% block body %}
-
     <header class="navbar">
         <div class="container">
-            <a href="/" class="logo">Flirty<span class = "text-primary">.</span></a>
+            <a href="/" class="logo">Flirty<span class="text-primary">.</span></a>
             <nav>
                 <a href="/login" class="btn-login">Connexion</a>
             </nav>
@@ -24,27 +23,52 @@
                     <div class="alert alert-danger" role="alert">{{ flash_error }}</div>
                 {% endfor %}
 
-                <h1>Register</h1>
+                <h1>Créer un compte</h1>
 
-                {{ form_errors(registrationForm) }}
-
-                {{ form_start(registrationForm, {'attr': {'enctype': 'multipart/form-data'}}) }}
-                    {{ form_row(registrationForm.email) }}
-                    {{ form_row(registrationForm.pseudo) }}
-                    {{ form_row(registrationForm.plainPassword, {
-                        label: 'Password'
+                {{ form_start(registrationForm, {'attr': {'enctype': 'multipart/form-data', 'id': 'registration-form', 'novalidate': 'novalidate'}}) }}
+    
+                <div class="form-group">
+                    {{ form_label(registrationForm.email, 'Adresse e-mail') }}
+                    {{ form_widget(registrationForm.email, {
+                        'attr': {
+                            'class': 'form-control', 
+                            'placeholder': 'exemple@mail.com'
+                        }
                     }) }}
+                    <div class="field-error">{{ form_errors(registrationForm.email) }}</div>
+                </div>
 
-                    {{ form_row(registrationForm.identityDocuments) }}
+                <div class="form-group">
+                    {{ form_label(registrationForm.pseudo, 'Pseudo') }}
+                    {{ form_widget(registrationForm.pseudo, {'attr': {'class': 'form-control', 'placeholder': 'Votre pseudo'}}) }}
+                    <div class="field-error">{{ form_errors(registrationForm.pseudo) }}</div>
+                </div>
 
-                     {{ form_row(registrationForm.agreeTerms) }}
+                <div class="form-group">
+                    {{ form_label(registrationForm.plainPassword, 'Mot de passe') }}
+                    {{ form_widget(registrationForm.plainPassword, {'attr': {'class': 'form-control'}}) }}
+                    <div class="field-error">{{ form_errors(registrationForm.plainPassword) }}</div>
+                </div>
 
-                    <button type="submit" class="btn">Register</button>
+                <div class="form-group">
+                    {{ form_label(registrationForm.identityDocuments, 'Pièces d\'identité') }}
+                    {{ form_widget(registrationForm.identityDocuments) }}
+                    <div class="field-error">{{ form_errors(registrationForm.identityDocuments) }}</div>
+                </div>
+
+                <div class="checkbox-group">
+                    <div class="checkbox-wrapper">
+                        {{ form_label(registrationForm.agreeTerms, 'J\'accepte les conditions d\'utilisation') }}
+                        {{ form_widget(registrationForm.agreeTerms) }}
+                    </div>
+                    <div class="field-error">
+                        {{ form_errors(registrationForm.agreeTerms) }}
+                    </div>
+                </div>
+
+                <button type="submit" class="btn">S'inscrire</button>
                 {{ form_end(registrationForm) }}
             </div>
         </div>
     </div>
-
 {% endblock %}
-
-
