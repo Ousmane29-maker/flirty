@@ -68,6 +68,7 @@ class RegistrationController extends AbstractController
 
             $mailer->send($email);
 
+            $this->addFlash('success', 'Votre inscription a bien été prise en compte ! Un email de confirmation vous a été envoyé.');
             return $this->redirectToRoute('app_home_page');
         }
 
