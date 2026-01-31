@@ -47,6 +47,7 @@ html::-webkit-scrollbar {
         var(--primary-light) 0%,
         var(--accent-light) 100%
     );
+    padding: 40px 0;
 }
 
 .registration-container {
@@ -118,7 +119,7 @@ html::-webkit-scrollbar {
 
 .checkbox-group {
     display: flex;
-    flex-direction: column; 
+    flex-direction: column;
     gap: 5px;
     padding-top: 10px;
 }
@@ -126,8 +127,8 @@ html::-webkit-scrollbar {
 .checkbox-wrapper {
     display: flex;
     align-items: center;
-    justify-content: space-between; 
-    flex-direction: row-reverse; 
+    justify-content: space-between;
+    flex-direction: row-reverse;
     cursor: pointer;
     gap: 15px;
 }
@@ -143,7 +144,7 @@ html::-webkit-scrollbar {
 .checkbox-wrapper label {
     flex-grow: 1;
     cursor: pointer;
-    margin-bottom: 0; 
+    margin-bottom: 0;
 }
 
 .checkbox-group .error-message {
@@ -176,7 +177,7 @@ html::-webkit-scrollbar {
     transform: translateY(-2px);
     box-shadow: var(--shadow-md);
 }
- 
+
 
 /* Container du champ fichier */
 .file-upload-wrapper {
@@ -202,7 +203,7 @@ html::-webkit-scrollbar {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 30px 20px;
+    padding: 0 20px;
     border: 2px dashed darkgray;
     border-radius: var(--radius-sm);
     background: #f9f9f9;
@@ -216,8 +217,7 @@ html::-webkit-scrollbar {
 }
 
 .file-custom-label .icon {
-    font-size: 2rem;
-    margin-bottom: 10px;
+    font-size: 1.6rem;
 }
 
 .file-custom-label .text {
@@ -228,7 +228,8 @@ html::-webkit-scrollbar {
 .file-custom-label .subtext {
     font-size: 0.8rem;
     color: var(--gray);
-    margin-top: 5px;
+    margin-top: 3px;
+    margin-bottom: 3px;
 }
 
 .file-input:focus + .file-custom-label {
@@ -314,6 +315,37 @@ html::-webkit-scrollbar {
     color: var(--primary-dark);
     text-decoration: underline;
 }
+
+
+/* Style des documents  */
+
+.file-list {
+    margin-top: 10px;
+    padding: 0;
+    list-style: none;
+}
+
+.file-list li {
+    display: flex;
+    justify-content: space-between;
+    background: #f3f3f3;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.file-list button {
+    background: none;
+    border: none;
+    color: var(--danger);
+    cursor: pointer;
+    font-size: 14px;
+}
+
+
+
+
 
 /* ============================= */
 /* RESPONSIVE */

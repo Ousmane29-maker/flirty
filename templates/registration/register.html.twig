@@ -6,6 +6,11 @@
     <link rel="stylesheet" href="{{ asset('../assets/styles/register.css') }}">
 {% endblock %}
 
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('../assets/scripts/registration.js') }}"></script>
+{% endblock %}
+
 {% block body %}
     <header class="navbar">
         <div class="container">
@@ -26,12 +31,12 @@
                 <h1>Créer un compte</h1>
 
                 {{ form_start(registrationForm, {'attr': {'enctype': 'multipart/form-data', 'id': 'registration-form', 'novalidate': 'novalidate'}}) }}
-    
+
                 <div class="form-group">
                     {{ form_label(registrationForm.email, 'Adresse e-mail') }}
                     {{ form_widget(registrationForm.email, {
                         'attr': {
-                            'class': 'form-control', 
+                            'class': 'form-control',
                             'placeholder': 'exemple@mail.com'
                         }
                     }) }}
@@ -52,8 +57,9 @@
 
                 <div class="form-group">
                     {{ form_label(registrationForm.identityDocuments, 'Pièces d\'identité') }}
-                    
+
                     <div class="file-upload-wrapper">
+                        <ul class="file-list" id="file-list"></ul>
                         {{ form_widget(registrationForm.identityDocuments, {
                             'attr': {'class': 'file-input'}
                         }) }}
@@ -63,7 +69,7 @@
                             <span class="subtext">PDF, JPG ou PNG (max 5Mo)</span>
                         </label>
                     </div>
-                    
+
                     <div class="field-error">{{ form_errors(registrationForm.identityDocuments) }}</div>
                 </div>
 
@@ -84,8 +90,8 @@
     </div>
     <script>
         document.querySelector('.file-input').addEventListener('change', function(e) {
-            let fileName = e.target.files.length > 1 
-                ? e.target.files.length + ' fichiers sélectionnés' 
+            let fileName = e.target.files.length > 1
+                ? e.target.files.length + ' fichiers sélectionnés'
                 : e.target.files[0].name;
             document.querySelector('.file-custom-label .text').textContent = fileName;
             document.querySelector('.file-custom-label').style.borderColor = 'var(--primary)';

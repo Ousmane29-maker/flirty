@@ -5,7 +5,7 @@ namespace App\Controller;
 use App\Entity\UnregisteredUser;
 use App\Entity\User;
 use App\Form\RegistrationFormType;
-use App\Security\EmailVerifier;
+use Symfony\Component\Mailer\MailerInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -25,7 +25,7 @@ class RegistrationController extends AbstractController
     }
 
     #[Route('/register', name: 'app_register')]
-    public function register(Request $request, UserPasswordHasherInterface $userPasswordHasher, EntityManagerInterface $entityManager): Response
+    public function register(Request $request, UserPasswordHasherInterface $userPasswordHasher, EntityManagerInterface $entityManager, MailerInterface $mailer): Response
     {
         $user = new UnregisteredUser();
         $form = $this->createForm(RegistrationFormType::class, $user);
@@ -47,7 +47,7 @@ class RegistrationController extends AbstractController
             //         ->from(new Address('flirty@alwaysdata.net', 'Flirty Mail Bot'))
             //         ->to((string)$user->getEmail())
             //         ->subject('Please Confirm your Email')
-            //         ->htmlTemplate('registration/confirmation_email.html.twig')
+            //         ->htmlTemplate('registration/registration_confirmation.html.twig')
             // );
 
             // do anything else you need here, like send an email
@@ -58,6 +58,16 @@ class RegistrationController extends AbstractController
             if ($identityDocuments) {
                 $user->addIdentityDocuments($identityDocuments, $this->getParameter('uploads_directory'), $entityManager);
             }
+
+            // ENVOI EMAIL DE CONFIRMATION
+            $email = (new TemplatedEmail())
+                ->from(new Address('no-reply@flirty.fr', 'Flirty'))
+                ->to($user->getEmail())
+                ->subject('Votre inscription a bien été prise en compte')
+                ->htmlTemplate('registration/registration_confirmation.html.twig');
+
+            $mailer->send($email);
+
             return $this->redirectToRoute('app_home_page');
         }
 
