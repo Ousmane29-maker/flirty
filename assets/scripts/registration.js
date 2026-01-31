@@ -1,57 +1,46 @@
-document.addEventListener('DOMContentLoaded', () => {
-    const fileInput = document.querySelector('.file-input');
+
+let storedFiles = [];
+
+function renderFileList() {
     const fileList = document.getElementById('file-list');
     const labelText = document.querySelector('.file-custom-label .text');
+    const fileInput = document.querySelector('.file-input');
 
-    if (!fileInput || !fileList || !labelText) return;
+    if (!fileList || !labelText) return;
 
-    let storedFiles = [];
+    fileList.innerHTML = '';
+    storedFiles.forEach((file, index) => {
+        const li = document.createElement('li');
+        li.classList.add('file-item');
+        li.innerHTML = `${file.name} <button type="button" data-index="${index}" class="remove-file">✖</button>`;
+        fileList.appendChild(li);
+    });
 
-    // --- Mettre à jour l'input réel
-    function updateFileInput() {
+   
+    if (storedFiles.length === 0) labelText.textContent = "Choisir des fichiers ou glisser-déposer";
+    else if (storedFiles.length === 1) labelText.textContent = storedFiles[0].name;
+    else labelText.textContent = `${storedFiles.length} fichiers sélectionnés`;
+
+    if (fileInput) {
         const dataTransfer = new DataTransfer();
         storedFiles.forEach(file => dataTransfer.items.add(file));
         fileInput.files = dataTransfer.files;
     }
+}
 
-    // --- Mettre à jour le label
-    function updateFileLabel() {
-        if (storedFiles.length === 0) {
-            labelText.textContent = "Choisir des fichiers ou glisser-déposer";
-        } else if (storedFiles.length === 1) {
-            labelText.textContent = storedFiles[0].name;
-        } else {
-            labelText.textContent = `${storedFiles.length} fichiers sélectionnés`;
-        }
-    }
-
-    // --- Afficher la liste
-    function renderFileList() {
-        fileList.innerHTML = '';
-        storedFiles.forEach((file, index) => {
-            const li = document.createElement('li');
-            li.classList.add('file-item');
-            li.innerHTML = `
-                ${file.name} <button type="button" data-index="${index}" class="remove-file">✖</button>
-            `;
-            li.querySelector('.remove-file').addEventListener('click', () => {
-                storedFiles.splice(index, 1);
-                updateFileInput();
-                renderFileList();
-            });
-            fileList.appendChild(li);
-        });
-        updateFileLabel();
-        updateFileInput();
-    }
-
-    // --- Quand l'utilisateur sélectionne de nouveaux fichiers
-    fileInput.addEventListener('change', (e) => {
-        storedFiles = Array.from(e.target.files); // Remplacer complètement les fichiers
+//  DÉLÉGATION : On ecoute tout le doc
+document.addEventListener('change', (e) => {
+    if (e.target && e.target.classList.contains('file-input')) {
+        storedFiles = Array.from(e.target.files);
         renderFileList();
-    });
+    }
+});
 
-    // --- Initialiser le label et la liste
-    storedFiles = []; // Pas de persistance après une erreur
-    renderFileList();
+document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.remove-file');
+    if (btn) {
+        const index = btn.getAttribute('data-index');
+        storedFiles.splice(index, 1);
+        renderFileList();
+    }
 });

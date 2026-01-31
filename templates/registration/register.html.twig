@@ -88,15 +88,6 @@
             </div>
         </div>
     </div>
-    <script>
-        document.querySelector('.file-input').addEventListener('change', function(e) {
-            let fileName = e.target.files.length > 1
-                ? e.target.files.length + ' fichiers sélectionnés'
-                : e.target.files[0].name;
-            document.querySelector('.file-custom-label .text').textContent = fileName;
-            document.querySelector('.file-custom-label').style.borderColor = 'var(--primary)';
-        });
-    </script>
 
 {% endblock %}
 
