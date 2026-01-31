@@ -176,6 +176,64 @@ html::-webkit-scrollbar {
     transform: translateY(-2px);
     box-shadow: var(--shadow-md);
 }
+ 
+
+/* Container du champ fichier */
+.file-upload-wrapper {
+    position: relative;
+    width: 100%;
+    margin-top: 8px;
+    overflow: hidden;
+}
+
+
+.file-input {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 2;
+}
+
+
+.file-custom-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 20px;
+    border: 2px dashed darkgray;
+    border-radius: var(--radius-sm);
+    background: #f9f9f9;
+    transition: var(--transition);
+    text-align: center;
+}
+
+.file-upload-wrapper:hover .file-custom-label {
+    border-color: var(--primary);
+    background: var(--primary-light);
+}
+
+.file-custom-label .icon {
+    font-size: 2rem;
+    margin-bottom: 10px;
+}
+
+.file-custom-label .text {
+    font-weight: 600;
+    color: var(--dark);
+}
+
+.file-custom-label .subtext {
+    font-size: 0.8rem;
+    color: var(--gray);
+    margin-top: 5px;
+}
+
+.file-input:focus + .file-custom-label {
+    outline: 2px solid var(--primary);
+}
 
 /* ============================= */
 /* ERRORS */

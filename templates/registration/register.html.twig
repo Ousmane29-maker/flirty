@@ -52,7 +52,18 @@
 
                 <div class="form-group">
                     {{ form_label(registrationForm.identityDocuments, 'Pièces d\'identité') }}
-                    {{ form_widget(registrationForm.identityDocuments) }}
+                    
+                    <div class="file-upload-wrapper">
+                        {{ form_widget(registrationForm.identityDocuments, {
+                            'attr': {'class': 'file-input'}
+                        }) }}
+                        <label for="{{ registrationForm.identityDocuments.vars.id }}" class="file-custom-label">
+                            <span class="icon">📁</span>
+                            <span class="text">Choisir des fichiers ou glisser-déposer</span>
+                            <span class="subtext">PDF, JPG ou PNG (max 5Mo)</span>
+                        </label>
+                    </div>
+                    
                     <div class="field-error">{{ form_errors(registrationForm.identityDocuments) }}</div>
                 </div>
 
@@ -71,4 +82,15 @@
             </div>
         </div>
     </div>
+    <script>
+        document.querySelector('.file-input').addEventListener('change', function(e) {
+            let fileName = e.target.files.length > 1 
+                ? e.target.files.length + ' fichiers sélectionnés' 
+                : e.target.files[0].name;
+            document.querySelector('.file-custom-label .text').textContent = fileName;
+            document.querySelector('.file-custom-label').style.borderColor = 'var(--primary)';
+        });
+    </script>
+
 {% endblock %}
+
