@@ -5,8 +5,8 @@
         <title>{% block title %} {% endblock %}</title>
         <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/favicon.ico') }}">
         <link rel="stylesheet" href="{{ asset('../assets/styles/theme.css') }}">
-        <link rel="stylesheet" href="{{ asset('../assets/styles/components.css') }}"> 
-    
+        <link rel="stylesheet" href="{{ asset('../assets/styles/components.css') }}">
+
         {% block stylesheets %}
         {% endblock %}
 
@@ -14,9 +14,9 @@
             {% block importmap %}{{ importmap('app') }}{% endblock %}
         {% endblock %}
     </head>
-    
+
     <body>
-        <div class="container mt-2">
+        <div class="flash-container">
             {% for label, messages in app.flashes %}
                 {% for message in messages %}
                     <div class="alert alert-{{ label }} alert-dismissible fade show" role="alert">
@@ -27,44 +27,62 @@
         </div>
         {% block body %}{% endblock %}
 
-    </body>
+        <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <h3>Flirty<span class="text-primary">.</span></h3>
+                    <p>La plateforme de rencontres authentiques.</p>
+                </div>
 
-    <footer class="footer">
-    <div class="container">
-        <div class="footer-content">
-            <div class="footer-brand">
-                <h3>Flirty<span class="text-primary">.</span></h3>
-                <p>La plateforme de rencontres authentiques.</p>
+                <div class="footer-section">
+                    <h4>Produit</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Fonctionnalités</a></li>
+                        <li><a href="#">Tarifs</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h4>Entreprise</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">À propos</a></li>
+                        <li><a href="#">Contact</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h4>Légal</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Confidentialité</a></li>
+                        <li><a href="#">CGU</a></li>
+                    </ul>
+                </div>
             </div>
-            
-            <div class="footer-section">
-                <h4>Produit</h4>
-                <ul class="footer-links">
-                    <li><a href="#">Fonctionnalités</a></li>
-                    <li><a href="#">Tarifs</a></li>
-                </ul>
-            </div>
-            
-            <div class="footer-section">
-                <h4>Entreprise</h4>
-                <ul class="footer-links">
-                    <li><a href="#">À propos</a></li>
-                    <li><a href="#">Contact</a></li>
-                </ul>
-            </div>
-            
-            <div class="footer-section">
-                <h4>Légal</h4>
-                <ul class="footer-links">
-                    <li><a href="#">Confidentialité</a></li>
-                    <li><a href="#">CGU</a></li>
-                </ul>
+
+            <div class="footer-bottom">
+                <p>&copy; 2025 Flirty. Tous droits réservés.</p>
             </div>
         </div>
-        
-        <div class="footer-bottom">
-            <p>&copy; 2025 Flirty. Tous droits réservés.</p>
-        </div>
-    </div>
-    </footer>
+        </footer>
+
+        <script>
+            function initFlashMessages() {
+                const alerts = document.querySelectorAll('.flash-container .alert');
+
+                alerts.forEach(alert => {
+                    setTimeout(() => {
+                        alert.classList.add('fade-out');
+
+                        setTimeout(() => {
+                            alert.remove();
+                        }, 500);
+                    }, 5000);
+                });
+            }
+
+            document.addEventListener('turbo:load', initFlashMessages);
+            document.addEventListener('DOMContentLoaded', initFlashMessages);
+        </script>
+    </body>
 </html>

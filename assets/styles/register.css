@@ -232,9 +232,6 @@ html::-webkit-scrollbar {
     margin-bottom: 3px;
 }
 
-.file-input:focus + .file-custom-label {
-    outline: 2px solid var(--primary);
-}
 
 /* ============================= */
 /* ERRORS */
@@ -245,18 +242,6 @@ html::-webkit-scrollbar {
     margin-top: 4px;
 }
 
-.alert {
-    padding: 14px 18px;
-    border-radius: var(--radius-sm);
-    margin-bottom: 20px;
-    font-size: 14px;
-}
-
-.alert-danger {
-    background: #FEE;
-    color: var(--danger);
-    border-left: 4px solid var(--danger);
-}
 
 .form-errors {
     background: #FEE;
