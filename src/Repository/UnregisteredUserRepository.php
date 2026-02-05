@@ -2,9 +2,14 @@
 
 namespace App\Repository;
 
+use App\Entity\RegisteredUser;
 use App\Entity\UnregisteredUser;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * @extends ServiceEntityRepository<UnregisteredUser>
@@ -16,28 +21,61 @@ class UnregisteredUserRepository extends ServiceEntityRepository
         parent::__construct($registry, UnregisteredUser::class);
     }
 
-    //    /**
-    //     * @return UnregisteredUser[] Returns an array of UnregisteredUser objects
-    //     */
-    //    public function findByExampleField($value): array
-    //    {
-    //        return $this->createQueryBuilder('u')
-    //            ->andWhere('u.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->orderBy('u.id', 'ASC')
-    //            ->setMaxResults(10)
-    //            ->getQuery()
-    //            ->getResult()
-    //        ;
-    //    }
 
-    //    public function findOneBySomeField($value): ?UnregisteredUser
-    //    {
-    //        return $this->createQueryBuilder('u')
-    //            ->andWhere('u.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->getQuery()
-    //            ->getOneOrNullResult()
-    //        ;
-    //    }
+    public function findUsersWithDocuments(): array
+    {
+        return $this->createQueryBuilder('u')
+            ->leftJoin('u.documents', 'd')
+            ->addSelect('d')
+            ->orderBy('u.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+
+    /**
+     * Supprime le compte et les documents d'un utilisateur
+     */
+    public function deleteDocuments(UnregisteredUser $unregisteredUser): EntityManagerInterface
+    {
+        $em = $this->getEntityManager();
+        $filesystem = new Filesystem();
+
+        // Supprimer les documents
+        foreach ($unregisteredUser->getDocuments() as $document) {
+            $filePath = __DIR__ . '/../../public/uploads/' . $document->getPath();
+            if ($filesystem->exists($filePath)) {
+                $filesystem->remove($filePath);
+            }
+            $em->remove($document);
+        }
+
+        $em->remove($unregisteredUser);
+        $em->flush();
+
+        return $em;
+    }
+
+
+    /**
+     * Valide le compte d'un utilisateur et crée le RegisteredUser qui correspond
+     */
+    public function approveUser(UnregisteredUser $unregisteredUser): void
+    {
+        $em = $this->deleteDocuments($unregisteredUser);
+
+        // Création d’un RegisteredUser
+        $registeredUser = new RegisteredUser();
+        $registeredUser->setEmail($unregisteredUser->getEmail());
+        $registeredUser->setPseudo($unregisteredUser->getPseudo());
+        $registeredUser->setPassword($unregisteredUser->getPassword());
+        $registeredUser->setRoles(['USER']);
+        $registeredUser->setIsVerified(true);
+        $registeredUser->setStatus('active');
+
+        $em->persist($registeredUser);
+        $em->flush();
+    }
+
+
 }

@@ -64,7 +64,7 @@ class RegistrationController extends AbstractController
                 ->from(new Address('no-reply@flirty.fr', 'Flirty'))
                 ->to($user->getEmail())
                 ->subject('Votre inscription a bien été prise en compte')
-                ->htmlTemplate('registration/registration_confirmation.html.twig');
+                ->htmlTemplate('mail/registration_confirmation.html.twig');
 
             $mailer->send($email);
 

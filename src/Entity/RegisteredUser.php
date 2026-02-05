@@ -16,7 +16,7 @@ class RegisteredUser extends User
     #[ORM\Column(length: 255)]
     private ?string $status = null;
 
-    #[ORM\Column(enumType: Gender::class)]
+    #[ORM\Column(nullable: true, enumType: Gender::class)]
     private ?Gender $gender = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
