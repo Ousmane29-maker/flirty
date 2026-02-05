@@ -1,0 +1,27 @@
+<div class="tabs">
+    <div class="tabs-header">
+        <button class="tab active" data-target="verifications">
+            <i class="lucide lucide-file-check"></i>
+            Vérifications de document
+            <span class="badge destructive">{{ stats.verifications_pending }}</span>
+        </button>
+
+        <button class="tab" data-target="reports">
+            <i class="lucide lucide-alert-triangle"></i>
+            Signalements
+            <span class="badge destructive">{{ stats.reports_pending }}</span>
+        </button>
+    </div>
+
+    <div class="tabs-content">
+        <div id="verifications" class="tab-panel">
+            {% include 'moderator/verifications.html.twig' with {'users': users} %}
+        </div>
+
+        <!--
+        <div id="reports" class="tab-panel">
+            {% include 'moderator/reports.html.twig' %}
+        </div>
+        -->
+    </div>
+</div>

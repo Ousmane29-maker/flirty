@@ -1,0 +1,120 @@
+.moderator-container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    background: var(--gray-light);
+}
+
+/* Conteneur principal */
+.documents-wrapper {
+    display: flex;
+    width: 90%;
+    height: 80vh;
+    gap: 20px;
+}
+
+/* Liste documents */
+.documents-list {
+    width: 25%;
+    background: var(--white);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    overflow-y: auto;
+    box-shadow: var(--shadow-sm);
+
+    display: flex;
+    justify-content: center; /* centre verticalement */
+    align-items: center;     /* centre horizontalement */
+}
+
+.documents-list ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.documents-list li {
+    text-align: center;
+    margin-bottom: 12px;
+}
+
+.documents-list a {
+    color: gray;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.documents-list a:hover {
+    color: var(--primary);
+}
+
+/* Zone de visualisation */
+.document-view {
+    width: 75%;
+    background: var(--white);
+    border-radius: var(--radius-md);
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-sm);
+}
+
+/* Conteneur principal image */
+.view-container {
+    flex-grow: 1;
+    position: relative;
+    background: var(--gray-light);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+}
+
+/* Zone interactive */
+.view-inner {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+    cursor: grab;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Message initial */
+.view-inner p {
+    font-size: 1.2rem;
+    color: var(--gray);
+    text-align: center;
+}
+
+/* Wrapper image/pdf */
+.view-image-wrapper {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform-origin: center center;
+}
+
+/* Image / PDF */
+.view-image-wrapper img,
+.view-image-wrapper iframe {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+}
+
+/* Boutons */
+.document-actions {
+    margin-top: 25px;
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+}
+
+.document-actions .btn {
+    min-width: 140px;
+}
