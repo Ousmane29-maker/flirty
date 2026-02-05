@@ -25,7 +25,7 @@ class CreateModerator extends Command
         $moderator = new Moderator();
         $moderator->setEmail('moderator@flirty.fr');
         $moderator->setPseudo('Moderator');
-        $moderator->setRoles(['MODERATOR']);
+        $moderator->setRoles(['ROLE_MODERATOR', 'ROLE_USER']);
         $moderator->setIsVerified(true);
 
         $hashedPassword = $this->passwordHasher->hashPassword($moderator,'adminFlirty');

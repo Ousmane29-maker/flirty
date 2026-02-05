@@ -18,15 +18,15 @@
     {% endblock %}
 
     <body>
-            <div class="flash-container">
-                {% for label, messages in app.flashes %}
-                    {% for message in messages %}
-                        <div class="alert alert-{{ label }} alert-dismissible fade show" role="alert">
-                            {{ message }}
-                        </div>
-                    {% endfor %}
+        <div class="flash-container">
+            {% for label, messages in app.flashes %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ label }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                    </div>
                 {% endfor %}
-            </div>
+            {% endfor %}
+        </div>
 
         {% block body %}
         <div class="min-h-screen w-full">
