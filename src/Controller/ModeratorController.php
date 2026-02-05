@@ -33,26 +33,7 @@ class ModeratorController extends AbstractController
             'users' => $users,
         ]);
     }
-    /*
-    #[Route('/moderation/verifications', name: 'moderation_verifications')]
-    public function verifications(UnregisteredUserRepository $repository): Response
-    {
-        return $this->render('moderator/verifications.html.twig', [
-            'users' => $repository->findUsersWithDocuments(),
-        ]);
-    }
 
-    #[Route('/moderation/verifications/{id}', name: 'moderation_verification_show')]
-    public function showVerification(
-        UnregisteredUser $user
-    ): Response
-    {
-        return $this->render('moderator/verification_show.html.twig', [
-            'user' => $user,
-            'documents' => $user->getDocuments(),
-        ]);
-    }
-    */
 
     #[Route('/moderation/verifications/{id}/approve', name: 'moderation_verification_approve', methods: ['POST'])]
     public function approve(UnregisteredUser $user, UnregisteredUserRepository $repository, MailerInterface $mailer): Response

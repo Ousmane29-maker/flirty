@@ -2,23 +2,21 @@
 
 namespace App\Entity;
 
-use App\Repository\RegisteredUserRepository;
+use App\Repository\UserRepository;
 use Doctrine\ORM\Mapping as ORM;
-use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
-#[ORM\Entity(repositoryClass: RegisteredUserRepository::class)]
+#[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\InheritanceType("JOINED")]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_PSEUDO', fields: ['pseudo'])]
 #[ORM\DiscriminatorMap([
+    "user" => User::class,
     "unregisteredUser" => UnregisteredUser::class,
     "registeredUser" => RegisteredUser::class,
     "moderator" => Moderator::class,
 ])]
-#[UniqueEntity(fields: ['email'], message: 'Cette adresse email est déjà utilisée.')]
-#[UniqueEntity(fields: ['pseudo'], message: 'Ce pseudo est déjà utilisé.')]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]

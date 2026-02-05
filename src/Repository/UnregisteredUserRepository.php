@@ -69,7 +69,7 @@ class UnregisteredUserRepository extends ServiceEntityRepository
         $registeredUser->setEmail($unregisteredUser->getEmail());
         $registeredUser->setPseudo($unregisteredUser->getPseudo());
         $registeredUser->setPassword($unregisteredUser->getPassword());
-        $registeredUser->setRoles(['USER']);
+        $registeredUser->setRoles(['ROLE_USER']);
         $registeredUser->setIsVerified(true);
         $registeredUser->setStatus('active');
 
