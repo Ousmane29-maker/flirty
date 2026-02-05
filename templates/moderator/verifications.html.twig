@@ -1,0 +1,118 @@
+
+{% block title %} {{ stats.verifications_pending }} vérifications en attente{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('../assets/styles/moderation.css') }}">
+{% endblock %}
+
+
+{% block body %}
+<div class="container">
+
+    {% if users is empty %}
+        <div class="card">
+            <p class="text-muted">Aucune vérification en attente.</p>
+        </div>
+    {% endif %}
+
+    <div class="verification-grid">
+        {% for user in users %}
+            <div class="card mb-4">
+                <div class="verification-header">
+                    <div>
+                        <strong>{{ user.pseudo }}</strong><br>
+                        <span class="text-muted">{{ user.email }}</span>
+                    </div>
+
+                    <span class="badge secondary">En attente</span>
+                </div>
+
+                <div class="documents">
+                    {% set docCount = user.documents|length %}
+
+                    <p class="text-muted">
+                        {{ docCount }} document{{ docCount > 1 ? 's' : '' }} envoyer
+                    </p>
+                </div>
+
+
+                <div class="actions">
+                    {% set docs = [] %}
+                    {% for doc in user.documents %}
+                        {% set docs = docs|merge([
+                            {
+                                path: doc.path
+                            }
+                        ]) %}
+                    {% endfor %}
+
+
+                    <button
+                        type="button"
+                        class="btn primary js-open-verification"
+                        data-username="{{ user.pseudo|e }}"
+                        data-userid="{{ user.id }}"
+                        data-docs='{{ docs|json_encode }}'>
+                        Vérifier
+                    </button>
+
+
+
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+
+    <div id="verification-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+
+        <div class="modal-content">
+            <!-- HEADER -->
+            <div class="modal-header">
+                <h3 id="modal-user-name">Vérification</h3>
+                <button class="modal-close" onclick="closeModal()">✕</button>
+            </div>
+
+            <!-- BODY -->
+            <div class="modal-body">
+                <!-- GAUCHE : liste des documents -->
+                <div class="modal-left">
+                    <h4>Documents envoyés</h4>
+                    <div id="modal-documents" class="modal-documents">
+                        <!-- injecté en JS -->
+                    </div>
+
+                    <div class="modal-footer-left">
+                        <label class="modal-label">Motif du rejet</label>
+                        <textarea id="rejection-reason" placeholder="Expliquez la raison du refus…" class="modal-textarea"></textarea>
+
+                        <div class="modal-actions">
+                            <form id="approve-form" method="post">
+                                <button class="btn success" type="submit">Valider</button>
+                            </form>
+                            <form id="reject-form" method="post">
+                                <input type="hidden" id="reject-user-id" name="user_id">
+                                <input type="hidden" name="reason" id="reject-reason-input">
+                                <button class="btn danger" type="submit">Refuser</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DROITE : visualisation -->
+                <div class="modal-right document-view">
+                    <div class="view-container">
+                        <div class="view-inner" id="view-inner">
+                            <p>Sélectionnez un document pour le visualiser</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+</div>
+{% endblock %}
