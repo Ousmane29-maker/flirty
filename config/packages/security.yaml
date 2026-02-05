@@ -20,6 +20,18 @@ security:
             lazy: true
             provider: app_user_provider
 
+            # log in form set
+            form_login:
+                login_path: app_login      #log in name
+                check_path: app_login      # form submit path
+                enable_csrf: true          #  CSRF protection
+                default_target_path: app_home_page  # home page if log in
+
+            # log out
+            logout:
+                path: app_logout
+                target: app_home_page
+
             # Activate different ways to authenticate:
             # https://symfony.com/doc/current/security.html#the-firewall
 
@@ -30,6 +42,7 @@ security:
     access_control:
         # - { path: ^/admin, roles: ROLE_ADMIN }
         # - { path: ^/profile, roles: ROLE_USER }
+        - { path: ^/login, roles: PUBLIC_ACCESS }
 
 when@test:
     security:

@@ -1,0 +1,95 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Connexion{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('../assets/styles/login.css') }}">
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+{% endblock %}
+
+{% block body %}
+    <header class="navbar">
+        <div class="container">
+            <a href="/" class="logo">Flirty<span class="text-primary">.</span></a>
+            <nav>
+                <a href="{{ path('app_register') }}" class="btn-register">Créer un compte</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="login-wrapper">
+        <div class="login-container">
+            <div class="login-card">
+                <h1>Connexion</h1>
+
+                {% if error %}
+                    <div class="alert-error">
+                        <strong>Erreur de connexion</strong>
+                        {% if error.messageKey == 'Invalid credentials.' %}
+                            <p>Identifiant ou mot de passe incorrect.</p>
+                        {% elseif error.messageKey == 'Username could not be found.' %}
+                            <p>Identifiant non reconnu.</p>
+                        {% else %}
+                            <p>{{ error.messageKey|trans(error.messageData, 'security') }}</p>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                <form method="post" action="{{ path('app_login') }}">
+                    <div class="form-group">
+                        <label for="inputEmail">Email</label>
+                        <input
+                            type="email"
+                            value="{{ last_username }}"
+                            name="_username"
+                            id="inputEmail"
+                            autocomplete="email"
+                            required
+                            autofocus
+                            placeholder="votre@email.com"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="inputPassword">Mot de passe</label>
+                        <input
+                            type="password"
+                            name="_password"
+                            id="inputPassword"
+                            autocomplete="current-password"
+                            required
+                            placeholder="••••••••"
+                        >
+                    </div>
+
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+                    <div class="remember-me-wrapper">
+                        <input
+                            type="checkbox"
+                            id="remember_me"
+                            name="_remember_me"
+                        >
+                        <label for="remember_me">
+                            Se souvenir de moi
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn">
+                        Se connecter
+                    </button>
+
+                    <div class="login-footer">
+                        <p>
+                            Pas encore de compte ?
+                            <a href="{{ path('app_register') }}">S'inscrire maintenant</a>
+                        </p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}
