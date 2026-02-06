@@ -41,7 +41,7 @@ class ConnectionController extends AbstractController
         }
 
         if ($this->isGranted('ROLE_USER')) {
-            return $this->redirectToRoute('app_home_page');
+            return $this->redirectToRoute('app_discover');
         }
 
         // sécurité fallback

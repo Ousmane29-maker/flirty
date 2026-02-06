@@ -10,6 +10,17 @@
     {{ parent() }}
 {% endblock %}
 
+{% block header %}
+    <header class="navbar">
+        <div class="container">
+            <a href="/" class="logo">Flirty<span class="text-primary">.</span></a>
+            <nav>
+                <a href="{{ path('app_register') }}" class="btn-register">Créer un compte</a>
+            </nav>
+        </div>
+    </header>
+{% endblock %}
+
 {% block body %}
 
     <div class="flash-container">
@@ -19,15 +30,6 @@
             </div>
         {% endfor %}
     </div>
-
-    <header class="navbar">
-        <div class="container">
-            <a href="/" class="logo">Flirty<span class="text-primary">.</span></a>
-            <nav>
-                <a href="{{ path('app_register') }}" class="btn-register">Créer un compte</a>
-            </nav>
-        </div>
-    </header>
 
     <div class="login-wrapper">
         <div class="login-container">

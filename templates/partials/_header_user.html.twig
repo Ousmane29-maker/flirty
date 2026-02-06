@@ -18,7 +18,7 @@
                         {{ include('partials/icons/_like.html.twig') }}
                         <span>Likes</span>
                     </a>
-                    
+
                 </li>
 
                 <li class="{{ app.request.get('_route') == 'app_messages' ? 'active' : '' }}">
@@ -54,15 +54,15 @@
                             {{ include('partials/icons/_user.html.twig') }}
                             <span>Mon profil</span>
                         </a>
-                    
+
                         <a href="#">
                             {{ include('partials/icons/_preferences.html.twig') }}
                             <span>Mes Préférences</span>
                         </a>
-                                            
+
                         <hr>
-                        
-                        <a href="#">
+
+                        <a href="{{ path('app_logout') }}">
                             {{ include('partials/icons/_logout.html.twig') }}
                             <span>Déconnexion</span>
                         </a>
