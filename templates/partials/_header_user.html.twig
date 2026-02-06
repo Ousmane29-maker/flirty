@@ -1,0 +1,73 @@
+<header class="app-header">
+    <div class="container-fluid">
+        <div class="header-left">
+            <a href="{{ path('app_discover') }}" class="logo">Flirty<span class = "text-primary">.</span></a>
+        </div>
+
+        <nav class="header-nav">
+            <ul class="nav-list">
+                <li class="{{ app.request.get('_route') == 'app_discover' ? 'active' : '' }}">
+                    <a href="{{ path('app_discover') }}">
+                        {{ include('partials/icons/_discover.html.twig') }}
+                        <span>Découvrir</span>
+                    </a>
+                </li>
+
+                <li class="{{ app.request.get('_route') == 'app_likes' ? 'active' : '' }}">
+                     <a href="{{ path('app_likes') }}">
+                        {{ include('partials/icons/_like.html.twig') }}
+                        <span>Likes</span>
+                    </a>
+                    
+                </li>
+
+                <li class="{{ app.request.get('_route') == 'app_messages' ? 'active' : '' }}">
+                    <a href="{{ path('app_messages') }}">
+                        {{ include('partials/icons/_messages.html.twig') }}
+                        <span>Messages</span>
+                    </a>
+                </li>
+
+                <li class="{{ app.request.get('_route') == 'app_notifications' ? 'active' : '' }}">
+                    <a href="{{ path('app_notifications') }}">
+                        {{ include('partials/icons/_notifications.html.twig') }}
+                        <span>Notifications</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="header-right">
+            <div class="user-profile-menu">
+                <div class="profile-dropdown">
+                {# Le déclencheur (Pseudo + Avatar) #}
+                    <div class="profile-trigger">
+                        <span class="username">Ousmane</span>
+                        <div class="avatar-mini">
+                            <img src="https://ui-avatars.com/api/?name=Ousmane&background=random" alt="Avatar">
+                        </div>
+                    </div>
+
+                {# Le menu caché (qui s'affiche au survol ou au clic) #}
+                    <div class="dropdown-content">
+                        <a href="#">
+                            {{ include('partials/icons/_user.html.twig') }}
+                            <span>Mon profil</span>
+                        </a>
+                    
+                        <a href="#">
+                            {{ include('partials/icons/_preferences.html.twig') }}
+                            <span>Mes Préférences</span>
+                        </a>
+                                            
+                        <hr>
+                        
+                        <a href="#">
+                            {{ include('partials/icons/_logout.html.twig') }}
+                            <span>Déconnexion</span>
+                        </a>
+                    </div>
+            </div>
+        </div>
+    </div>
+</header>

@@ -1,6 +1,173 @@
 /* public/css/components.css */
 /* Reusable components across all pages */
 
+.app-header {
+    background: var(--white);
+    border-bottom: 1px solid var(--gray-light);
+    padding: 0.5rem 2rem;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: var(--shadow-sm);
+}
+
+.app-header .container-fluid {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1400px; 
+    margin: 0 auto;
+}
+
+.app-header svg {
+    display: inline-block;
+    vertical-align: middle;
+    width: 1.25rem; /* Environ 20px */
+    height: 1.25rem;
+    stroke-width: 2; 
+    transition: transform 0.2s ease-in-out;
+}
+
+
+/* Animation au survol */
+a:hover svg {
+    transform: scale(1.1);
+    stroke: var(--primary); 
+}
+
+.nav-list {
+    display: flex;
+    list-style: none;
+    gap: 2rem; 
+    margin: 0;
+}
+
+.nav-list li a {
+    text-decoration: none;
+    color: var(--gray);
+    font-weight: 600;
+    padding: 0.5rem 0;
+    transition: var(--transition);
+    border-bottom: 2px solid transparent;
+    font-size: 1rem;
+}
+
+.nav-list li a:hover {
+    color: var(--primary);
+}
+
+.nav-list li.active a {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+}
+
+/* USER MENU & DROPDOWN */
+.user-profile-menu {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+}
+
+.profile-dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.profile-trigger {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    cursor: pointer;
+    padding: 0.5rem 0.9375rem; 
+    border-radius: var(--radius-md);
+    transition: var(--transition);
+}
+
+.profile-trigger:hover {
+    background: var(--gray-light);
+}
+
+.username {
+    color: var(--dark);
+    font-weight: 600;
+    font-size: 1.0625rem;
+}
+
+.avatar-mini img {
+    width: 2.1875rem; 
+    height: 2.1875rem;
+    border-radius: var(--radius-full);
+    object-fit: cover;
+    border: 2px solid var(--gray-light);
+}
+
+/* LE MENU DÉROULANT */
+.dropdown-content {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 100%;
+    margin-top: 0.5rem;
+    background-color: var(--white);
+    min-width: 13.75rem; 
+    box-shadow: var(--shadow-lg);
+    border-radius: var(--radius-md);
+    padding: 0.625rem 0; 
+    z-index: 1001;
+    border: 1px solid var(--gray-light);
+}
+
+.profile-dropdown:hover .dropdown-content {
+    display: block;
+}
+
+.profile-dropdown.is-active .dropdown-content {
+    display: block;
+}
+.dropdown-content a {
+    color: var(--dark);
+    padding: 0.75rem 1.25rem; /* 12px 20px */
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+.dropdown-content a:hover {
+    background-color: var(--gray-light);
+    color: var(--primary);
+}
+
+.dropdown-content hr {
+    border: 0;
+    border-top: 2px solid var(--gray-light);
+    margin: 0.5rem 0;
+}
+
+.logout-link {
+    color: var(--danger) !important;
+}
+
+.logout-link:hover {
+    background-color: var(--primary-light) !important; 
+    color: var(--danger) !important;
+}
+
+/* Espacement entre l'icône et le texte */
+.nav-list a, .dropdown-content a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.logout-link:hover svg {
+    transform: translateX(3px);
+    stroke: var(--danger);
+}
+
+
 /* NAVBAR */
 .navbar {
     background: var(--white);

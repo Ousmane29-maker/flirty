@@ -11,16 +11,18 @@
     <script src="{{ asset('../assets/scripts/registration.js') }}"></script>
 {% endblock %}
 
-{% block body %}
-    <header class="navbar">
-        <div class="container">
-            <a href="/" class="logo">Flirty<span class="text-primary">.</span></a>
-            <nav>
-                <a href="/login" class="btn-login">Connexion</a>
-            </nav>
-        </div>
-    </header>
 
+{% block header %}
+        <header class="navbar">
+            <div class="container">
+                <a href="/" class="logo">Flirty<span class="text-primary">.</span></a>
+                <nav>
+                    <a href="/login" class="btn-login">Connexion</a>
+                </nav>
+            </div>
+        </header>
+{% endblock %}
+{% block body %}
     <div class="registration-wrapper">
         <div class="registration-container">
             <div class="registration-card">

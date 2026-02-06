@@ -25,6 +25,12 @@
                 {% endfor %}
             {% endfor %}
         </div>
+
+        {% block header %}
+        {# Ce contenu sera affiché par défaut SAUF si une page l'écrase #}
+            {{ include('partials/_header_user.html.twig') }}
+        {% endblock %}
+
         {% block body %}{% endblock %}
 
         <footer class="footer">

@@ -6,18 +6,23 @@
     <link rel="stylesheet" href="{{ asset('../assets/styles/landing.css') }}">
 {% endblock %}
 
-{% block body %}
+
 
 {# NAVBAR #}
-<header class="navbar">
-    <div class="container">
-        <a href="/" class="logo">Flirty<span class = "text-primary">.</span></a>
-        <nav>
-            <a href="/login" class="nav-link">Connexion</a>
-            <a href="/register" class="btn btn-main">S'inscrire</a>
-        </nav>
-    </div>
-</header>
+{% block header %}
+    <header class="navbar">
+        <div class="container">
+            <a href="/" class="logo">Flirty<span class = "text-primary">.</span></a>
+            <nav>
+                <a href="/login" class="nav-link">Connexion</a>
+                <a href="/register" class="btn btn-main">S'inscrire</a>
+            </nav>
+        </div>
+    </header>
+{% endblock %}    
+
+
+{% block body %}
 
 {# HERO #}
 <section class="hero">
