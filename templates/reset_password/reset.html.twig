@@ -7,18 +7,18 @@
 {% endblock %}
 
 
-
+{% block header %}
+        <header class="navbar">
+            <div class="container">
+                <a href="/" class="logo">Flirty<span class="text-primary">.</span></a>
+                <nav>
+                    <a href="{{ path('app_login') }}" class="btn-register">Connexion</a>
+                </nav>
+            </div>
+        </header>
+{% endblock %}
 
 {% block body %}
-    <header class="navbar">
-        <div class="container">
-            <a href="/" class="logo">Flirty<span class="text-primary">.</span></a>
-            <nav>
-                <a href="{{ path('app_login') }}" class="btn-register">Connexion</a>
-            </nav>
-        </div>
-    </header>
-
     <div class="reset-wrapper">
         <div class="reset-container">
             <div class="reset-card">

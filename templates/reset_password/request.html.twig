@@ -6,9 +6,8 @@
     <link rel="stylesheet" href="{{ asset('../assets/styles/reset_pass.css') }}">
 {% endblock %}
 
-
-{% block body %}
-    <header class="navbar">
+{% block header %}
+        <header class="navbar">
             <div class="container">
                 <a href="/" class="logo">Flirty<span class="text-primary">.</span></a>
                 <nav>
@@ -16,7 +15,9 @@
                 </nav>
             </div>
         </header>
+{% endblock %}
 
+{% block body %}
         <div class="reset-wrapper">
             <div class="reset-container">
                 <div class="reset-card">
