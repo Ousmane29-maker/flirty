@@ -24,7 +24,7 @@
 {% block body %}
 
     <div class="flash-container">
-        {% for messages in app.flashes('warning') %}
+        {% for message in app.flashes('warning') %}
             <div class="alert alert-warning alert-dismissible fade show" role="alert">
                 {{ message }}
             </div>
@@ -86,6 +86,12 @@
                     <button type="submit" class="btn">
                         Se connecter
                     </button>
+
+                    <div class="reset_password">
+                        <a href="{{ path('app_forgot_password_request') }}">
+                            Mot de passe oublié ?
+                        </a>
+                    </div>
 
                     <div class="login-footer">
                         <p>
