@@ -34,6 +34,8 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         $this->getEntityManager()->flush();
     }
 
+
+
     //    /**
     //     * @return RegisteredUser[] Returns an array of RegisteredUser objects
     //     */

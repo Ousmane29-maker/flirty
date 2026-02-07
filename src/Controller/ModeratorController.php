@@ -19,13 +19,14 @@ class ModeratorController extends AbstractController
     #[Route('/moderation', name: 'moderation_dashboard')]
     public function dashboard(UnregisteredUserRepository $repository): Response
     {
+        if (!$this->isGranted('ROLE_MODERATOR')) {
+            return $this->redirectToRoute('app_discover');
+        }
+
         $users = $repository->findUsersWithDocuments();
         // Plus tard : appels Repository
         return $this->render('moderator/dashboard.html.twig', [
-            'moderator' => [
-                'name' => 'Modérateur',
-                'email' => 'moderateur@example.com',
-            ],
+            'moderator' => $this->getUser(),
             'stats' => [
                 'verifications_pending' => count($users),
                 'reports_pending' => 'X',

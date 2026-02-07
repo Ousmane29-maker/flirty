@@ -4,12 +4,12 @@
         <meta charset="UTF-8">
         <title>{% block title %} {% endblock %}</title>
         <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/favicon.ico') }}">
-        <link rel="stylesheet" href="{{ asset('../assets/styles/theme.css') }}">
-        <link rel="stylesheet" href="{{ asset('../assets/styles/components.css') }}">
 
-    {% block stylesheets %}
-        <link rel="stylesheet" href="{{ asset('../assets/styles/moderation.css') }}">
-    {% endblock %}
+        {% block stylesheets %}
+            <link rel="stylesheet" href="{{ asset('../assets/styles/theme.css') }}">
+            <link rel="stylesheet" href="{{ asset('../assets/styles/components.css') }}">
+            <link rel="stylesheet" href="{{ asset('../assets/styles/moderation.css') }}">
+        {% endblock %}
     </head>
 
     {% block javascripts %}
@@ -41,9 +41,37 @@
                     </div>
                 </div>
 
+                <!--
+                <p class="font-medium">{{ moderator.pseudo }}</p>
+                <p class="text-muted small">{{ moderator.email }}</p>
+                -->
+
                 <div class="header-right">
-                    <p class="font-medium">{{ moderator.name }}</p>
-                    <p class="text-muted small">{{ moderator.email }}</p>
+                    <div class="user-profile-menu">
+                        <div class="profile-dropdown">
+                        {# Le déclencheur (Pseudo + Avatar) #}
+                            <div class="profile-trigger">
+                                <span class="username">{{ moderator.pseudo }}</span>
+                                <div class="avatar-mini">
+                                    <img src="https://ui-avatars.com/api/?name={{moderator.pseudo|url_encode}}&background=718096" alt="Avatar">
+                                </div>
+                            </div>
+
+                        {# Le menu caché (qui s'affiche au survol ou au clic) #}
+                            <div class="dropdown-content">
+                                <a href="#">
+                                    {{ include('partials/icons/_user.html.twig') }}
+                                    <span>Mon profil</span>
+                                </a>
+
+                                <hr>
+
+                                <a href="{{ path('app_logout') }}">
+                                    {{ include('partials/icons/_logout.html.twig') }}
+                                    <span>Déconnexion</span>
+                                </a>
+                            </div>
+                    </div>
                 </div>
             </header>
 

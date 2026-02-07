@@ -15,7 +15,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    max-width: 1400px; 
+    /* max-width: 1400px; */
     margin: 0 auto;
 }
 
@@ -24,7 +24,7 @@
     vertical-align: middle;
     width: 1.25rem; /* Environ 20px */
     height: 1.25rem;
-    stroke-width: 2; 
+    stroke-width: 2;
     transition: transform 0.2s ease-in-out;
 }
 
@@ -32,13 +32,13 @@
 /* Animation au survol */
 a:hover svg {
     transform: scale(1.1);
-    stroke: var(--primary); 
+    stroke: var(--primary);
 }
 
 .nav-list {
     display: flex;
     list-style: none;
-    gap: 2rem; 
+    gap: 2rem;
     margin: 0;
 }
 
@@ -78,7 +78,7 @@ a:hover svg {
     align-items: center;
     gap: var(--spacing-sm);
     cursor: pointer;
-    padding: 0.5rem 0.9375rem; 
+    padding: 0.5rem 0.9375rem;
     border-radius: var(--radius-md);
     transition: var(--transition);
 }
@@ -94,7 +94,7 @@ a:hover svg {
 }
 
 .avatar-mini img {
-    width: 2.1875rem; 
+    width: 2.1875rem;
     height: 2.1875rem;
     border-radius: var(--radius-full);
     object-fit: cover;
@@ -107,12 +107,12 @@ a:hover svg {
     position: absolute;
     right: 0;
     top: 100%;
-    margin-top: 0.5rem;
+    margin-top: 0;
     background-color: var(--white);
-    min-width: 13.75rem; 
+    min-width: 13.75rem;
     box-shadow: var(--shadow-lg);
     border-radius: var(--radius-md);
-    padding: 0.625rem 0; 
+    padding: 0.625rem 0;
     z-index: 1001;
     border: 1px solid var(--gray-light);
 }
@@ -151,7 +151,7 @@ a:hover svg {
 }
 
 .logout-link:hover {
-    background-color: var(--primary-light) !important; 
+    background-color: var(--primary-light) !important;
     color: var(--danger) !important;
 }
 

@@ -42,9 +42,9 @@
                 <div class="profile-dropdown">
                 {# Le déclencheur (Pseudo + Avatar) #}
                     <div class="profile-trigger">
-                        <span class="username">Ousmane</span>
+                        <span class="username">{{user.pseudo}}</span>
                         <div class="avatar-mini">
-                            <img src="https://ui-avatars.com/api/?name=Ousmane&background=random" alt="Avatar">
+                            <img src="https://ui-avatars.com/api/?name={{user.pseudo|url_encode}}&background=718096" alt="Avatar">
                         </div>
                     </div>
 
