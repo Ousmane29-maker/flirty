@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouveau mot de passe{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('../assets/styles/reset_pass.css') }}">
+{% endblock %}
+
+
+
+
+{% block body %}
+    <header class="navbar">
+        <div class="container">
+            <a href="/" class="logo">Flirty<span class="text-primary">.</span></a>
+            <nav>
+                <a href="{{ path('app_login') }}" class="btn-register">Connexion</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="reset-wrapper">
+        <div class="reset-container">
+            <div class="reset-card">
+                <h1>Nouveau mot de passe</h1>
+                <p class="reset-subtitle">
+                    Choisis un nouveau mot de passe pour sécuriser ton compte.
+                </p>
+
+                {{ form_start(resetForm) }}
+                    <div class="form-group">
+                        {{ form_label(resetForm.plainPassword) }}
+                        {{ form_widget(resetForm.plainPassword) }}
+                        {{ form_errors(resetForm.plainPassword) }}
+                    </div>
+
+                    <button class="btn" type="submit">Réinitialiser</button>
+                {{ form_end(resetForm) }}
+
+                <div class="reset-footer">
+                    <a href="{{ path('app_login') }}">Retour à la connexion</a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

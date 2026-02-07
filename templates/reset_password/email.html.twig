@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #333; line-height: 1.6; padding: 0; margin: 0; }
+        .container { max-width: 600px; margin: 20px auto; padding: 20px; border: 1px solid #f0f0f0; border-radius: 10px; }
+        .header { text-align: center; padding-bottom: 20px; }
+        .content { background-color: #ffffff; padding: 20px; }
+        .footer { text-align: center; padding-top: 30px; margin-top: 20px; border-top: 1px solid #eeeeee; }
+        .logo-bottom { width: 80px; height: auto; display: block; margin: 0 auto; }
+        .app-name { color: #e91e63; font-weight: bold; font-size: 18px; margin-top: 10px; }
+        .legal { color: #999999; font-size: 11px; margin-top: 5px; }
+        .btn { display: inline-block; padding: 12px 22px; background-color: #e91e63; color: #ffffff !important; text-decoration: none; border-radius: 999px; font-weight: bold; margin: 15px 0; }
+        .small { font-size: 13px; color: #777; }
+        .code { display: block; padding: 10px; background: #f6f6f6; border: 1px solid #eaeaea;border-radius: 6px; font-family: monospace; font-size: 12px; word-break: break-all; }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="header">
+        <h1 style="color: #e91e63; margin: 0;">Flirty</h1>
+    </div>
+
+    <div class="content">
+        <h2 style="color: #444;">Réinitialisation de mot de passe</h2>
+
+        <p>Bonjour,</p>
+
+        <p>
+            Nous avons reçu une demande de réinitialisation de mot de passe pour votre compte
+            <strong>Flirty</strong>.
+        </p>
+
+        <p>
+            Cliquez sur le bouton ci-dessous pour choisir un nouveau mot de passe :
+        </p>
+
+        <p style="text-align: center;">
+            <a class="btn" href="{{ url('app_reset_password', { token: resetToken.token }) }}">
+                Réinitialiser mon mot de passe
+            </a>
+        </p>
+
+        <p class="small">
+            Ce lien expirera dans
+            <strong>{{ resetToken.expirationMessageKey|trans(resetToken.expirationMessageData, 'ResetPasswordBundle') }}</strong>.
+        </p>
+
+        <p class="small">
+            Si le bouton ne fonctionne pas, copiez-collez ce lien dans votre navigateur :
+        </p>
+
+        <p class="code">
+            {{ url('app_reset_password', { token: resetToken.token }) }}
+        </p>
+
+        <p class="small" style="margin-top: 15px;">
+            Si vous n’êtes pas à l’origine de cette demande, vous pouvez ignorer cet email.
+        </p>
+
+        <p>À très bientôt,<br>L’équipe Flirty</p>
+    </div>
+
+    <div class="footer">
+        <img src="{{ absolute_url(asset('images/logo.png')) }}" alt="Logo Flirty" class="logo-bottom">
+        <p class="app-name">Flirty App</p>
+        <p class="legal">
+            © {{ "now"|date("Y") }} Flirty. La plateforme sécurisée de rencontre.<br>
+            Ceci est un message automatique, merci de ne pas y répondre.
+        </p>
+    </div>
+
+</div>
+</body>
+</html>
