@@ -58,8 +58,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function setEmail(string $email): static
     {
-        $email = mb_strtolower($email);
-        $email = mb_convert_case($email, MB_CASE_TITLE, "UTF-8");
+        $email = mb_strtolower($email, "UTF-8");
         $this->email = $email;
 
         return $this;
