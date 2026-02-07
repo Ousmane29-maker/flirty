@@ -1,0 +1,117 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Fonctionnalités - Flirty{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('../assets/styles/landing.css') }}">
+    <link rel="stylesheet" href="{{ asset('../assets/styles/footer.css') }}">
+{% endblock %}
+
+{% block header %}
+    <header class="navbar">
+        <div class="container">
+            <a href="/" class="logo">Flirty<span class = "text-primary">.</span></a>
+            <nav>
+                <a href="/login" class="nav-link">Connexion</a>
+                <a href="/register" class="btn btn-main">S'inscrire</a>
+            </nav>
+        </div>
+    </header>
+{% endblock %}
+
+
+{% block body %}
+<div class="page-container">
+    <section class="hero-section">
+        <div class="container">
+            <h1>Découvrez les fonctionnalités de Flirty</h1>
+            <p class="lead">Une plateforme complète pour des rencontres authentiques et sécurisées</p>
+        </div>
+    </section>
+
+    <section class="features-section">
+        <div class="container">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+                <h3>Profil personnalisé</h3>
+                <p>Créez un profil complet avec photos, description et centres d'intérêt. Personnalisez la visibilité de votre profil selon vos préférences.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-compass"></i>
+                </div>
+                <h3>Recommandations intelligentes</h3>
+                <p>Notre algorithme vous suggère des profils compatibles basés sur la proximité géographique et vos centres d'intérêt communs.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <h3>Système de match</h3>
+                <p>Indiquez votre intérêt pour un profil. En cas d'intérêt mutuel, créez un "match" et commencez à discuter !</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <h3>Messagerie privée</h3>
+                <p>Échangez en toute sécurité avec vos matchs grâce à notre système de messagerie instantanée et confidentielle.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-search"></i>
+                </div>
+                <h3>Recherche avancée</h3>
+                <p>Filtrez les profils selon vos critères : âge, genre, distance, ville, centres d'intérêt. Trouvez exactement ce que vous cherchez.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-bell"></i>
+                </div>
+                <h3>Notifications personnalisables</h3>
+                <p>Recevez des alertes pour les nouveaux matchs, messages et interactions. Configurez vos préférences de notification.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3>Modération active</h3>
+                <p>Une équipe de modérateurs vérifie les inscriptions et traite les signalements pour garantir un environnement sain et sécurisé.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-id-card"></i>
+                </div>
+                <h3>Vérification d'identité</h3>
+                <p>Tous les nouveaux membres doivent fournir un document d'identité vérifié par nos modérateurs pour rejoindre la communauté.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-flag"></i>
+                </div>
+                <h3>Système de signalement</h3>
+                <p>Signalez les profils ou conversations inappropriés en toute confidentialité. Votre sécurité est notre priorité.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-section">
+        <div class="container">
+            <h2>Prêt à faire des rencontres authentiques ?</h2>
+            <p>Rejoignez Flirty dès aujourd'hui et découvrez des personnes qui vous correspondent vraiment.</p>
+            <a href="{{ path('app_register') }}" class="btn btn-primary btn-lg">Créer un compte</a>
+        </div>
+    </section>
+</div>
+
+{% endblock %}

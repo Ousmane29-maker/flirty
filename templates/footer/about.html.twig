@@ -1,0 +1,140 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}À propos - Flirty{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('../assets/styles/landing.css') }}">
+    <link rel="stylesheet" href="{{ asset('../assets/styles/footer.css') }}">
+{% endblock %}
+
+{% block header %}
+    <header class="navbar">
+        <div class="container">
+            <a href="/" class="logo">Flirty<span class = "text-primary">.</span></a>
+            <nav>
+                <a href="/login" class="nav-link">Connexion</a>
+                <a href="/register" class="btn btn-main">S'inscrire</a>
+            </nav>
+        </div>
+    </header>
+{% endblock %}
+
+
+{% block body %}
+<div class="page-container">
+    <section class="hero-section">
+        <div class="container">
+            <h1>À propos de Flirty</h1>
+            <p class="lead">La plateforme de rencontres qui privilégie l'authenticité et la sécurité</p>
+        </div>
+    </section>
+
+    <section class="about-section">
+        <div class="container">
+            <div class="about-content">
+                <h2>Notre mission</h2>
+                <p>Flirty a été créée avec une vision simple mais ambitieuse : permettre à des personnes partageant des centres d'intérêt communs ou une proximité géographique de se rencontrer dans un environnement sain, sécurisé et respectueux.</p>
+
+                <p>Nous croyons que les rencontres en ligne doivent être authentiques, basées sur de véritables affinités, et non sur des algorithmes superficiels. C'est pourquoi nous mettons l'accent sur la qualité plutôt que la quantité.</p>
+            </div>
+
+            <div class="about-values">
+                <h2>Nos valeurs</h2>
+                <div class="values-grid">
+                    <div class="value-item">
+                        <div class="value-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <h3>Sécurité</h3>
+                        <p>Vérification d'identité obligatoire et modération active pour garantir un espace de confiance.</p>
+                    </div>
+
+                    <div class="value-item">
+                        <div class="value-icon">
+                            <i class="fas fa-heart"></i>
+                        </div>
+                        <h3>Authenticité</h3>
+                        <p>Des profils vérifiés et des rencontres basées sur de véritables affinités et intérêts communs.</p>
+                    </div>
+
+                    <div class="value-item">
+                        <div class="value-icon">
+                            <i class="fas fa-user-shield"></i>
+                        </div>
+                        <h3>Confidentialité</h3>
+                        <p>Protection maximale de vos données personnelles et respect de votre vie privée.</p>
+                    </div>
+
+                    <div class="value-item">
+                        <div class="value-icon">
+                            <i class="fas fa-hands-helping"></i>
+                        </div>
+                        <h3>Respect</h3>
+                        <p>Une communauté bienveillante où chacun peut s'exprimer librement dans le respect d'autrui.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="about-approach">
+                <h2>Notre approche</h2>
+                <div class="approach-list">
+                    <div class="approach-item">
+                        <div class="approach-number">1</div>
+                        <div class="approach-content">
+                            <h3>Vérification rigoureuse</h3>
+                            <p>Chaque inscription nécessite la transmission et la validation d'un document d'identité par notre équipe de modérateurs.</p>
+                        </div>
+                    </div>
+
+                    <div class="approach-item">
+                        <div class="approach-number">2</div>
+                        <div class="approach-content">
+                            <h3>Recommandations pertinentes</h3>
+                            <p>Notre algorithme combine proximité géographique et centres d'intérêt pour vous suggérer des profils vraiment compatibles.</p>
+                        </div>
+                    </div>
+
+                    <div class="approach-item">
+                        <div class="approach-number">3</div>
+                        <div class="approach-content">
+                            <h3>Contrôle total</h3>
+                            <p>Vous décidez qui peut voir votre profil, quelles informations partager, et comment vous souhaitez être contacté.</p>
+                        </div>
+                    </div>
+
+                    <div class="approach-item">
+                        <div class="approach-number">4</div>
+                        <div class="approach-content">
+                            <h3>Modération active</h3>
+                            <p>Une équipe dédiée traite rapidement les signalements pour maintenir un environnement sain et agréable.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="about-team">
+                <h2>L'équipe</h2>
+                <p>Flirty est développée par une équipe passionnée d'étudiants, dans le cadre du projet de synthèse du semestre 6. Notre objectif est de créer une plateforme qui répond aux véritables besoins des utilisateurs en matière de rencontres en ligne.</p>
+
+                <div class="team-members">
+                    <div class="team-member">HAMIDOUNI Kaël</div>
+                    <div class="team-member">DIA Ousmane</div>
+                    <div class="team-member">QIN Xiao</div>
+                    <div class="team-member">LEVERT Ethan</div>
+                    <div class="team-member">RAJONHARISOA Sanda Johns</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-section">
+        <div class="container">
+            <h2>Rejoignez notre communauté</h2>
+            <p>Faites partie d'une plateforme qui valorise l'authenticité et la sécurité.</p>
+            <a href="{{ path('app_register') }}" class="btn btn-primary btn-lg">Créer un compte</a>
+        </div>
+    </section>
+</div>
+
+
+{% endblock %}

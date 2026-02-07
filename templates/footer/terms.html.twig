@@ -1,0 +1,225 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Conditions Générales d'Utilisation - Flirty{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('../assets/styles/landing.css') }}">
+    <link rel="stylesheet" href="{{ asset('../assets/styles/footer.css') }}">
+{% endblock %}
+
+{% block header %}
+    <header class="navbar">
+        <div class="container">
+            <a href="/" class="logo">Flirty<span class = "text-primary">.</span></a>
+            <nav>
+                <a href="/login" class="nav-link">Connexion</a>
+                <a href="/register" class="btn btn-main">S'inscrire</a>
+            </nav>
+        </div>
+    </header>
+{% endblock %}
+
+
+{% block body %}
+<div class="page-container">
+    <section class="hero-section">
+        <div class="container">
+            <h1>Conditions Générales d'Utilisation</h1>
+            <!-- <p class="lead">Dernière mise à jour : 7 février 2026</p> -->
+        </div>
+    </section>
+
+    <section class="content-section">
+        <div class="container">
+            <div class="terms-content">
+                <div class="intro-box">
+                    <h2>Bienvenue sur Flirty</h2>
+                    <p>En utilisant notre service, vous acceptez les présentes conditions générales d'utilisation. Veuillez les lire attentivement avant de créer votre compte.</p>
+                </div>
+
+                <div class="section">
+                    <h2><i class="fas fa-info-circle"></i> 1. Objet</h2>
+                    <p>Les présentes Conditions Générales d'Utilisation (CGU) ont pour objet de définir les modalités et conditions d'utilisation de la plateforme Flirty, application de rencontres en ligne permettant aux utilisateurs de créer un profil, consulter d'autres profils, et communiquer en cas de match mutuel.</p>
+                </div>
+
+                <div class="section">
+                    <h2><i class="fas fa-user-check"></i> 2. Conditions d'accès</h2>
+
+                    <h3>2.1 Âge minimum</h3>
+                    <p>L'utilisation de Flirty est strictement réservée aux personnes majeures (18 ans révolus). En créant un compte, vous certifiez avoir au moins 18 ans.</p>
+
+                    <h3>2.2 Vérification d'identité</h3>
+                    <p>Toute inscription nécessite la transmission d'un document d'identité valide qui sera vérifié par notre équipe de modération. Ce document sera supprimé immédiatement après validation.</p>
+
+                    <h3>2.3 Capacité juridique</h3>
+                    <p>Vous devez avoir la capacité juridique de contracter et d'accepter ces conditions.</p>
+                </div>
+
+                <div class="section">
+                    <h2><i class="fas fa-user-plus"></i> 3. Création de compte</h2>
+
+                    <h3>3.1 Inscription</h3>
+                    <p>Pour utiliser Flirty, vous devez créer un compte en fournissant :</p>
+                    <ul>
+                        <li>Un pseudo unique</li>
+                        <li>Une adresse email valide</li>
+                        <li>Un mot de passe sécurisé</li>
+                        <li>Un document d'identité pour vérification</li>
+                    </ul>
+
+                    <h3>3.2 Validation</h3>
+                    <p>Votre inscription sera soumise à validation par un modérateur qui vérifiera votre document d'identité. Vous serez notifié par email de l'acceptation ou du refus de votre inscription.</p>
+
+                    <h3>3.3 Exactitude des informations</h3>
+                    <p>Vous vous engagez à fournir des informations exactes, complètes et à jour. Toute fausse déclaration peut entraîner la suspension ou la suppression de votre compte.</p>
+
+                    <h3>3.4 Compte unique</h3>
+                    <p>Vous ne pouvez créer qu'un seul compte. La création de comptes multiples est interdite et peut entraîner la suppression de tous vos comptes.</p>
+                </div>
+
+                <div class="section">
+                    <h2><i class="fas fa-shield-alt"></i> 4. Utilisation du service</h2>
+
+                    <h3>4.1 Usage personnel</h3>
+                    <p>Votre compte est personnel et ne peut être partagé, vendu ou transféré à un tiers.</p>
+
+                    <h3>4.2 Conduites interdites</h3>
+                    <p>Il est strictement interdit de :</p>
+                    <ul>
+                        <li>Harceler, insulter ou menacer d'autres utilisateurs</li>
+                        <li>Publier du contenu offensant, discriminatoire ou illégal</li>
+                        <li>Usurper l'identité d'une autre personne</li>
+                        <li>Utiliser le service à des fins commerciales sans autorisation</li>
+                        <li>Envoyer du spam ou des messages non sollicités</li>
+                        <li>Diffuser des contenus à caractère pornographique</li>
+                        <li>Tenter de contourner les mesures de sécurité</li>
+                        <li>Collecter des données d'autres utilisateurs</li>
+                        <li>Utiliser des robots ou scripts automatisés</li>
+                    </ul>
+
+                    <h3>4.3 Contenu publié</h3>
+                    <p>Vous êtes responsable de tout contenu que vous publiez (photos, descriptions, messages). Ce contenu doit respecter les lois en vigueur et ne pas porter atteinte aux droits de tiers.</p>
+                </div>
+
+                <div class="section">
+                    <h2><i class="fas fa-heart"></i> 5. Fonctionnalités</h2>
+
+                    <h3>5.1 Profil</h3>
+                    <p>Vous pouvez créer et personnaliser votre profil avec des photos, une description et vos centres d'intérêt. Vous contrôlez la visibilité de votre profil via les paramètres de confidentialité.</p>
+
+                    <h3>5.2 Recommandations</h3>
+                    <p>Notre algorithme vous suggère des profils compatibles basés sur la proximité géographique et les centres d'intérêt communs. Nous ne garantissons pas la pertinence absolue de ces recommandations.</p>
+
+                    <h3>5.3 Système de match</h3>
+                    <p>Vous pouvez indiquer votre intérêt pour un profil. En cas d'intérêt mutuel, un "match" est créé et vous pouvez communiquer via la messagerie privée.</p>
+
+                    <h3>5.4 Messagerie</h3>
+                    <p>La messagerie est disponible uniquement entre utilisateurs ayant un match. Les messages sont privés et confidentiels.</p>
+                </div>
+
+                <div class="section">
+                    <h2><i class="fas fa-flag"></i> 6. Modération et signalement</h2>
+
+                    <h3>6.1 Signalement</h3>
+                    <p>Vous pouvez signaler tout profil ou conversation inapproprié. Les signalements sont traités confidentiellement par notre équipe de modération.</p>
+
+                    <h3>6.2 Sanctions</h3>
+                    <p>En cas de violation des CGU, nous nous réservons le droit de :</p>
+                    <ul>
+                        <li>Vous adresser un avertissement</li>
+                        <li>Suspendre temporairement votre compte</li>
+                        <li>Supprimer définitivement votre compte</li>
+                        <li>Signaler aux autorités compétentes en cas d'infraction pénale</li>
+                    </ul>
+
+                    <h3>6.3 Blocage</h3>
+                    <p>Vous pouvez bloquer tout utilisateur. Cette action est irréversible et empêche toute communication future.</p>
+                </div>
+
+                <div class="section">
+                    <h2><i class="fas fa-lock"></i> 7. Propriété intellectuelle</h2>
+
+                    <h3>7.1 Contenu de Flirty</h3>
+                    <p>Tous les éléments de la plateforme (design, logo, interface, code) sont protégés par le droit d'auteur et appartiennent à Flirty.</p>
+
+                    <h3>7.2 Votre contenu</h3>
+                    <p>Vous conservez tous les droits sur le contenu que vous publiez. En publiant du contenu sur Flirty, vous nous accordez une licence non exclusive pour l'afficher, le stocker et le transmettre dans le cadre du service.</p>
+                </div>
+
+                <div class="section">
+                    <h2><i class="fas fa-exclamation-triangle"></i> 8. Responsabilité</h2>
+
+                    <h3>8.1 Limitation de responsabilité</h3>
+                    <p>Flirty est une plateforme de mise en relation. Nous ne sommes pas responsables :</p>
+                    <ul>
+                        <li>Des rencontres physiques entre utilisateurs</li>
+                        <li>Du comportement des utilisateurs en dehors de la plateforme</li>
+                        <li>De l'exactitude des informations fournies par les utilisateurs</li>
+                        <li>Des dommages résultant de l'utilisation du service</li>
+                    </ul>
+
+                    <h3>8.2 Disponibilité</h3>
+                    <p>Nous faisons nos meilleurs efforts pour assurer la disponibilité du service 24h/24, 7j/7, mais ne garantissons pas un accès ininterrompu.</p>
+
+                    <h3>8.3 Sécurité</h3>
+                    <p>Bien que nous mettions en place des mesures de sécurité, nous ne pouvons garantir la sécurité absolue de vos données contre tout piratage ou accès non autorisé.</p>
+                </div>
+
+                <div class="section">
+                    <h2><i class="fas fa-user-times"></i> 9. Résiliation</h2>
+
+                    <h3>9.1 Par l'utilisateur</h3>
+                    <p>Vous pouvez supprimer votre compte à tout moment depuis les paramètres. Cette action est irréversible et entraîne la suppression définitive de vos données personnelles sous 30 jours.</p>
+
+                    <h3>9.2 Par Flirty</h3>
+                    <p>Nous nous réservons le droit de suspendre ou supprimer votre compte en cas de violation des CGU, sans préavis ni indemnité.</p>
+                </div>
+
+                <div class="section">
+                    <h2><i class="fas fa-balance-scale"></i> 10. Droit applicable</h2>
+
+                    <p>Les présentes CGU sont régies par le droit français. Tout litige relatif à leur interprétation ou exécution sera soumis aux tribunaux compétents français.</p>
+                </div>
+
+                <div class="section">
+                    <h2><i class="fas fa-edit"></i> 11. Modification des CGU</h2>
+
+                    <p>Nous nous réservons le droit de modifier les présentes CGU à tout moment. En cas de modification substantielle, vous serez informé par email ou notification. La poursuite de l'utilisation du service après modification vaut acceptation des nouvelles conditions.</p>
+                </div>
+
+                <div class="section">
+                    <h2><i class="fas fa-envelope"></i> 12. Contact</h2>
+
+                    <p>Pour toute question concernant ces CGU :</p>
+                    <ul>
+                        <li>Formulaire de contact : <a href="{{ path('app_contact') }}">Page contact</a></li>
+                    </ul>
+                </div>
+
+                <div class="acceptance-box">
+                    <i class="fas fa-check-circle"></i>
+                    <div>
+                        <h3>Acceptation des conditions</h3>
+                        <p>En créant un compte sur Flirty, vous reconnaissez avoir lu, compris et accepté l'intégralité des présentes Conditions Générales d'Utilisation.</p>
+                    </div>
+                </div>
+
+                <div class="warning-box">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <div>
+                        <h3>Conseils de sécurité</h3>
+                        <ul>
+                            <li>Ne partagez jamais vos informations bancaires ou personnelles sensibles</li>
+                            <li>Rencontrez toujours une nouvelle personne dans un lieu public</li>
+                            <li>Informez un proche de vos rendez-vous</li>
+                            <li>Signalez tout comportement suspect</li>
+                            <li>Faites confiance à votre instinct</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+{% endblock %}

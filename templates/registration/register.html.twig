@@ -77,7 +77,10 @@
 
                 <div class="checkbox-group">
                     <div class="checkbox-wrapper">
-                        {{ form_label(registrationForm.agreeTerms, 'J\'accepte les conditions d\'utilisation') }}
+                        <label for="{{ registrationForm.agreeTerms.vars.id }}" class="requiered">
+                            J'accepte les
+                            <a href="{{ path('app_terms') }}">conditions d'utilisation</a>
+                        </label>
                         {{ form_widget(registrationForm.agreeTerms) }}
                     </div>
                     <div class="field-error">

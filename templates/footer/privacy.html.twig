@@ -1,0 +1,235 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Politique de confidentialité - Flirty{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('../assets/styles/landing.css') }}">
+    <link rel="stylesheet" href="{{ asset('../assets/styles/footer.css') }}">
+{% endblock %}
+
+{% block header %}
+    <header class="navbar">
+        <div class="container">
+            <a href="/" class="logo">Flirty<span class = "text-primary">.</span></a>
+            <nav>
+                <a href="/login" class="nav-link">Connexion</a>
+                <a href="/register" class="btn btn-main">S'inscrire</a>
+            </nav>
+        </div>
+    </header>
+{% endblock %}
+
+
+{% block body %}
+<div class="page-container">
+    <section class="hero-section">
+        <div class="container">
+            <h1>Politique de confidentialité</h1>
+            <!-- <p class="lead">Dernière mise à jour : 7 février 2026</p> -->
+        </div>
+    </section>
+
+    <section class="content-section">
+        <div class="container">
+            <div class="privacy-content">
+                <div class="intro-box">
+                    <h2>Votre vie privée est notre priorité</h2>
+                    <p>Chez Flirty, nous prenons très au sérieux la protection de vos données personnelles. Cette politique de confidentialité vous explique quelles informations nous collectons, comment nous les utilisons, et quels sont vos droits.</p>
+                </div>
+
+                <div class="section">
+                    <h2><i class="fas fa-database"></i> 1. Données collectées</h2>
+
+                    <h3>1.1 Données d'inscription</h3>
+                    <p>Lors de votre inscription, nous collectons :</p>
+                    <ul>
+                        <li>Pseudo (nom d'utilisateur)</li>
+                        <li>Adresse email</li>
+                        <li>Mot de passe (crypté)</li>
+                        <li>Document d'identité (pour vérification, supprimé après validation)</li>
+                    </ul>
+
+                    <h3>1.2 Données de profil</h3>
+                    <p>Pour améliorer votre expérience, vous pouvez renseigner :</p>
+                    <ul>
+                        <li>Âge</li>
+                        <li>Genre</li>
+                        <li>Ville et quartier</li>
+                        <li>Description personnelle</li>
+                        <li>Photos de profil</li>
+                        <li>Centres d'intérêt</li>
+                    </ul>
+
+                    <h3>1.3 Données d'utilisation</h3>
+                    <ul>
+                        <li>Messages échangés</li>
+                        <li>Profils consultés et interactions (j'aime, matchs)</li>
+                        <li>Signalements effectués</li>
+                        <li>Préférences de notification</li>
+                        <li>Données de géolocalisation (si activée)</li>
+                    </ul>
+                </div>
+
+                <div class="section">
+                    <h2><i class="fas fa-tasks"></i> 2. Utilisation des données</h2>
+
+                    <p>Nous utilisons vos données pour :</p>
+                    <ul>
+                        <li><strong>Fournir nos services :</strong> gestion de compte, système de match, messagerie</li>
+                        <li><strong>Recommandations :</strong> suggérer des profils compatibles basés sur vos critères</li>
+                        <li><strong>Sécurité :</strong> vérifier votre identité, prévenir la fraude et les abus</li>
+                        <li><strong>Communication :</strong> vous envoyer des notifications, emails de service</li>
+                        <li><strong>Amélioration :</strong> analyser l'utilisation pour améliorer nos fonctionnalités</li>
+                        <li><strong>Support :</strong> répondre à vos demandes d'assistance</li>
+                    </ul>
+                </div>
+
+                <div class="section">
+                    <h2><i class="fas fa-share-alt"></i> 3. Partage des données</h2>
+
+                    <p>Nous ne vendons jamais vos données personnelles. Vos informations peuvent être partagées uniquement dans les cas suivants :</p>
+
+                    <div class="sharing-card">
+                        <h4>Avec d'autres utilisateurs</h4>
+                        <p>Uniquement les informations de profil que vous choisissez de rendre visibles selon vos paramètres de confidentialité.</p>
+                    </div>
+
+                    <div class="sharing-card">
+                        <h4>Avec nos modérateurs</h4>
+                        <p>Pour traiter les signalements et vérifier les documents d'identité lors de l'inscription.</p>
+                    </div>
+
+                    <div class="sharing-card">
+                        <h4>Obligations légales</h4>
+                        <p>Si la loi nous y oblige ou pour protéger nos droits, notre sécurité ou celle de nos utilisateurs.</p>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2><i class="fas fa-shield-alt"></i> 4. Sécurité des données</h2>
+
+                    <p>Nous mettons en œuvre des mesures de sécurité techniques et organisationnelles pour protéger vos données :</p>
+                    <ul>
+                        <li>Chiffrement des mots de passe</li>
+                        <li>Chiffrement des documents d'identité lors de la transmission</li>
+                        <li>Connexions sécurisées (HTTPS)</li>
+                        <li>Accès restreint aux données personnelles</li>
+                        <li>Suppression automatique des documents d'identité après vérification</li>
+                        <li>Surveillance et détection des activités suspectes</li>
+                    </ul>
+                </div>
+
+                <div class="section">
+                    <h2><i class="fas fa-clock"></i> 5. Conservation des données</h2>
+
+                    <p>Nous conservons vos données tant que votre compte est actif. Après suppression de votre compte :</p>
+                    <ul>
+                        <li>Vos données personnelles sont supprimées sous 30 jours</li>
+                        <li>Les messages sont anonymisés</li>
+                        <li>Certaines données peuvent être conservées pour obligations légales</li>
+                        <li>Les documents d'identité sont supprimés immédiatement après validation</li>
+                    </ul>
+                </div>
+
+                <div class="section">
+                    <h2><i class="fas fa-user-check"></i> 6. Vos droits</h2>
+
+                    <p>Conformément au RGPD, vous disposez des droits suivants :</p>
+
+                    <div class="rights-grid">
+                        <div class="right-card">
+                            <i class="fas fa-eye"></i>
+                            <h4>Droit d'accès</h4>
+                            <p>Consulter les données que nous détenons sur vous</p>
+                        </div>
+
+                        <div class="right-card">
+                            <i class="fas fa-edit"></i>
+                            <h4>Droit de rectification</h4>
+                            <p>Corriger vos données inexactes ou incomplètes</p>
+                        </div>
+
+                        <div class="right-card">
+                            <i class="fas fa-trash"></i>
+                            <h4>Droit à l'effacement</h4>
+                            <p>Demander la suppression de vos données</p>
+                        </div>
+
+                        <div class="right-card">
+                            <i class="fas fa-ban"></i>
+                            <h4>Droit d'opposition</h4>
+                            <p>Vous opposer au traitement de vos données</p>
+                        </div>
+
+                        <div class="right-card">
+                            <i class="fas fa-download"></i>
+                            <h4>Droit à la portabilité</h4>
+                            <p>Récupérer vos données dans un format lisible</p>
+                        </div>
+
+                        <div class="right-card">
+                            <i class="fas fa-pause"></i>
+                            <h4>Droit à la limitation</h4>
+                            <p>Limiter le traitement de vos données</p>
+                        </div>
+                    </div>
+
+                    <p class="rights-contact">Pour exercer vos droits, contactez-nous à : <a href="mailto:privacy@flirty.com">privacy@flirty.com</a></p>
+                </div>
+
+                <div class="section">
+                    <h2><i class="fas fa-cookie-bite"></i> 7. Cookies</h2>
+
+                    <p>Nous utilisons des cookies pour :</p>
+                    <ul>
+                        <li>Maintenir votre session connectée</li>
+                        <li>Mémoriser vos préférences</li>
+                        <li>Analyser l'utilisation du site</li>
+                    </ul>
+                    <p>Vous pouvez gérer vos préférences de cookies dans les paramètres de votre navigateur.</p>
+                </div>
+
+                <div class="section">
+                    <h2><i class="fas fa-map-marker-alt"></i> 8. Géolocalisation</h2>
+
+                    <p>Si vous activez la géolocalisation :</p>
+                    <ul>
+                        <li>Nous utilisons votre position pour améliorer les recommandations</li>
+                        <li>Votre position exacte n'est jamais partagée avec d'autres utilisateurs</li>
+                        <li>Seule une zone approximative (ville) est visible</li>
+                        <li>Vous pouvez désactiver cette fonction à tout moment</li>
+                    </ul>
+                </div>
+
+                <div class="section">
+                    <h2><i class="fas fa-child"></i> 9. Protection des mineurs</h2>
+
+                    <p>Flirty est strictement réservé aux personnes majeures (18 ans et plus). Nous vérifions l'âge lors de l'inscription via le document d'identité. Si nous découvrons qu'un mineur utilise notre service, son compte sera immédiatement supprimé.</p>
+                </div>
+
+                <div class="section">
+                    <h2><i class="fas fa-edit"></i> 10. Modifications de la politique</h2>
+
+                    <p>Nous pouvons mettre à jour cette politique de confidentialité. En cas de changement important, nous vous informerons par email et/ou par notification sur l'application. La date de dernière mise à jour est indiquée en haut de cette page.</p>
+                </div>
+
+                <div class="section">
+                    <h2><i class="fas fa-envelope"></i> 11. Contact</h2>
+
+                    <p>Pour toute question concernant cette politique de confidentialité ou vos données personnelles :</p>
+                    <ul>
+                        <li>Formulaire de contact : <a href="{{ path('app_contact') }}">Page contact</a></li>
+                    </ul>
+                </div>
+
+                <div class="acceptance-box">
+                    <i class="fas fa-check-circle"></i>
+                    <p>En utilisant Flirty, vous acceptez cette politique de confidentialité et le traitement de vos données tel que décrit ci-dessus.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+
+{% endblock %}

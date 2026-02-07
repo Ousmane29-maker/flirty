@@ -1,0 +1,121 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Contact - Flirty{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('../assets/styles/landing.css') }}">
+    <link rel="stylesheet" href="{{ asset('../assets/styles/footer.css') }}">
+{% endblock %}
+
+{% block header %}
+    <header class="navbar">
+        <div class="container">
+            <a href="/" class="logo">Flirty<span class = "text-primary">.</span></a>
+            <nav>
+                <a href="/login" class="nav-link">Connexion</a>
+                <a href="/register" class="btn btn-main">S'inscrire</a>
+            </nav>
+        </div>
+    </header>
+{% endblock %}
+
+
+{% block body %}
+<div class="page-container">
+    <section class="hero-section">
+        <div class="container">
+            <h1>Contactez-nous</h1>
+            <p class="lead">Une question ? Une suggestion ? Notre équipe est là pour vous répondre</p>
+        </div>
+    </section>
+
+    <section class="contact-section">
+        <div class="container">
+            <div class="contact-grid">
+                <div class="contact-info">
+                    <h2>Nous sommes à votre écoute</h2>
+                    <p>Que vous ayez une question sur nos fonctionnalités, un problème technique, ou simplement une suggestion pour améliorer Flirty, n'hésitez pas à nous contacter.</p>
+
+                    <div class="contact-methods">
+                        <div class="contact-method">
+                            <div class="method-icon">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div class="method-content">
+                                <h3>Email</h3>
+                                <p><a href="mailto:contact@flirty.com">contact@flirty.com</a></p>
+                                <span class="method-detail">Réponse sous 24-48h</span>
+                            </div>
+                        </div>
+
+                        <div class="contact-method">
+                            <div class="method-icon">
+                                <i class="fas fa-headset"></i>
+                            </div>
+                            <div class="method-content">
+                                <h3>Support technique</h3>
+                                <p><a href="mailto:support@flirty.com">support@flirty.com</a></p>
+                                <span class="method-detail">Pour les problèmes techniques</span>
+                            </div>
+                        </div>
+
+                        <div class="contact-method">
+                            <div class="method-icon">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <div class="method-content">
+                                <h3>Modération</h3>
+                                <p><a href="mailto:moderation@flirty.com">moderation@flirty.com</a></p>
+                                <span class="method-detail">Pour signaler un problème grave</span>
+                            </div>
+                        </div>
+
+                        <div class="contact-method">
+                            <div class="method-icon">
+                                <i class="fas fa-building"></i>
+                            </div>
+                            <div class="method-content">
+                                <h3>Partenariats</h3>
+                                <p><a href="mailto:partenariats@flirty.com">partenariats@flirty.com</a></p>
+                                <span class="method-detail">Pour toute collaboration</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="faq-link">
+                        <h3>Questions fréquentes</h3>
+                        <p>Consultez notre <a href="#">FAQ</a> pour trouver rapidement des réponses aux questions les plus courantes.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="help-section">
+                <h2>Besoin d'aide immédiate ?</h2>
+                <div class="help-cards">
+                    <div class="help-card">
+                        <i class="fas fa-book"></i>
+                        <h3>Guide d'utilisation</h3>
+                        <p>Découvrez comment utiliser toutes les fonctionnalités de Flirty</p>
+                        <a href="{{path('app_functionality')}}" class="btn btn-outline">Consulter le guide</a>
+                    </div>
+
+                    <div class="help-card">
+                        <i class="fas fa-question-circle"></i>
+                        <h3>Centre d'aide</h3>
+                        <p>Trouvez des réponses aux questions les plus fréquentes</p>
+                        <a href="#" class="btn btn-outline">Accéder au centre d'aide</a>
+                    </div>
+
+                    <div class="help-card">
+                        <i class="fas fa-users"></i>
+                        <h3>Communauté</h3>
+                        <p>Échangez avec d'autres utilisateurs et partagez vos expériences</p>
+                        <a href="{{path('app_register')}}" class="btn btn-outline">Rejoindre la communauté</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+{% endblock %}
