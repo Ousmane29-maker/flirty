@@ -139,7 +139,7 @@ class ResetPasswordController extends AbstractController
 
         if (!$user) {
             $this->addFlash(
-                'reset_password_error',
+                'danger',
                 'Aucun compte n’est associé à cette adresse email.'
             );
 
@@ -164,7 +164,7 @@ class ResetPasswordController extends AbstractController
         }
 
         $email = (new TemplatedEmail())
-            ->from(new Address('flirty@alwaysdata.net', 'Flirty'))
+            ->from(new Address('no-reply@flirty.fr', 'Flirty'))
             ->to((string) $user->getEmail())
             ->subject('Demande de réinitialisation de mot de passe')
             ->htmlTemplate('mail/reset_password.html.twig')
