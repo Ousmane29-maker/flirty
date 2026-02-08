@@ -166,8 +166,8 @@ class ResetPasswordController extends AbstractController
         $email = (new TemplatedEmail())
             ->from(new Address('flirty@alwaysdata.net', 'Flirty'))
             ->to((string) $user->getEmail())
-            ->subject('Your password reset request')
-            ->htmlTemplate('reset_password/email.html.twig')
+            ->subject('Demande de réinitialisation de mot de passe')
+            ->htmlTemplate('mail/reset_password.html.twig')
             ->context([
                 'resetToken' => $resetToken,
             ])
