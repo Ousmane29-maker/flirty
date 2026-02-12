@@ -12,6 +12,7 @@ final class NotificationsController extends AbstractController
     public function index(): Response
     {
         return $this->render('notifications/index.html.twig', [
+            'user' => $this->getUser(),
             'controller_name' => 'NotificationsController',
         ]);
     }

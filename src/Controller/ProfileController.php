@@ -12,6 +12,7 @@ final class ProfileController extends AbstractController
     public function index(): Response
     {
         return $this->render('profile/index.html.twig', [
+            'user' => $this->getUser(),
             'controller_name' => 'ProfileController',
         ]);
     }

@@ -12,6 +12,7 @@ final class MessagesController extends AbstractController
     public function index(): Response
     {
         return $this->render('messages/index.html.twig', [
+            'user' => $this->getUser(),
             'controller_name' => 'MessagesController',
         ]);
     }

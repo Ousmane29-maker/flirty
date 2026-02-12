@@ -12,6 +12,7 @@ final class LikesController extends AbstractController
     public function index(): Response
     {
         return $this->render('likes/index.html.twig', [
+            'user' => $this->getUser(),
             'controller_name' => 'LikesController',
         ]);
     }

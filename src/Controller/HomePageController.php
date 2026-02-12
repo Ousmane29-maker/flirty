@@ -16,8 +16,6 @@ final class HomePageController extends AbstractController
             'controller_name' => 'HomePageController',
         ]);
 
-        // Redirige vers la page modérateur
-        //return $this->redirectToRoute('moderation_dashboard');
     }
 
 }
