@@ -56,7 +56,7 @@ class RegistrationController extends AbstractController
             /** @var UploadedFile[] $identityDocuments */
             $identityDocuments = $form->get('identityDocuments')->getData();
             if ($identityDocuments) {
-                $user->addIdentityDocuments($identityDocuments, $this->getParameter('uploads_directory'), $entityManager);
+                $user->addIdentityDocuments($identityDocuments, $this->getParameter('uploads_docs_dir'), $entityManager);
             }
 
             // ENVOI EMAIL DE CONFIRMATION
