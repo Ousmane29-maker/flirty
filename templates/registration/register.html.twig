@@ -39,7 +39,7 @@
                     {{ form_widget(registrationForm.email, {
                         'attr': {
                             'class': 'form-control',
-                            'placeholder': 'exemple@mail.com'
+                            'placeholder': 'exemple@gmail.com'
                         }
                     }) }}
                     <div class="field-error">{{ form_errors(registrationForm.email) }}</div>
@@ -51,10 +51,18 @@
                     <div class="field-error">{{ form_errors(registrationForm.pseudo) }}</div>
                 </div>
 
+                {# First Password field #}
                 <div class="form-group">
-                    {{ form_label(registrationForm.plainPassword, 'Mot de passe') }}
-                    {{ form_widget(registrationForm.plainPassword, {'attr': {'class': 'form-control'}}) }}
-                    <div class="field-error">{{ form_errors(registrationForm.plainPassword) }}</div>
+                    {{ form_label(registrationForm.plainPassword.first) }}
+                    {{ form_widget(registrationForm.plainPassword.first) }}
+                    <div class="field-error">{{ form_errors(registrationForm.plainPassword.first) }}</div>
+                </div>
+
+                {# Second Password field (Confirmation) #}
+                <div class="form-group">
+                    {{ form_label(registrationForm.plainPassword.second) }}
+                    {{ form_widget(registrationForm.plainPassword.second) }}
+                    <div class="field-error">{{ form_errors(registrationForm.plainPassword.second) }}</div>
                 </div>
 
                 <div class="form-group">
