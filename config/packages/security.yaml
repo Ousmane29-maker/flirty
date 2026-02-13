@@ -29,6 +29,14 @@ security:
                 default_target_path: app_redirect_after_login
 #                default_target_path: app_home_page  # home page if log in
 
+            remember_me:
+                secret: '%kernel.secret%'
+                lifetime: 604800   # 7 jours
+                path: /
+                secure: auto
+                httponly: true
+                always_remember_me: false
+
             # log out
             logout:
                 path: app_logout
