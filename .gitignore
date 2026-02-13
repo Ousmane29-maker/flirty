@@ -17,6 +17,6 @@
 
 ###> symfony/asset-mapper ###
 /public/assets/
-/public/uploads/
+/var/uploads/
 /assets/vendor/
 ###< symfony/asset-mapper ###
