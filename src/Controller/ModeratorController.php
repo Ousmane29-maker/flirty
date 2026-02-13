@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\UnregisteredUser;
 use App\Repository\UnregisteredUserRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mailer\MailerInterface;
@@ -88,5 +89,19 @@ class ModeratorController extends AbstractController
         return $this->redirectToRoute('moderation_dashboard');
     }
 
+
+    #[Route('/moderation/document/{filename}', name: 'view_document')]
+    public function viewDocument(string $filename): BinaryFileResponse
+    {
+        $filename = basename($filename);
+
+        $filePath = $this->getParameter('uploads_docs_dir').'/'.$filename;
+
+        if (!file_exists($filePath)) {
+            throw $this->createNotFoundException('Fichier introuvable');
+        }
+
+        return new BinaryFileResponse($filePath);
+    }
 
 }

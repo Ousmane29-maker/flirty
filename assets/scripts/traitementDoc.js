@@ -86,7 +86,7 @@ function openModal(userName, documents, userId) {
         item.className = 'modal-doc-item';
         item.textContent = doc.path;
         item.addEventListener('click', () => {
-            loadDocument('/uploads/' + doc.path);
+            loadDocument('/moderation/document/' + doc.path);
             docContainer.querySelectorAll('.modal-doc-item').forEach(el => el.classList.remove('active'));
             item.classList.add('active');
         });
