@@ -1,46 +1,311 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Votre profile{% endblock %}
+{% block title %}Configurer son profil{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('../assets/styles/profile.css') }}">
+{% endblock %}
 
 {% block body %}
-<style>
-    .config-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
-    .config-wrapper code { background: #F5F5F5; padding: 2px 6px; }
-    .interest-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
-    .interest-wrapper code { background: #F5F5F5; padding: 2px 6px; }
-    .recommendation-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
-    .recommendation-wrapper code { background: #F5F5F5; padding: 2px 6px; }
-</style>
-<center><h1>{{ user.pseudo }}</h1></center>
-<div class="config-wrapper">
-    <h2>Inofrmations personnels</h2>
-    <label for="bio">Présentation</label><br><textarea name="_bio" id="bio" rows="5" cols="40"></textarea><br><br>
-    <label for="birthdate">Date de naissance</label> <input type="date" name="_birthdate" id="birthdate"><br>
-    <label for="city">Ville</label> <input type="text" name="_city" id="city">
-    <label for="neighborhood">Quartier</label> <input type="text" name="_neighborhood" id="neighborhood"><br>
-    <label>Genre : </label>
-    <label for="male">Homme</label> <input type="radio" id="male" name="_gender" value="male"/>
-    <label for="female">Femme</label> <input type="radio" id="female" name="_gender" value="female"/>
-    <br><label for="visibility"> Me rendre visible </label> <input type="checkbox" id="visibility" name="_visibility">
-</div>
-<div class="interest-wrapper">
-    <h2>Intérêts</h2>
+<div class="profile-wrapper">
+    <div class="profile-header">
+        <h1>Configurer votre profil - {{user.pseudo}}</h1>
+        <p style="color: var(--gray); font-size: 14px;">Complétez ou modifiez les informations de votre profil pour optimiser vos recommandations</p>
+    </div>
 
+    <form method="post" action="{{ path('app_profile_update') }}">
+        <div class="profile-container">
+            <!-- Photos de profil -->
+            <div class="profile-card">
+                <h2>
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    Photos de profil
+                </h2>
+                <div class="photos-gallery" id="photosGallery">
+                    <!-- Bouton ajouter photo (toujours en premier) -->
+                    <div class="photo-upload" id="photoUploadBtn">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                        </svg>
+                        <p>Ajouter</p>
+                    </div>
+
+                    <!-- Photos existantes de l'utilisateur -->
+                    {% for picture in user.pictures %}
+                        <div class="photo-item">
+                            <img src="{{ asset('uploads/pictures/' ~ picture.path) }}" alt="Photo {{ loop.index }}">
+                            <button type="button" class="delete-photo" data-picture-id="{{ picture.id }}">×</button>
+                        </div>
+                    {% endfor %}
+                </div>
+                <button type="button" class="show-all-photos-btn" id="showAllPhotosBtn">
+                    <span id="showAllPhotosText">Afficher tout</span>
+                </button>
+            </div>
+
+            <!-- Informations personnelles -->
+            <div class="profile-card">
+                <h2>
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    </svg>
+                    Informations personnelles
+                </h2>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="birthdate">Date de naissance</label>
+                        <input type="date" id="birthdate" name="_birthdate"
+                               max="{{ 'now'|date('Y-m-d') }}"
+                               value="{% if user.birthDate %}{{ user.birthDate|date('Y-m-d') }}{% endif %}">
+                    </div>
+                    <div class="form-group">
+                        <label for="genre">Genre</label>
+                        <select id="genre" name="_genre" class="form-select">
+                            <option value="">Sélectionner</option>
+                            <option value="h" {% if user.gender and user.gender.value == 'h' %}selected{% endif %}>Homme</option>
+                            <option value="f" {% if user.gender and user.gender.value == 'f' %}selected{% endif %}>Femme</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="city">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width: 16px; height: 16px; display: inline-block; vertical-align: middle;">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        Ville
+                    </label>
+                    <input type="text" id="city" name="_city" value="{{ user.city ?? '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="bio">Description</label>
+                    <textarea id="bio" name="_bio" maxlength="500">{{ user.presentation ?? '' }}</textarea>
+                    <div class="character-count">
+                        <span id="charCount">{{ user.presentation ? user.presentation|length : 0 }}</span>/500
+                    </div>
+                </div>
+            </div>
+
+            <!-- Centres d'intérêt -->
+            <div class="profile-card">
+                <h2>
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                    </svg>
+                    Centres d'intérêt
+                </h2>
+                <div class="interests-grid" id="interestsGrid">
+                    {% for interest in centers_of_interest %}
+                        <span class="interest-tag {% if interest.id in user_interest_ids %}active{% endif %}"
+                              data-interest-id="{{ interest.id }}">
+                            {{ interest.name }}
+                        </span>
+                    {% endfor %}
+                </div>
+                <!-- Champs cachés pour stocker les intérêts sélectionnés -->
+                <div id="interestsInputs"></div>
+                <button type="button" class="expand-interests-btn" id="expandBtn">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                    </svg>
+                    <span id="expandBtnText">Voir plus</span>
+                </button>
+            </div>
+
+            <!-- Paramètres de visibilité -->
+            <div class="profile-card">
+                <h2>
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    </svg>
+                    Paramètres de visibilité
+                </h2>
+                <div class="visibility-options">
+                    <div class="visibility-item">
+                        <div class="visibility-label">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                            </svg>
+                            <span>Profil public</span>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" name="_public_profile" {% if user.visible %}checked{% endif %}>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Critères de recommandation -->
+            <div class="profile-card">
+                <h2>
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                    </svg>
+                    Critères de recommandation
+                </h2>
+
+                <div class="age-inputs">
+                    <div class="form-group">
+                        <label for="minage">Âge minimum</label>
+                        <input type="number" id="minage" name="_minage" min="18" max="100"
+                               value="{{ user.preference ? user.preference.ageMin : '18' }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="maxage">Âge maximum</label>
+                        <input type="number" id="maxage" name="_maxage" min="18" max="100"
+                               value="{{ user.preference ? user.preference.ageMax : '100' }}">
+                    </div>
+                </div>
+
+                <div class="distance-slider">
+                    <label for="distance">Distance maximale (km)</label>
+                    <div class="slider-container">
+                        <input type="range" min="10" max="1000"
+                               value="{{ user.preference ? user.preference.distanceMax : '30' }}"
+                               class="slider" id="distance" name="_distance">
+                    </div>
+                    <div class="slider-value">
+                        <span id="distanceValue">{{ user.preference ? user.preference.distanceMax : '30' }}</span> km
+                    </div>
+                </div>
+            </div>
+
+            <!-- Boutons d'action -->
+            <div class="profile-actions">
+                <button type="button" class="btn-cancel" onclick="history.back()">Annuler</button>
+                <button type="submit" class="btn-save">Enregistrer</button>
+            </div>
+        </div>
+    </form>
 </div>
-<div class="recommendation-wrapper">
-    <h2>Critères de recommandation</h2>
-    <label for="minage">Age minimal</label> <input type="number" id="minage" name="_minage" min="18" max="100">
-    <label for="maxage">Age maximal</label> <input type="number" id="maxage" name="_maxage" min="18" max="100"><br>
-    <label for="distance">Distance maximale : <span id="distanceValue">500</span> km</label> <input type="range" min="10" max="1000" value="500" class="slider" id="distance" name="_distance">
-</div>
-<br><br><button type="submit" class="btn">Enregistrer</button>
 
 <script>
+    // Compteur de caractères pour la description
+    const bioTextarea = document.getElementById('bio');
+    const charCount = document.getElementById('charCount');
+
+    if (bioTextarea) {
+        bioTextarea.addEventListener('input', function() {
+            charCount.textContent = this.value.length;
+        });
+    }
+
+    // Slider de distance
     const slider = document.getElementById("distance");
     const output = document.getElementById("distanceValue");
-    output.textContent = slider.value;
-    slider.addEventListener("input", function() {
-        output.textContent = this.value;
+
+    if (slider) {
+        slider.addEventListener("input", function() {
+            output.textContent = this.value;
+        });
+    }
+
+    // Gestion des tags d'intérêt avec soumission des IDs
+    const interestTags = document.querySelectorAll('.interest-tag');
+    const interestsInputsContainer = document.getElementById('interestsInputs');
+
+    // Fonction pour mettre à jour les inputs cachés
+    function updateInterestsInputs() {
+        // Vider le conteneur
+        interestsInputsContainer.innerHTML = '';
+
+        // Ajouter un input pour chaque tag actif
+        interestTags.forEach(tag => {
+            if (tag.classList.contains('active')) {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'interests[]';
+                input.value = tag.dataset.interestId;
+                interestsInputsContainer.appendChild(input);
+            }
+        });
+    }
+
+    // Initialiser les inputs cachés au chargement
+    updateInterestsInputs();
+
+    // Gérer les clics sur les tags
+    interestTags.forEach(tag => {
+        tag.addEventListener('click', function() {
+            this.classList.toggle('active');
+            updateInterestsInputs();
+        });
+    });
+
+    // Bouton d'expansion pour les centres d'intérêt
+    const expandBtn = document.getElementById('expandBtn');
+    const interestsGrid = document.getElementById('interestsGrid');
+    const expandBtnText = document.getElementById('expandBtnText');
+
+    if (expandBtn) {
+        expandBtn.addEventListener('click', function() {
+            interestsGrid.classList.toggle('expanded');
+            expandBtn.classList.toggle('expanded');
+
+            if (interestsGrid.classList.contains('expanded')) {
+                expandBtnText.textContent = 'Voir moins';
+            } else {
+                expandBtnText.textContent = 'Voir plus';
+            }
+        });
+    }
+
+    // Gestion de l'affichage des photos
+    const photosGallery = document.getElementById('photosGallery');
+    const showAllPhotosBtn = document.getElementById('showAllPhotosBtn');
+    const showAllPhotosText = document.getElementById('showAllPhotosText');
+
+    // Fonction pour vérifier si on a plus d'une ligne de photos (plus de 3 items)
+    function checkPhotosCount() {
+        const photoItems = photosGallery.querySelectorAll('.photo-item, .photo-upload');
+        if (photoItems.length > 3) {
+            showAllPhotosBtn.classList.add('visible');
+            photosGallery.classList.add('collapsed');
+        } else {
+            showAllPhotosBtn.classList.remove('visible');
+            photosGallery.classList.remove('collapsed');
+        }
+    }
+
+    // Toggle affichage des photos
+    if (showAllPhotosBtn) {
+        showAllPhotosBtn.addEventListener('click', function() {
+            photosGallery.classList.toggle('collapsed');
+            photosGallery.classList.toggle('expanded');
+
+            if (photosGallery.classList.contains('expanded')) {
+                showAllPhotosText.textContent = 'Réduire';
+            } else {
+                showAllPhotosText.textContent = 'Afficher tout';
+            }
+        });
+    }
+
+    // Vérifier au chargement
+    if (photosGallery) {
+        checkPhotosCount();
+    }
+
+    // Gestion de la suppression de photos
+    const deleteButtons = document.querySelectorAll('.delete-photo');
+    deleteButtons.forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            if (confirm('Voulez-vous vraiment supprimer cette photo ?')) {
+                const pictureId = this.dataset.pictureId;
+                // TODO: Ajouter un appel AJAX pour supprimer la photo côté serveur
+                this.closest('.photo-item').remove();
+                checkPhotosCount();
+            }
+        });
     });
 </script>
 {% endblock %}
