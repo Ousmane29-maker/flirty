@@ -21,8 +21,3 @@
 /assets/vendor/
 ###< symfony/asset-mapper ###
 /.idea/
-
-# local files
-.DS_Store
-**/.DS_Store
-/public/uploads/
