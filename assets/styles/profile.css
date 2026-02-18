@@ -510,9 +510,9 @@ html::-webkit-scrollbar {
 
 .btn-cancel {
     padding: 14px 32px;
-    background: transparent;
+    background: white;
     color: var(--gray);
-    border: 2px solid var(--gray-light);
+    border: 1px solid var(--gray);
     border-radius: var(--radius-full);
     font-weight: 600;
     cursor: pointer;
@@ -520,8 +520,8 @@ html::-webkit-scrollbar {
 }
 
 .btn-cancel:hover {
-    background: var(--gray-light);
-    border-color: var(--gray);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
 }
 
 .btn-save {
@@ -536,7 +536,6 @@ html::-webkit-scrollbar {
 }
 
 .btn-save:hover {
-    background: var(--primary-dark);
     transform: translateY(-2px);
     box-shadow: var(--shadow-md);
 }

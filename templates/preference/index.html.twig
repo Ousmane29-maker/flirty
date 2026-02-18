@@ -1,0 +1,113 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Configurer son profil{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('../assets/styles/theme.css') }}">
+    <link rel="stylesheet" href="{{ asset('../assets/styles/profile.css') }}">
+{% endblock %}
+
+
+{% block body %}
+<div class="profile-wrapper">
+    <div class="profile-header">
+        <h1>Configurer vos préférences - {{user.pseudo}}</h1>
+        <p style="color: var(--gray); font-size: 14px;">Complétez ou modifiez vos préférences pour optimiser vos recommandations</p>
+    </div>
+
+    <form method="post" action="{{ path('app_preference_update') }}">
+        <div class="profile-container">
+
+            <!-- Paramètres de notification -->
+            <div class="profile-card">
+                <h2>
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l9 6 9-6" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 8v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h14a2 2 0 012 2z" />
+                    </svg>
+                    Paramètres de notification
+                </h2>
+                <div class="visibility-options">
+                    <div class="visibility-item">
+                        <div class="visibility-label">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                            </svg>
+                            <span>Notification par mail</span>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" name="_mail_notification" {% if user.preference.mailNotification %}checked{% endif %}>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Critères de recommandation -->
+            <div class="profile-card">
+                <h2>
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                    </svg>
+                    Critères de recommandation
+                </h2>
+
+                <div class="age-inputs">
+                    <div class="form-group">
+                        <label for="minage">Âge minimum</label>
+                        <input type="number" id="minage" name="_minage" min="18" max="100"
+                               value="{{ user.preference.ageMin }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="maxage">Âge maximum</label>
+                        <input type="number" id="maxage" name="_maxage" min="18" max="100"
+                               value="{{ user.preference.ageMax }}">
+                    </div>
+                </div>
+
+                 <div class="form-group">
+                    <label for="gender">
+                        Genre recherché
+                    </label>
+                    <select id="genre" name="_genre" class="form-select">
+                        <option value="">Sélectionner</option>
+                        <option value="h" {% if user.preference.genderType and user.preference.genderType.value == 'h' %}selected{% endif %}>Homme</option>
+                        <option value="f" {% if user.preference.genderType and user.preference.genderType.value == 'f' %}selected{% endif %}>Femme</option>
+                    </select>
+                </div>
+
+                <div class="distance-slider">
+                    <label for="distance">Distance maximale (km)</label>
+                    <div class="slider-container">
+                        <input type="range" min="10" max="1000"
+                               value="{{ user.preference.distanceMax }}"
+                               class="slider" id="distance" name="_distance">
+                    </div>
+                    <div class="slider-value">
+                        <span id="distanceValue">{{ user.preference.distanceMax is not null ? user.preference.distanceMax : '' }}</span> km
+                    </div>
+                </div>
+            </div>
+
+            <!-- Boutons d'action -->
+            <div class="profile-actions">
+                <button type="button" class="btn-cancel" onclick="location.reload()">Annuler</button>
+                <button type="submit" class="btn-save">Enregistrer</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+
+<script>
+    // Slider de distance
+    const slider = document.getElementById("distance");
+    const output = document.getElementById("distanceValue");
+
+    if (slider) {
+        slider.addEventListener("input", function() {
+            output.textContent = this.value;
+        });
+    }
+</script>
+{% endblock %}

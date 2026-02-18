@@ -3,6 +3,7 @@
 {% block title %}Configurer son profil{% endblock %}
 
 {% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('../assets/styles/theme.css') }}">
     <link rel="stylesheet" href="{{ asset('../assets/styles/profile.css') }}">
 {% endblock %}
 
@@ -84,6 +85,18 @@
                 </div>
 
                 <div class="form-group">
+                    <label for="neighborhood">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width: 16px; height: 16px; display: inline-block; vertical-align: middle;">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2 13l5-5 5 5v7H2v-7z" />
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10l5-5 5 5v10h-10V10z" />
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 18h10" />
+                        </svg>
+                        Quartier
+                    </label>
+                    <input type="text" id="neighborhood" name="_neighborhood" value="{{ user.neighborhood ?? '' }}">
+                </div>
+
+                <div class="form-group">
                     <label for="bio">Description</label>
                     <textarea id="bio" name="_bio" maxlength="500">{{ user.presentation ?? '' }}</textarea>
                     <div class="character-count">
@@ -143,44 +156,9 @@
                 </div>
             </div>
 
-            <!-- Critères de recommandation -->
-            <div class="profile-card">
-                <h2>
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-                    </svg>
-                    Critères de recommandation
-                </h2>
-
-                <div class="age-inputs">
-                    <div class="form-group">
-                        <label for="minage">Âge minimum</label>
-                        <input type="number" id="minage" name="_minage" min="18" max="100"
-                               value="{{ user.preference ? user.preference.ageMin : '18' }}">
-                    </div>
-                    <div class="form-group">
-                        <label for="maxage">Âge maximum</label>
-                        <input type="number" id="maxage" name="_maxage" min="18" max="100"
-                               value="{{ user.preference ? user.preference.ageMax : '100' }}">
-                    </div>
-                </div>
-
-                <div class="distance-slider">
-                    <label for="distance">Distance maximale (km)</label>
-                    <div class="slider-container">
-                        <input type="range" min="10" max="1000"
-                               value="{{ user.preference ? user.preference.distanceMax : '30' }}"
-                               class="slider" id="distance" name="_distance">
-                    </div>
-                    <div class="slider-value">
-                        <span id="distanceValue">{{ user.preference ? user.preference.distanceMax : '30' }}</span> km
-                    </div>
-                </div>
-            </div>
-
             <!-- Boutons d'action -->
             <div class="profile-actions">
-                <button type="button" class="btn-cancel" onclick="history.back()">Annuler</button>
+                <button type="button" class="btn-cancel" onclick="location.reload()">Annuler</button>
                 <button type="submit" class="btn-save">Enregistrer</button>
             </div>
         </div>
@@ -195,16 +173,6 @@
     if (bioTextarea) {
         bioTextarea.addEventListener('input', function() {
             charCount.textContent = this.value.length;
-        });
-    }
-
-    // Slider de distance
-    const slider = document.getElementById("distance");
-    const output = document.getElementById("distanceValue");
-
-    if (slider) {
-        slider.addEventListener("input", function() {
-            output.textContent = this.value;
         });
     }
 

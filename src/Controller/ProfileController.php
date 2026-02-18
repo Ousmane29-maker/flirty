@@ -73,13 +73,12 @@ final class ProfileController extends AbstractController
         $birthdate = $request->request->get('_birthdate');
         $genre = $request->request->get('_genre');
         $city = $request->request->get('_city');
+        $neighborhood = $request->request->get('_neighborhood');
         $bio = $request->request->get('_bio');
 
-        $minAge = $request->request->get('_minage');
-        $maxAge = $request->request->get('_maxage');
-        $distance = $request->request->get('_distance');
 
         $publicProfile = $request->request->get('_public_profile') === 'on';
+
         $selectedInterests = $request->request->all('interests') ?? [];
 
         // Mettre à jour les informations personnelles
@@ -87,9 +86,20 @@ final class ProfileController extends AbstractController
         if ($birthdate) {
             try {
                 $birthDate = new \DateTime($birthdate);
-                $user->setBirthDate($birthDate);
+                $today = new \DateTime();
+
+                $age = $today->diff($birthDate)->y;
+
+                if ($age < 18) {
+                    $this->addFlash('danger', 'Date de naissance invalide : age < 18 ans.');
+                    return $this->redirectToRoute('app_profile');
+                } else {
+                    $user->setBirthDate($birthDate);
+                }
+
             } catch (\Exception $e) {
                 $this->addFlash('error', 'Date de naissance invalide.');
+                return $this->redirectToRoute('app_profile');
             }
         }
 
@@ -99,6 +109,10 @@ final class ProfileController extends AbstractController
 
         if ($city) {
             $user->setCity($city);
+        }
+
+        if ($neighborhood) {
+            $user->setNeighborhood($neighborhood);
         }
 
         if ($bio) {
@@ -121,24 +135,6 @@ final class ProfileController extends AbstractController
             }
         }
 
-        // Gérer les préférences (si l'entité Preference existe)
-        $preference = $user->getPreference();
-        if ($preference == null) {
-            $preference = new Preference();
-        }
-
-        if ($preference) {
-            if ($minAge) {
-                // Stocker l'âge minimum dans les préférences si la structure le permet
-                $preference->setAgeMin($minAge);
-            }
-            if ($maxAge) {
-                $preference->setAgeMax($maxAge);
-            }
-            if ($distance) {
-                $preference->setDistanceMax((int)$distance);
-            }
-        }
 
         // Sauvegarder en base de données
         $entityManager->flush();
