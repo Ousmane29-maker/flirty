@@ -5,12 +5,17 @@ namespace App\Controller;
 use App\Repository\CenterOfInterestRepository;
 use App\Entity\RegisteredUser;
 use App\Entity\Preference;
+use App\Entity\Picture;
 use App\Enum\Gender;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Psr\Log\LoggerInterface;
+use Symfony\Component\String\Slugger\SluggerInterface;
+
 
 final class ProfileController extends AbstractController
 {
@@ -59,7 +64,7 @@ final class ProfileController extends AbstractController
     }
 
     #[Route('/profile/update', name: 'app_profile_update', methods: ['POST'])]
-    public function update(Request $request, EntityManagerInterface $entityManager, CenterOfInterestRepository $centerOfInterestRepository): Response
+    public function update(Request $request, EntityManagerInterface $entityManager, CenterOfInterestRepository $centerOfInterestRepository, LoggerInterface $logger, SluggerInterface $slugger): Response
     {
         if (!$this->isGranted('ROLE_USER')) {
             return $this->redirectToRoute('app_login');
@@ -139,6 +144,52 @@ final class ProfileController extends AbstractController
                 $preference->setDistanceMax((int)$distance);
             }
         }
+        $logger->info("here1");
+    // Gestion des images
+    $pictureFiles = $request->files->get('new_photos');
+    $logger->info("here2");
+        if ($pictureFiles) {
+            $logger->info("here3");
+                foreach ($pictureFiles as $pictureFile) {
+                $logger->info("here4");
+                    if ($pictureFile) {
+                            $logger->info("here5");
+                        $originalFilename = pathinfo($pictureFile->getClientOriginalName(), PATHINFO_FILENAME);
+                        $safeFilename = $slugger->slug($originalFilename);
+                        $newFilename = $safeFilename . '-' . uniqid() . '.' . $pictureFile->guessExtension();
+
+                        $logger->info("here6");
+                        try {
+                            $pictureFile->move(
+                                $this->getParameter('uploads_images_dir'),
+                                $newFilename
+                            );
+
+
+                            $picture = new Picture();
+                            $picture->setPath($newFilename);
+                            $user->addPicture($picture);
+
+                            $entityManager->persist($picture);
+                        } catch (FileException $e) {
+                            $this->addFlash('error', 'Erreur lors de l\'upload d\'une image.');
+                        }
+                    }
+                }
+            }
+
+        $photosToDelete = $request->request->all('delete_photos') ?? [];
+        foreach ($photosToDelete as $photoId) {
+            $picture = $entityManager->getRepository(Picture::class)->find($photoId);
+            // On supprime le fichier sur le disque
+            $filePath = $this->getParameter('uploads_images_dir') . '/' . $picture->getPath();
+            if (file_exists($filePath)) {
+                unlink($filePath);
+            }
+            // On supprime l'entité
+            $entityManager->remove($picture);
+
+        }
 
         // Sauvegarder en base de données
         $entityManager->flush();
@@ -147,4 +198,18 @@ final class ProfileController extends AbstractController
 
         return $this->redirectToRoute('app_profile');
     }
+
+    #[Route('/profile/photo/{filename}', name: 'view_profile_photo')]
+    public function viewPhoto(string $filename): BinaryFileResponse
+    {
+        $filename = basename($filename);
+
+        $filePath = $this->getParameter('uploads_images_dir') . '/' . $filename;
+
+        if (!file_exists($filePath)) {
+            throw $this->createNotFoundException('Cette photo n\'existe pas.');
+        }
+        return new BinaryFileResponse($filePath);
+    }
+
 }

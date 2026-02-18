@@ -13,7 +13,7 @@
         <p style="color: var(--gray); font-size: 14px;">Complétez ou modifiez les informations de votre profil pour optimiser vos recommandations</p>
     </div>
 
-    <form method="post" action="{{ path('app_profile_update') }}">
+    <form method="post" action="{{ path('app_profile_update') }}" enctype="multipart/form-data">
         <div class="profile-container">
             <!-- Photos de profil -->
             <div class="profile-card">
@@ -26,7 +26,10 @@
                 </h2>
                 <div class="photos-gallery" id="photosGallery">
                     <!-- Bouton ajouter photo (toujours en premier) -->
-                    <div class="photo-upload" id="photoUploadBtn">
+                    <div class="photo-upload" id="photoUploadBtn" style="position: relative; cursor: pointer;">
+                        <input type="file" id="actualInput" name="new_photos[]" multiple accept="image/*"
+                               style="position: absolute; inset: 0; opacity: 0; cursor: pointer; z-index: 10;">
+
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                         </svg>
@@ -36,10 +39,11 @@
                     <!-- Photos existantes de l'utilisateur -->
                     {% for picture in user.pictures %}
                         <div class="photo-item">
-                            <img src="{{ asset('uploads/pictures/' ~ picture.path) }}" alt="Photo {{ loop.index }}">
+                            <img src="{{ path('view_profile_photo', { 'filename': picture.path }) }}" alt="Photo de profil">
                             <button type="button" class="delete-photo" data-picture-id="{{ picture.id }}">×</button>
                         </div>
                     {% endfor %}
+                    <div id="deletedPhotosInputs"></div> {# Les IDs des photos supprimées iront ici #}
                 </div>
                 <button type="button" class="show-all-photos-btn" id="showAllPhotosBtn">
                     <span id="showAllPhotosText">Afficher tout</span>
@@ -295,16 +299,68 @@
     }
 
     // Gestion de la suppression de photos
-    const deleteButtons = document.querySelectorAll('.delete-photo');
-    deleteButtons.forEach(btn => {
+    const deletedPhotosContainer = document.getElementById('deletedPhotosInputs');
+
+    document.querySelectorAll('.delete-photo').forEach(btn => {
         btn.addEventListener('click', function(e) {
             e.stopPropagation();
-            if (confirm('Voulez-vous vraiment supprimer cette photo ?')) {
-                const pictureId = this.dataset.pictureId;
-                // TODO: Ajouter un appel AJAX pour supprimer la photo côté serveur
-                this.closest('.photo-item').remove();
-                checkPhotosCount();
+            const pictureId = this.dataset.pictureId;
+            const photoItem = this.closest('.photo-item');
+
+            if (confirm('Voulez-vous marquer cette photo pour suppression ?')) {
+                if (pictureId) {
+                    // On crée l'input caché que seul le bouton "Enregistrer" enverra
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = 'delete_photos[]';
+                    input.value = pictureId;
+                    deletedPhotosContainer.appendChild(input);
+
+                    this.closest('.photo-item').remove();
+                    checkPhotosCount();
+                } else {
+                    // Si c'est une nouvelle photo pas encore sauvée, on l'enlève direct
+                    photoItem.remove();
+                }
             }
+        });
+    });
+
+    const photoUploadBtn = document.getElementById('photoUploadBtn');
+    const actualInput = document.getElementById('actualInput');
+
+    actualInput.addEventListener('change', function() {
+        Array.from(this.files).forEach(file => {
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+                const photoItem = document.createElement('div');
+                photoItem.classList.add('photo-item');
+
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                img.alt = 'Nouvelle photo';
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.type = 'button';
+                deleteBtn.classList.add('delete-photo');
+                deleteBtn.textContent = '×';
+
+                deleteBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    if (confirm('Voulez-vous vraiment supprimer cette photo ?')) {
+                        photoItem.remove();
+                        checkPhotosCount();
+                    }
+                });
+
+                photoItem.appendChild(img);
+                photoItem.appendChild(deleteBtn);
+                photosGallery.insertBefore(photoItem, photoUploadBtn);
+                checkPhotosCount();
+            };
+
+            reader.readAsDataURL(file);
         });
     });
 </script>
