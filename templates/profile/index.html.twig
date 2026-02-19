@@ -8,13 +8,14 @@
 {% endblock %}
 
 {% block body %}
-<div class="profile-wrapper">
-    <div class="profile-header">
-        <h1>Configurer votre profil - {{user.pseudo}}</h1>
-        <p style="color: var(--gray); font-size: 14px;">Complétez ou modifiez les informations de votre profil pour optimiser vos recommandations</p>
-    </div>
+    <div class="profile-wrapper">
+        <div class="profile-header">
+            <h1>Configurer votre profil - {{ user.pseudo }}</h1>
+            <p style="color: var(--gray); font-size: 14px;">Complétez ou modifiez les informations de votre profil pour optimiser vos recommandations</p>
+        </div>
 
-    <form method="post" action="{{ path('app_profile_update') }}"  enctype="multipart/form-data">
+        {{ form_start(ProfileForm, {'attr': {'enctype': 'multipart/form-data'}}) }}
+
         <div class="profile-container">
             <!-- Photos de profil -->
             <div class="profile-card">
@@ -25,11 +26,16 @@
                     </svg>
                     Photos de profil
                 </h2>
+
                 <div class="photos-gallery" id="photosGallery">
-                    <!-- Bouton ajouter photo (toujours en premier) -->
                     <div class="photo-upload" id="photoUploadBtn" style="position: relative; cursor: pointer;">
-                        <input type="file" id="actualInput" name="new_photos[]" multiple accept="image/*"
-                               style="position: absolute; inset: 0; opacity: 0; cursor: pointer; z-index: 10;">
+
+                        {{ form_widget(ProfileForm.new_photos, {
+                            'attr': {
+                                'id': 'actualInput',
+                                'style': 'position:absolute; inset:0; opacity:0; cursor:pointer;'
+                            }
+                        }) }}
 
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -37,15 +43,17 @@
                         <p>Ajouter</p>
                     </div>
 
-                    <!-- Photos existantes de l'utilisateur -->
+
                     {% for picture in user.pictures %}
                         <div class="photo-item">
                             <img src="{{ path('view_profile_photo', { 'filename': picture.path }) }}" alt="Photo de profil">
                             <button type="button" class="delete-photo" data-picture-id="{{ picture.id }}">×</button>
                         </div>
                     {% endfor %}
-                    <div id="deletedPhotosInputs"></div> {# Les IDs des photos supprimées iront ici #}
+
+                    <div id="deletedPhotosInputs"></div>
                 </div>
+
                 <button type="button" class="show-all-photos-btn" id="showAllPhotosBtn">
                     <span id="showAllPhotosText">Afficher tout</span>
                 </button>
@@ -63,48 +71,25 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label for="birthdate">Date de naissance</label>
-                        <input type="date" id="birthdate" name="_birthdate"
-                               max="{{ 'now'|date('Y-m-d') }}"
-                               value="{% if user.birthDate %}{{ user.birthDate|date('Y-m-d') }}{% endif %}">
+                        {{ form_widget(ProfileForm.birthDate, {'attr': {'id': 'birthdate', 'max': 'now'|date('Y-m-d')}}) }}
                     </div>
+
                     <div class="form-group">
                         <label for="genre">Genre</label>
-                        <select id="genre" name="_genre" class="form-select">
-                            <option value="">Sélectionner</option>
-                            <option value="h" {% if user.gender and user.gender.value == 'h' %}selected{% endif %}>Homme</option>
-                            <option value="f" {% if user.gender and user.gender.value == 'f' %}selected{% endif %}>Femme</option>
-                        </select>
+                        {{ form_widget(ProfileForm.gender, {'attr': {'id': 'genre', 'class': 'ProfileForm-select'}}) }}
                     </div>
                 </div>
 
                 <div class="form-group">
-                    <label for="city">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width: 16px; height: 16px; display: inline-block; vertical-align: middle;">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                        </svg>
-                        Ville
-                    </label>
-                    <input type="text" id="city" name="_city" value="{{ user.city ?? '' }}">
-                </div>
-
-                <div class="form-group">
-                    <label for="neighborhood">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width: 16px; height: 16px; display: inline-block; vertical-align: middle;">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2 13l5-5 5 5v7H2v-7z" />
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10l5-5 5 5v10h-10V10z" />
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 18h10" />
-                        </svg>
-                        Quartier
-                    </label>
-                    <input type="text" id="neighborhood" name="_neighborhood" value="{{ user.neighborhood ?? '' }}">
+                    <label for="city">Ville</label>
+                    {{ form_widget(ProfileForm.city, {'attr': {'id': 'city'}}) }}
                 </div>
 
                 <div class="form-group">
                     <label for="bio">Description</label>
-                    <textarea id="bio" name="_bio" maxlength="500">{{ user.presentation ?? '' }}</textarea>
+                    {{ form_widget(ProfileForm.presentation, {'attr': {'id': 'bio'}}) }}
                     <div class="character-count">
-                        <span id="charCount">{{ user.presentation ? user.presentation|length : 0 }}</span>/500
+                        <span id="charCount">{{ ProfileForm.presentation.vars.value ? ProfileForm.presentation.vars.value|length : 0 }}</span>/500
                     </div>
                 </div>
             </div>
@@ -117,16 +102,18 @@
                     </svg>
                     Centres d'intérêt
                 </h2>
+
                 <div class="interests-grid" id="interestsGrid">
                     {% for interest in centers_of_interest %}
                         <span class="interest-tag {% if interest.id in user_interest_ids %}active{% endif %}"
                               data-interest-id="{{ interest.id }}">
-                            {{ interest.name }}
-                        </span>
+                        {{ interest.name }}
+                    </span>
                     {% endfor %}
                 </div>
-                <!-- Champs cachés pour stocker les intérêts sélectionnés -->
+
                 <div id="interestsInputs"></div>
+
                 <button type="button" class="expand-interests-btn" id="expandBtn">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -144,192 +131,192 @@
                     </svg>
                     Paramètres de visibilité
                 </h2>
+
                 <div class="visibility-options">
                     <div class="visibility-item">
                         <div class="visibility-label">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                            </svg>
                             <span>Profil public</span>
                         </div>
                         <label class="toggle-switch">
-                            <input type="checkbox" name="_public_profile" {% if user.visible %}checked{% endif %}>
+                            {{ form_widget(ProfileForm.visible) }}
                             <span class="toggle-slider"></span>
                         </label>
                     </div>
                 </div>
             </div>
 
-            <!-- Boutons d'action -->
+            <!-- Boutons -->
             <div class="profile-actions">
                 <button type="button" class="btn-cancel" onclick="location.reload()">Annuler</button>
                 <button type="submit" class="btn-save">Enregistrer</button>
             </div>
         </div>
-    </form>
-</div>
 
-<script>
-    // Compteur de caractères pour la description
-    const bioTextarea = document.getElementById('bio');
-    const charCount = document.getElementById('charCount');
+        {{ form_end(ProfileForm) }}
+    </div>
 
-    if (bioTextarea) {
-        bioTextarea.addEventListener('input', function() {
-            charCount.textContent = this.value.length;
-        });
-    }
 
-    // Gestion des tags d'intérêt avec soumission des IDs
-    const interestTags = document.querySelectorAll('.interest-tag');
-    const interestsInputsContainer = document.getElementById('interestsInputs');
+        <script>
+            // Compteur de caractères pour la description
+            const bioTextarea = document.getElementById('bio');
+            const charCount = document.getElementById('charCount');
 
-    // Fonction pour mettre à jour les inputs cachés
-    function updateInterestsInputs() {
-        // Vider le conteneur
-        interestsInputsContainer.innerHTML = '';
+            if (bioTextarea) {
+            bioTextarea.addEventListener('input', function() {
+                charCount.textContent = this.value.length;
+            });
+        }
 
-        // Ajouter un input pour chaque tag actif
-        interestTags.forEach(tag => {
+            // Gestion des tags d'intérêt avec soumission des IDs
+            const interestTags = document.querySelectorAll('.interest-tag');
+            const interestsInputsContainer = document.getElementById('interestsInputs');
+
+            // Fonction pour mettre à jour les inputs cachés
+            function updateInterestsInputs() {
+            // Vider le conteneur
+            interestsInputsContainer.innerHTML = '';
+
+            // Ajouter un input pour chaque tag actif
+            interestTags.forEach(tag => {
             if (tag.classList.contains('active')) {
-                const input = document.createElement('input');
-                input.type = 'hidden';
-                input.name = 'interests[]';
-                input.value = tag.dataset.interestId;
-                interestsInputsContainer.appendChild(input);
-            }
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'interests[]';
+            input.value = tag.dataset.interestId;
+            interestsInputsContainer.appendChild(input);
+        }
         });
-    }
+        }
 
-    // Initialiser les inputs cachés au chargement
-    updateInterestsInputs();
-
-    // Gérer les clics sur les tags
-    interestTags.forEach(tag => {
-        tag.addEventListener('click', function() {
-            this.classList.toggle('active');
+            // Initialiser les inputs cachés au chargement
             updateInterestsInputs();
+
+            // Gérer les clics sur les tags
+            interestTags.forEach(tag => {
+            tag.addEventListener('click', function() {
+                this.classList.toggle('active');
+                updateInterestsInputs();
+            });
         });
-    });
 
-    // Bouton d'expansion pour les centres d'intérêt
-    const expandBtn = document.getElementById('expandBtn');
-    const interestsGrid = document.getElementById('interestsGrid');
-    const expandBtnText = document.getElementById('expandBtnText');
+            // Bouton d'expansion pour les centres d'intérêt
+            const expandBtn = document.getElementById('expandBtn');
+            const interestsGrid = document.getElementById('interestsGrid');
+            const expandBtnText = document.getElementById('expandBtnText');
 
-    if (expandBtn) {
-        expandBtn.addEventListener('click', function() {
-            interestsGrid.classList.toggle('expanded');
-            expandBtn.classList.toggle('expanded');
+            if (expandBtn) {
+            expandBtn.addEventListener('click', function() {
+                interestsGrid.classList.toggle('expanded');
+                expandBtn.classList.toggle('expanded');
 
-            if (interestsGrid.classList.contains('expanded')) {
-                expandBtnText.textContent = 'Voir moins';
-            } else {
-                expandBtnText.textContent = 'Voir plus';
-            }
-        });
-    }
+                if (interestsGrid.classList.contains('expanded')) {
+                    expandBtnText.textContent = 'Voir moins';
+                } else {
+                    expandBtnText.textContent = 'Voir plus';
+                }
+            });
+        }
 
-    // Gestion de l'affichage des photos
-    const photosGallery = document.getElementById('photosGallery');
-    const showAllPhotosBtn = document.getElementById('showAllPhotosBtn');
-    const showAllPhotosText = document.getElementById('showAllPhotosText');
+            // Gestion de l'affichage des photos
+            const photosGallery = document.getElementById('photosGallery');
+            const showAllPhotosBtn = document.getElementById('showAllPhotosBtn');
+            const showAllPhotosText = document.getElementById('showAllPhotosText');
 
-    // Fonction pour vérifier si on a plus d'une ligne de photos (plus de 3 items)
-    function checkPhotosCount() {
-        const photoItems = photosGallery.querySelectorAll('.photo-item, .photo-upload');
-        if (photoItems.length > 3) {
+            // Fonction pour vérifier si on a plus d'une ligne de photos (plus de 3 items)
+            function checkPhotosCount() {
+            const photoItems = photosGallery.querySelectorAll('.photo-item, .photo-upload');
+            if (photoItems.length > 3) {
             showAllPhotosBtn.classList.add('visible');
             photosGallery.classList.add('collapsed');
         } else {
             showAllPhotosBtn.classList.remove('visible');
             photosGallery.classList.remove('collapsed');
         }
-    }
+        }
 
-    // Toggle affichage des photos
-    if (showAllPhotosBtn) {
-        showAllPhotosBtn.addEventListener('click', function() {
-            photosGallery.classList.toggle('collapsed');
-            photosGallery.classList.toggle('expanded');
+            // Toggle affichage des photos
+            if (showAllPhotosBtn) {
+            showAllPhotosBtn.addEventListener('click', function() {
+                photosGallery.classList.toggle('collapsed');
+                photosGallery.classList.toggle('expanded');
 
-            if (photosGallery.classList.contains('expanded')) {
-                showAllPhotosText.textContent = 'Réduire';
-            } else {
-                showAllPhotosText.textContent = 'Afficher tout';
-            }
-        });
-    }
-
-    // Vérifier au chargement
-    if (photosGallery) {
-        checkPhotosCount();
-    }
-
-    // Gestion de la suppression de photos
-    const deletedPhotosContainer = document.getElementById('deletedPhotosInputs');
-
-    document.querySelectorAll('.delete-photo').forEach(btn => {
-        btn.addEventListener('click', function(e) {
-            e.stopPropagation();
-            const pictureId = this.dataset.pictureId;
-            const photoItem = this.closest('.photo-item');
-
-            if (confirm('Voulez-vous marquer cette photo pour suppression ?')) {
-                if (pictureId) {
-                    // On crée l'input caché que seul le bouton "Enregistrer" enverra
-                    const input = document.createElement('input');
-                    input.type = 'hidden';
-                    input.name = 'delete_photos[]';
-                    input.value = pictureId;
-                    deletedPhotosContainer.appendChild(input);
-
-                    this.closest('.photo-item').remove();
-                    checkPhotosCount();
+                if (photosGallery.classList.contains('expanded')) {
+                    showAllPhotosText.textContent = 'Réduire';
                 } else {
-                    // Si c'est une nouvelle photo pas encore sauvée, on l'enlève direct
-                    photoItem.remove();
+                    showAllPhotosText.textContent = 'Afficher tout';
                 }
-            }
-        });
-    });
+            });
+        }
 
-    const photoUploadBtn = document.getElementById('photoUploadBtn');
-    const actualInput = document.getElementById('actualInput');
+            // Vérifier au chargement
+            if (photosGallery) {
+            checkPhotosCount();
+        }
 
-    actualInput.addEventListener('change', function() {
-        Array.from(this.files).forEach(file => {
-            const reader = new FileReader();
+            // Gestion de la suppression de photos
+            const deletedPhotosContainer = document.getElementById('deletedPhotosInputs');
 
-            reader.onload = function(e) {
-                const photoItem = document.createElement('div');
-                photoItem.classList.add('photo-item');
+            document.querySelectorAll('.delete-photo').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const pictureId = this.dataset.pictureId;
+                const photoItem = this.closest('.photo-item');
 
-                const img = document.createElement('img');
-                img.src = e.target.result;
-                img.alt = 'Nouvelle photo';
+                if (confirm('Voulez-vous marquer cette photo pour suppression ?')) {
+                    if (pictureId) {
+                        // On crée l'input caché que seul le bouton "Enregistrer" enverra
+                        const input = document.createElement('input');
+                        input.type = 'hidden';
+                        input.name = 'delete_photos[]';
+                        input.value = pictureId;
+                        deletedPhotosContainer.appendChild(input);
 
-                const deleteBtn = document.createElement('button');
-                deleteBtn.type = 'button';
-                deleteBtn.classList.add('delete-photo');
-                deleteBtn.textContent = '×';
-
-                deleteBtn.addEventListener('click', function(e) {
-                    e.stopPropagation();
-                    if (confirm('Voulez-vous vraiment supprimer cette photo ?')) {
-                        photoItem.remove();
+                        this.closest('.photo-item').remove();
                         checkPhotosCount();
+                    } else {
+                        // Si c'est une nouvelle photo pas encore sauvée, on l'enlève direct
+                        photoItem.remove();
                     }
-                });
-
-                photoItem.appendChild(img);
-                photoItem.appendChild(deleteBtn);
-                photosGallery.insertBefore(photoItem, photoUploadBtn);
-                checkPhotosCount();
-            };
-
-            reader.readAsDataURL(file);
+                }
+            });
         });
-    });
-</script>
+
+            const photoUploadBtn = document.getElementById('photoUploadBtn');
+            const actualInput = document.querySelector('input[name$="[new_photos][]"]');
+
+            actualInput.addEventListener('change', function() {
+            Array.from(this.files).forEach(file => {
+                const reader = new FileReader();
+
+                reader.onload = function(e) {
+                    const photoItem = document.createElement('div');
+                    photoItem.classList.add('photo-item');
+
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.alt = 'Nouvelle photo';
+
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.type = 'button';
+                    deleteBtn.classList.add('delete-photo');
+                    deleteBtn.textContent = '×';
+
+                    deleteBtn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        if (confirm('Voulez-vous vraiment supprimer cette photo ?')) {
+                            photoItem.remove();
+                            checkPhotosCount();
+                        }
+                    });
+
+                    photoItem.appendChild(img);
+                    photoItem.appendChild(deleteBtn);
+                    photosGallery.insertBefore(photoItem, photoUploadBtn);
+                    checkPhotosCount();
+                };
+
+                reader.readAsDataURL(file);
+            });
+        });
+    </script>
 {% endblock %}

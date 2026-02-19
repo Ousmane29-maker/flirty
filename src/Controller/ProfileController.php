@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Form\ProfileFormType;
 use App\Repository\CenterOfInterestRepository;
 use App\Entity\RegisteredUser;
 use App\Entity\Picture;
@@ -19,7 +20,7 @@ final class ProfileController extends AbstractController
 {
 
     #[Route('/profile', name: 'app_profile')]
-    public function index(CenterOfInterestRepository $centerOfInterestRepository): Response
+    public function index(Request $request, CenterOfInterestRepository $centerOfInterestRepository, EntityManagerInterface $entityManager, SluggerInterface $slugger): Response
     {
         if (!$this->isGranted('ROLE_USER')) {
             return $this->redirectToRoute('app_login');
@@ -27,7 +28,89 @@ final class ProfileController extends AbstractController
 
         /** @var RegisteredUser $user */
         $user = $this->getUser();
+        $form = $this->createForm(ProfileFormType::class, $user);
+        $form->handleRequest($request);
 
+
+        if($form->isSubmitted() && $form->isValid()){
+
+            /** 🔹 Vérification âge */
+            if ($user->getBirthDate()) {
+                $today = new \DateTime();
+                $age = $today->diff($user->getBirthDate())->y;
+
+                if ($age < 18) {
+                    $this->addFlash('danger', 'Date de naissance invalide : âge < 18 ans.');
+                    return $this->redirectToRoute('app_profile');
+                }
+            }
+
+            /** 🔹 Centres d'intérêt */
+            foreach ($user->getCenterOfInterests() as $interest) {
+                $user->removeCenterOfInterest($interest);
+            }
+
+            $selectedInterests = $request->request->all('interests') ?? [];
+
+            foreach ($selectedInterests as $interestId) {
+                $interest = $centerOfInterestRepository->find($interestId);
+                if ($interest) {
+                    $user->addCenterOfInterest($interest);
+                }
+            }
+
+            /** 🔹 Upload photos */
+            $pictureFiles = $form->get('new_photos')->getData();
+
+            if ($pictureFiles) {
+                foreach ($pictureFiles as $pictureFile) {
+                    if ($pictureFile) {
+                        $originalFilename = pathinfo($pictureFile->getClientOriginalName(), PATHINFO_FILENAME);
+                        $safeFilename = $slugger->slug($originalFilename);
+                        $newFilename = $safeFilename.'-'.uniqid().'.'.$pictureFile->guessExtension();
+
+                        try {
+                            $pictureFile->move(
+                                $this->getParameter('uploads_images_dir'),
+                                $newFilename
+                            );
+
+                            $picture = new Picture();
+                            $picture->setPath($newFilename);
+                            $user->addPicture($picture);
+
+                            $entityManager->persist($picture);
+
+                        } catch (FileException $e) {
+                            $this->addFlash('error', 'Erreur lors de l\'upload d\'une image.');
+                        }
+                    }
+                }
+            }
+
+            /** 🔹 Suppression photos */
+            $photosToDelete = $request->request->all('delete_photos') ?? [];
+            foreach ($photosToDelete as $photoId) {
+                $picture = $entityManager->getRepository(Picture::class)->find($photoId);
+
+                if ($picture) {
+                    $filePath = $this->getParameter('uploads_images_dir').'/'.$picture->getPath();
+
+                    if (file_exists($filePath)) {
+                        unlink($filePath);
+                    }
+
+                    $entityManager->remove($picture);
+                }
+            }
+
+            $entityManager->flush();
+
+            $this->addFlash('success', 'Votre profil a été mis à jour avec succès !');
+
+            return $this->redirectToRoute('app_profile');
+
+        }
 
         // Récupérer tous les centres d'intérêt disponibles
         $allCentersOfInterest = $centerOfInterestRepository->findAll();
@@ -55,138 +138,14 @@ final class ProfileController extends AbstractController
         $sortedInterests = array_merge($sortedInterests, $remainingInterests);
 
         return $this->render('profile/index.html.twig', [
+            'ProfileForm' => $form,
             'user' => $user,
             'centers_of_interest' => $sortedInterests,
             'user_interest_ids' => $userCenterOfInterestIds,
         ]);
     }
 
-    #[Route('/profile/update', name: 'app_profile_update', methods: ['POST'])]
-    public function update(Request $request, EntityManagerInterface $entityManager, CenterOfInterestRepository $centerOfInterestRepository, SluggerInterface $slugger): Response
-    {
-        if (!$this->isGranted('ROLE_USER')) {
-            return $this->redirectToRoute('app_login');
-        }
 
-        /** @var RegisteredUser $user */
-        $user = $this->getUser();
-
-
-        // Récupérer les données du formulaire
-        $birthdate = $request->request->get('_birthdate');
-        $genre = $request->request->get('_genre');
-        $city = $request->request->get('_city');
-        $neighborhood = $request->request->get('_neighborhood');
-        $bio = $request->request->get('_bio');
-
-
-        $publicProfile = $request->request->get('_public_profile') === 'on';
-
-        $selectedInterests = $request->request->all('interests') ?? [];
-
-        // Mettre à jour les informations personnelles
-
-        if ($birthdate) {
-            try {
-                $birthDate = new \DateTime($birthdate);
-                $today = new \DateTime();
-
-                $age = $today->diff($birthDate)->y;
-
-                if ($age < 18) {
-                    $this->addFlash('danger', 'Date de naissance invalide : age < 18 ans.');
-                    return $this->redirectToRoute('app_profile');
-                } else {
-                    $user->setBirthDate($birthDate);
-                }
-
-            } catch (\Exception $e) {
-                $this->addFlash('error', 'Date de naissance invalide.');
-                return $this->redirectToRoute('app_profile');
-            }
-        }
-
-        if ($genre) {
-            $user->setGender(Gender::from($genre));
-        }
-
-        if ($city) {
-            $user->setCity($city);
-        }
-
-        if ($neighborhood) {
-            $user->setNeighborhood($neighborhood);
-        }
-
-        if ($bio) {
-            $user->setPresentation($bio);
-        }
-
-        $user->setVisible($publicProfile);
-
-        // Mettre à jour les centres d'intérêt
-        // Supprimer tous les centres d'intérêt actuels
-        foreach ($user->getCenterOfInterests() as $interest) {
-            $user->removeCenterOfInterest($interest);
-        }
-
-        // Ajouter les nouveaux centres d'intérêt sélectionnés
-        foreach ($selectedInterests as $interestId) {
-            $interest = $centerOfInterestRepository->find($interestId);
-            if ($interest) {
-                $user->addCenterOfInterest($interest);
-            }
-        }
-
-
-        // Gestion des images
-        $pictureFiles = $request->files->get('new_photos');
-        if ($pictureFiles) {
-            foreach ($pictureFiles as $pictureFile) {
-                if ($pictureFile) {
-                    $originalFilename = pathinfo($pictureFile->getClientOriginalName(), PATHINFO_FILENAME);
-                    $safeFilename = $slugger->slug($originalFilename);
-                    $newFilename = $safeFilename . '-' . uniqid() . '.' . $pictureFile->guessExtension();
-
-                    try {
-                        $pictureFile->move(
-                            $this->getParameter('uploads_images_dir'),
-                            $newFilename
-                        );
-
-
-                        $picture = new Picture();
-                        $picture->setPath($newFilename);
-                        $user->addPicture($picture);
-
-                        $entityManager->persist($picture);
-                    } catch (FileException $e) {
-                        $this->addFlash('error', 'Erreur lors de l\'upload d\'une image.');
-                    }
-                }
-            }
-        }
-
-        $photosToDelete = $request->request->all('delete_photos') ?? [];
-        foreach ($photosToDelete as $photoId) {
-            $picture = $entityManager->getRepository(Picture::class)->find($photoId);
-            // On supprime le fichier sur le disque
-            $filePath = $this->getParameter('uploads_images_dir') . '/' . $picture->getPath();
-            if (file_exists($filePath)) {
-                unlink($filePath);
-            }
-            // On supprime l'entité
-            $entityManager->remove($picture);
-
-        }
-
-        // Sauvegarder en base de données
-        $entityManager->flush();
-
-        $this->addFlash('success', 'Votre profil a été mis à jour avec succès !');
-
-        return $this->redirectToRoute('app_profile');
-    }
 
     #[Route('/profile/photo/{filename}', name: 'view_profile_photo')]
     public function viewPhoto(string $filename): BinaryFileResponse
