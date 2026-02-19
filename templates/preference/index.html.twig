@@ -1,0 +1,110 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Configurer son profil{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('../assets/styles/theme.css') }}">
+    <link rel="stylesheet" href="{{ asset('../assets/styles/profile.css') }}">
+{% endblock %}
+
+
+{% block body %}
+<div class="profile-wrapper">
+    <div class="profile-header">
+        <h1>Configurer vos préférences - {{user.pseudo}}</h1>
+        <p style="color: var(--gray); font-size: 14px;">Complétez ou modifiez vos préférences pour optimiser vos recommandations</p>
+    </div>
+
+    {{ form_start(form) }}
+        {{ form_errors(form) }}
+
+        <div class="profile-container">
+
+            <!-- Paramètres de notification -->
+            <div class="profile-card">
+                <h2>
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l9 6 9-6" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 8v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h14a2 2 0 012 2z" />
+                    </svg>
+                    Paramètres de notification
+                </h2>
+                <div class="visibility-options">
+                    <div class="visibility-item">
+                        <div class="visibility-label">
+                            <span>Notification par mail</span>
+                        </div>
+                        <div class="toggle-switch">
+                            {{ form_widget(form.mailNotification, { attr: { class: 'toggle-input' } }) }}
+                            <span class="toggle-slider"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Critères de recommandation -->
+            <div class="profile-card">
+                <h2>
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                    </svg>
+                    Critères de recommandation
+                </h2>
+
+                <div class="age-inputs">
+                    <div class="form-group">
+                        {{ form_label(form.ageMin) }}
+                        {{ form_widget(form.ageMin) }}
+                        <div class="field-error">{{ form_errors(form.ageMin) }}</div>
+                    </div>
+
+                    <div class="form-group">
+                        {{ form_label(form.ageMax) }}
+                        {{ form_widget(form.ageMax) }}
+                        <div class="field-error">{{ form_errors(form.ageMax) }}</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    {{ form_label(form.genderType) }}
+                    {{ form_widget(form.genderType) }}
+                </div>
+
+                <div class="distance-slider">
+                    {{ form_label(form.distanceMax) }}
+                    <div class="slider-container">
+                        {{ form_widget(form.distanceMax) }}
+                    </div>
+                    <div class="slider-value">
+                        <span id="distanceValue">{{ form.distanceMax.vars.value ?? '' }}</span> km
+                    </div>
+                </div>
+            </div>
+
+            <!-- Boutons d'action -->
+            <div class="profile-actions">
+                <button type="button" class="btn-cancel" onclick="location.reload()">Annuler</button>
+                <button type="submit" class="btn-save">Enregistrer</button>
+            </div>
+        </div>
+    {{ form_end(form) }}
+</div>
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const slider = document.querySelector(".slider");
+        const output = document.getElementById("distanceValue");
+
+        if (slider && output) {
+            output.textContent = slider.value;
+
+            slider.addEventListener("input", function () {
+                output.textContent = this.value;
+            });
+        }
+
+    });
+</script>
+{% endblock %}

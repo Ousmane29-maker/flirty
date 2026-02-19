@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use App\Entity\RegisteredUser;
 use App\Entity\UnregisteredUser;
+use App\Entity\Preference;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityManagerInterface;
@@ -44,6 +45,7 @@ class UnregisteredUserRepository extends ServiceEntityRepository
         // Supprimer les documents
         foreach ($unregisteredUser->getDocuments() as $document) {
             $filePath = __DIR__ . '/../../var/uploads/docs/' . $document->getPath();
+            // $filePath = $this->getParameter('uploads_docs_dir').'/'.$document->getPath();
             if ($filesystem->exists($filePath)) {
                 $filesystem->remove($filePath);
             }
@@ -62,8 +64,6 @@ class UnregisteredUserRepository extends ServiceEntityRepository
      */
     public function approveUser(UnregisteredUser $unregisteredUser): void
     {
-        $em = $this->deleteDocuments($unregisteredUser);
-
         // Création d’un RegisteredUser
         $registeredUser = new RegisteredUser();
         $registeredUser->setEmail($unregisteredUser->getEmail());
@@ -73,7 +73,15 @@ class UnregisteredUserRepository extends ServiceEntityRepository
         $registeredUser->setIsVerified(true);
         $registeredUser->setStatus('active');
 
+        $em = $this->deleteDocuments($unregisteredUser);
+
         $em->persist($registeredUser);
+
+        // Création des préférences
+        $preference = new Preference();
+        $preference->setUser($registeredUser);
+        $em->persist($preference);
+
         $em->flush();
     }
 
