@@ -4,16 +4,15 @@ namespace App\Controller;
 
 use App\Repository\CenterOfInterestRepository;
 use App\Entity\RegisteredUser;
-use App\Entity\Preference;
 use App\Entity\Picture;
 use App\Enum\Gender;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Psr\Log\LoggerInterface;
 use Symfony\Component\String\Slugger\SluggerInterface;
 
 final class ProfileController extends AbstractController
@@ -63,7 +62,7 @@ final class ProfileController extends AbstractController
     }
 
     #[Route('/profile/update', name: 'app_profile_update', methods: ['POST'])]
-    public function update(Request $request, EntityManagerInterface $entityManager, CenterOfInterestRepository $centerOfInterestRepository, LoggerInterface $logger, SluggerInterface $slugger): Response
+    public function update(Request $request, EntityManagerInterface $entityManager, CenterOfInterestRepository $centerOfInterestRepository, SluggerInterface $slugger): Response
     {
         if (!$this->isGranted('ROLE_USER')) {
             return $this->redirectToRoute('app_login');
@@ -140,21 +139,15 @@ final class ProfileController extends AbstractController
         }
 
 
-        $logger->info("here1");
         // Gestion des images
         $pictureFiles = $request->files->get('new_photos');
-        $logger->info("here2");
         if ($pictureFiles) {
-            $logger->info("here3");
             foreach ($pictureFiles as $pictureFile) {
-                $logger->info("here4");
                 if ($pictureFile) {
-                    $logger->info("here5");
                     $originalFilename = pathinfo($pictureFile->getClientOriginalName(), PATHINFO_FILENAME);
                     $safeFilename = $slugger->slug($originalFilename);
                     $newFilename = $safeFilename . '-' . uniqid() . '.' . $pictureFile->guessExtension();
 
-                    $logger->info("here6");
                     try {
                         $pictureFile->move(
                             $this->getParameter('uploads_images_dir'),
