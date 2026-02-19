@@ -45,6 +45,7 @@ class UnregisteredUserRepository extends ServiceEntityRepository
         // Supprimer les documents
         foreach ($unregisteredUser->getDocuments() as $document) {
             $filePath = __DIR__ . '/../../var/uploads/docs/' . $document->getPath();
+            // $filePath = $this->getParameter('uploads_docs_dir').'/'.$document->getPath();
             if ($filesystem->exists($filePath)) {
                 $filesystem->remove($filePath);
             }
