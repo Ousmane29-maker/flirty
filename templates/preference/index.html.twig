@@ -15,7 +15,9 @@
         <p style="color: var(--gray); font-size: 14px;">Complétez ou modifiez vos préférences pour optimiser vos recommandations</p>
     </div>
 
-    <form method="post" action="{{ path('app_preference_update') }}">
+    {{ form_start(form) }}
+        {{ form_errors(form) }}
+
         <div class="profile-container">
 
             <!-- Paramètres de notification -->
@@ -30,15 +32,12 @@
                 <div class="visibility-options">
                     <div class="visibility-item">
                         <div class="visibility-label">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                            </svg>
                             <span>Notification par mail</span>
                         </div>
-                        <label class="toggle-switch">
-                            <input type="checkbox" name="_mail_notification" {% if user.preference.mailNotification %}checked{% endif %}>
+                        <div class="toggle-switch">
+                            {{ form_widget(form.mailNotification, { attr: { class: 'toggle-input' } }) }}
                             <span class="toggle-slider"></span>
-                        </label>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -54,37 +53,30 @@
 
                 <div class="age-inputs">
                     <div class="form-group">
-                        <label for="minage">Âge minimum</label>
-                        <input type="number" id="minage" name="_minage" min="18" max="100"
-                               value="{{ user.preference.ageMin }}">
+                        {{ form_label(form.ageMin) }}
+                        {{ form_widget(form.ageMin) }}
+                        <div class="field-error">{{ form_errors(form.ageMin) }}</div>
                     </div>
+
                     <div class="form-group">
-                        <label for="maxage">Âge maximum</label>
-                        <input type="number" id="maxage" name="_maxage" min="18" max="100"
-                               value="{{ user.preference.ageMax }}">
+                        {{ form_label(form.ageMax) }}
+                        {{ form_widget(form.ageMax) }}
+                        <div class="field-error">{{ form_errors(form.ageMax) }}</div>
                     </div>
                 </div>
 
-                 <div class="form-group">
-                    <label for="gender">
-                        Genre recherché
-                    </label>
-                    <select id="genre" name="_genre" class="form-select">
-                        <option value="">Sélectionner</option>
-                        <option value="h" {% if user.preference.genderType and user.preference.genderType.value == 'h' %}selected{% endif %}>Homme</option>
-                        <option value="f" {% if user.preference.genderType and user.preference.genderType.value == 'f' %}selected{% endif %}>Femme</option>
-                    </select>
+                <div class="form-group">
+                    {{ form_label(form.genderType) }}
+                    {{ form_widget(form.genderType) }}
                 </div>
 
                 <div class="distance-slider">
-                    <label for="distance">Distance maximale (km)</label>
+                    {{ form_label(form.distanceMax) }}
                     <div class="slider-container">
-                        <input type="range" min="10" max="1000"
-                               value="{{ user.preference.distanceMax }}"
-                               class="slider" id="distance" name="_distance">
+                        {{ form_widget(form.distanceMax) }}
                     </div>
                     <div class="slider-value">
-                        <span id="distanceValue">{{ user.preference.distanceMax is not null ? user.preference.distanceMax : '' }}</span> km
+                        <span id="distanceValue">{{ form.distanceMax.vars.value ?? '' }}</span> km
                     </div>
                 </div>
             </div>
@@ -95,19 +87,24 @@
                 <button type="submit" class="btn-save">Enregistrer</button>
             </div>
         </div>
-    </form>
+    {{ form_end(form) }}
 </div>
 
 
 <script>
-    // Slider de distance
-    const slider = document.getElementById("distance");
-    const output = document.getElementById("distanceValue");
+    document.addEventListener("DOMContentLoaded", function () {
 
-    if (slider) {
-        slider.addEventListener("input", function() {
-            output.textContent = this.value;
-        });
-    }
+        const slider = document.querySelector(".slider");
+        const output = document.getElementById("distanceValue");
+
+        if (slider && output) {
+            output.textContent = slider.value;
+
+            slider.addEventListener("input", function () {
+                output.textContent = this.value;
+            });
+        }
+
+    });
 </script>
 {% endblock %}

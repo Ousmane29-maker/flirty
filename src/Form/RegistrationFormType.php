@@ -45,8 +45,8 @@ class RegistrationFormType extends AbstractType
                         'maxMessage' => 'Le pseudo ne peut pas dépasser {{ limit }} caractères.',
                     ]),
                     new Regex([
-                        'pattern' => '/^[a-zA-Z0-9_]+$/',
-                        'message' => 'Le pseudo ne peut contenir que des lettres, chiffres et underscores.'
+                        'pattern' => '/^[a-zA-Z][a-zA-Z0-9_]+$/',
+                        'message' => 'Le pseudo doit commencer par une lettre et ne peut contenir que des lettres, chiffres et underscores.'
                     ])
                 ],
             ])

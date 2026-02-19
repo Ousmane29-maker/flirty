@@ -14,7 +14,8 @@
             <p style="color: var(--gray); font-size: 14px;">Complétez ou modifiez les informations de votre profil pour optimiser vos recommandations</p>
         </div>
 
-        {{ form_start(ProfileForm, {'attr': {'enctype': 'multipart/form-data'}}) }}
+    {{ form_start(profileForm, {'attr': {'enctype': 'multipart/form-data'}}) }}
+        {{ form_errors(profileForm) }}
 
         <div class="profile-container">
             <!-- Photos de profil -->
@@ -30,7 +31,7 @@
                 <div class="photos-gallery" id="photosGallery">
                     <div class="photo-upload" id="photoUploadBtn" style="position: relative; cursor: pointer;">
 
-                        {{ form_widget(ProfileForm.new_photos, {
+                        {{ form_widget(profileForm.new_photos, {
                             'attr': {
                                 'id': 'actualInput',
                                 'style': 'position:absolute; inset:0; opacity:0; cursor:pointer;'
@@ -57,7 +58,10 @@
                 <button type="button" class="show-all-photos-btn" id="showAllPhotosBtn">
                     <span id="showAllPhotosText">Afficher tout</span>
                 </button>
+
+            <div class="field-error">{{ form_errors(profileForm.new_photos) }}</div>
             </div>
+
 
             <!-- Informations personnelles -->
             <div class="profile-card">
@@ -71,26 +75,35 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label for="birthdate">Date de naissance</label>
-                        {{ form_widget(ProfileForm.birthDate, {'attr': {'id': 'birthdate', 'max': 'now'|date('Y-m-d')}}) }}
+                        {{ form_widget(profileForm.birthDate, {'attr': {'id': 'birthdate', 'max': 'now'|date('Y-m-d')}}) }}
+                        <div class="field-error">{{ form_errors(profileForm.birthDate) }}</div>
                     </div>
 
                     <div class="form-group">
                         <label for="genre">Genre</label>
-                        {{ form_widget(ProfileForm.gender, {'attr': {'id': 'genre', 'class': 'ProfileForm-select'}}) }}
+                        {{ form_widget(profileForm.gender, {'attr': {'id': 'genre', 'class': 'profileForm-select'}}) }}
                     </div>
                 </div>
 
                 <div class="form-group">
                     <label for="city">Ville</label>
-                    {{ form_widget(ProfileForm.city, {'attr': {'id': 'city'}}) }}
+                    {{ form_widget(profileForm.city, {'attr': {'id': 'city'}}) }}
+                    <div class="field-error">{{ form_errors(profileForm.city) }}</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="neighborhood">Quartier</label>
+                    {{ form_widget(profileForm.neighborhood, {'attr': {'id': 'neighborhood'}}) }}
+                    <div class="field-error">{{ form_errors(profileForm.neighborhood) }}</div>
                 </div>
 
                 <div class="form-group">
                     <label for="bio">Description</label>
-                    {{ form_widget(ProfileForm.presentation, {'attr': {'id': 'bio'}}) }}
+                    {{ form_widget(profileForm.presentation, {'attr': {'id': 'bio', 'maxlength': 500}}) }}
                     <div class="character-count">
-                        <span id="charCount">{{ ProfileForm.presentation.vars.value ? ProfileForm.presentation.vars.value|length : 0 }}</span>/500
+                        <span id="charCount">{{ profileForm.presentation.vars.value ? profileForm.presentation.vars.value|length : 0 }}</span>/500
                     </div>
+                    <div class="field-error">{{ form_errors(profileForm.presentation) }}</div>
                 </div>
             </div>
 
@@ -138,7 +151,7 @@
                             <span>Profil public</span>
                         </div>
                         <label class="toggle-switch">
-                            {{ form_widget(ProfileForm.visible) }}
+                            {{ form_widget(profileForm.visible) }}
                             <span class="toggle-slider"></span>
                         </label>
                     </div>
@@ -152,171 +165,181 @@
             </div>
         </div>
 
-        {{ form_end(ProfileForm) }}
+    {{ form_end(profileForm) }}
     </div>
 
 
-        <script>
-            // Compteur de caractères pour la description
-            const bioTextarea = document.getElementById('bio');
-            const charCount = document.getElementById('charCount');
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const bioTextarea =  document.querySelector('textarea[name$="[presentation]"]');
+        const charCount = document.getElementById('charCount');
 
-            if (bioTextarea) {
+        if (bioTextarea && charCount) {
+            // Met à jour le compteur à chaque frappe
             bioTextarea.addEventListener('input', function() {
                 charCount.textContent = this.value.length;
             });
+
+            // Initialiser le compteur si le champ contient déjà du texte
+            charCount.textContent = bioTextarea.value.length;
         }
+    });
 
-            // Gestion des tags d'intérêt avec soumission des IDs
-            const interestTags = document.querySelectorAll('.interest-tag');
-            const interestsInputsContainer = document.getElementById('interestsInputs');
+    // Gestion des tags d'intérêt avec soumission des IDs
+    const interestTags = document.querySelectorAll('.interest-tag');
+    const interestsInputsContainer = document.getElementById('interestsInputs');
 
-            // Fonction pour mettre à jour les inputs cachés
-            function updateInterestsInputs() {
-            // Vider le conteneur
-            interestsInputsContainer.innerHTML = '';
+    // Fonction pour mettre à jour les inputs cachés
+    function updateInterestsInputs() {
+        // Vider le conteneur
+        interestsInputsContainer.innerHTML = '';
 
-            // Ajouter un input pour chaque tag actif
-            interestTags.forEach(tag => {
+        // Ajouter un input pour chaque tag actif
+        interestTags.forEach(tag => {
             if (tag.classList.contains('active')) {
-            const input = document.createElement('input');
-            input.type = 'hidden';
-            input.name = 'interests[]';
-            input.value = tag.dataset.interestId;
-            interestsInputsContainer.appendChild(input);
-        }
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'interests[]';
+                input.value = tag.dataset.interestId;
+                interestsInputsContainer.appendChild(input);
+            }
         });
-        }
+    }
 
-            // Initialiser les inputs cachés au chargement
+    // Initialiser les inputs cachés au chargement
+    updateInterestsInputs();
+
+    // Gérer les clics sur les tags
+    interestTags.forEach(tag => {
+        tag.addEventListener('click', function() {
+            this.classList.toggle('active');
             updateInterestsInputs();
-
-            // Gérer les clics sur les tags
-            interestTags.forEach(tag => {
-            tag.addEventListener('click', function() {
-                this.classList.toggle('active');
-                updateInterestsInputs();
-            });
         });
+    });
 
-            // Bouton d'expansion pour les centres d'intérêt
-            const expandBtn = document.getElementById('expandBtn');
-            const interestsGrid = document.getElementById('interestsGrid');
-            const expandBtnText = document.getElementById('expandBtnText');
+    // Bouton d'expansion pour les centres d'intérêt
+    const expandBtn = document.getElementById('expandBtn');
+    const interestsGrid = document.getElementById('interestsGrid');
+    const expandBtnText = document.getElementById('expandBtnText');
 
-            if (expandBtn) {
-            expandBtn.addEventListener('click', function() {
-                interestsGrid.classList.toggle('expanded');
-                expandBtn.classList.toggle('expanded');
+    if (expandBtn) {
+        expandBtn.addEventListener('click', function() {
+            interestsGrid.classList.toggle('expanded');
+            expandBtn.classList.toggle('expanded');
 
-                if (interestsGrid.classList.contains('expanded')) {
-                    expandBtnText.textContent = 'Voir moins';
-                } else {
-                    expandBtnText.textContent = 'Voir plus';
-                }
-            });
-        }
+            if (interestsGrid.classList.contains('expanded')) {
+                expandBtnText.textContent = 'Voir moins';
+            } else {
+                expandBtnText.textContent = 'Voir plus';
+            }
+        });
+    }
 
-            // Gestion de l'affichage des photos
-            const photosGallery = document.getElementById('photosGallery');
-            const showAllPhotosBtn = document.getElementById('showAllPhotosBtn');
-            const showAllPhotosText = document.getElementById('showAllPhotosText');
+    // Gestion de l'affichage des photos
+    const photosGallery = document.getElementById('photosGallery');
+    const showAllPhotosBtn = document.getElementById('showAllPhotosBtn');
+    const showAllPhotosText = document.getElementById('showAllPhotosText');
 
-            // Fonction pour vérifier si on a plus d'une ligne de photos (plus de 3 items)
-            function checkPhotosCount() {
-            const photoItems = photosGallery.querySelectorAll('.photo-item, .photo-upload');
-            if (photoItems.length > 3) {
+    // Fonction pour vérifier si on a plus d'une ligne de photos (plus de 3 items)
+    function checkPhotosCount() {
+        const photoItems = photosGallery.querySelectorAll('.photo-item, .photo-upload');
+        if (photoItems.length > 3) {
             showAllPhotosBtn.classList.add('visible');
-            photosGallery.classList.add('collapsed');
+
+            if (!photosGallery.classList.contains('expanded')) {
+                photosGallery.classList.add('collapsed');
+            }
         } else {
             showAllPhotosBtn.classList.remove('visible');
             photosGallery.classList.remove('collapsed');
+            photosGallery.classList.remove('expanded');
+            showAllPhotosText.textContent = 'Afficher tout';
         }
-        }
+   }
 
-            // Toggle affichage des photos
-            if (showAllPhotosBtn) {
-            showAllPhotosBtn.addEventListener('click', function() {
-                photosGallery.classList.toggle('collapsed');
-                photosGallery.classList.toggle('expanded');
+    // Toggle affichage des photos
+    if (showAllPhotosBtn) {
+        showAllPhotosBtn.addEventListener('click', function() {
+            photosGallery.classList.toggle('collapsed');
+            photosGallery.classList.toggle('expanded');
 
-                if (photosGallery.classList.contains('expanded')) {
-                    showAllPhotosText.textContent = 'Réduire';
-                } else {
-                    showAllPhotosText.textContent = 'Afficher tout';
-                }
-            });
-        }
-
-            // Vérifier au chargement
-            if (photosGallery) {
-            checkPhotosCount();
-        }
-
-            // Gestion de la suppression de photos
-            const deletedPhotosContainer = document.getElementById('deletedPhotosInputs');
-
-            document.querySelectorAll('.delete-photo').forEach(btn => {
-            btn.addEventListener('click', function(e) {
-                e.stopPropagation();
-                const pictureId = this.dataset.pictureId;
-                const photoItem = this.closest('.photo-item');
-
-                if (confirm('Voulez-vous marquer cette photo pour suppression ?')) {
-                    if (pictureId) {
-                        // On crée l'input caché que seul le bouton "Enregistrer" enverra
-                        const input = document.createElement('input');
-                        input.type = 'hidden';
-                        input.name = 'delete_photos[]';
-                        input.value = pictureId;
-                        deletedPhotosContainer.appendChild(input);
-
-                        this.closest('.photo-item').remove();
-                        checkPhotosCount();
-                    } else {
-                        // Si c'est une nouvelle photo pas encore sauvée, on l'enlève direct
-                        photoItem.remove();
-                    }
-                }
-            });
+            if (photosGallery.classList.contains('expanded')) {
+                showAllPhotosText.textContent = 'Réduire';
+            } else {
+                showAllPhotosText.textContent = 'Afficher tout';
+            }
         });
+    }
 
-            const photoUploadBtn = document.getElementById('photoUploadBtn');
-            const actualInput = document.querySelector('input[name$="[new_photos][]"]');
+    // Vérifier au chargement
+    if (photosGallery) {
+        checkPhotosCount();
+    }
 
-            actualInput.addEventListener('change', function() {
-            Array.from(this.files).forEach(file => {
-                const reader = new FileReader();
+    // Gestion de la suppression de photos
+    const deletedPhotosContainer = document.getElementById('deletedPhotosInputs');
 
-                reader.onload = function(e) {
-                    const photoItem = document.createElement('div');
-                    photoItem.classList.add('photo-item');
+    document.querySelectorAll('.delete-photo').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const pictureId = this.dataset.pictureId;
+            const photoItem = this.closest('.photo-item');
 
-                    const img = document.createElement('img');
-                    img.src = e.target.result;
-                    img.alt = 'Nouvelle photo';
+            if (confirm('Voulez-vous marquer cette photo pour suppression ?')) {
+                if (pictureId) {
+                    // On crée l'input caché que seul le bouton "Enregistrer" enverra
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = 'delete_photos[]';
+                    input.value = pictureId;
+                    deletedPhotosContainer.appendChild(input);
 
-                    const deleteBtn = document.createElement('button');
-                    deleteBtn.type = 'button';
-                    deleteBtn.classList.add('delete-photo');
-                    deleteBtn.textContent = '×';
-
-                    deleteBtn.addEventListener('click', function(e) {
-                        e.stopPropagation();
-                        if (confirm('Voulez-vous vraiment supprimer cette photo ?')) {
-                            photoItem.remove();
-                            checkPhotosCount();
-                        }
-                    });
-
-                    photoItem.appendChild(img);
-                    photoItem.appendChild(deleteBtn);
-                    photosGallery.insertBefore(photoItem, photoUploadBtn);
+                    this.closest('.photo-item').remove();
                     checkPhotosCount();
-                };
-
-                reader.readAsDataURL(file);
-            });
+                } else {
+                    // Si c'est une nouvelle photo pas encore sauvée, on l'enlève direct
+                    photoItem.remove();
+                }
+            }
         });
-    </script>
+    });
+
+    const photoUploadBtn = document.getElementById('photoUploadBtn');
+    const actualInput = document.querySelector('input[name$="[new_photos][]"]');
+
+    actualInput.addEventListener('change', function() {
+        Array.from(this.files).forEach(file => {
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+                const photoItem = document.createElement('div');
+                photoItem.classList.add('photo-item');
+
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                img.alt = 'Nouvelle photo';
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.type = 'button';
+                deleteBtn.classList.add('delete-photo');
+                deleteBtn.textContent = '×';
+
+                deleteBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    if (confirm('Voulez-vous vraiment supprimer cette photo ?')) {
+                        photoItem.remove();
+                        checkPhotosCount();
+                    }
+                });
+
+                photoItem.appendChild(img);
+                photoItem.appendChild(deleteBtn);
+                photosGallery.insertBefore(photoItem, photoUploadBtn.nextSibling)
+                checkPhotosCount();
+            };
+
+            reader.readAsDataURL(file);
+        });
+    });
+</script>
 {% endblock %}

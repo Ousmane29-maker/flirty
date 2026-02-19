@@ -34,18 +34,7 @@ final class ProfileController extends AbstractController
 
         if($form->isSubmitted() && $form->isValid()){
 
-            /** 🔹 Vérification âge */
-            if ($user->getBirthDate()) {
-                $today = new \DateTime();
-                $age = $today->diff($user->getBirthDate())->y;
-
-                if ($age < 18) {
-                    $this->addFlash('danger', 'Date de naissance invalide : âge < 18 ans.');
-                    return $this->redirectToRoute('app_profile');
-                }
-            }
-
-            /** 🔹 Centres d'intérêt */
+            /** Centres d'intérêt */
             foreach ($user->getCenterOfInterests() as $interest) {
                 $user->removeCenterOfInterest($interest);
             }
@@ -59,7 +48,7 @@ final class ProfileController extends AbstractController
                 }
             }
 
-            /** 🔹 Upload photos */
+            /** Upload photos */
             $pictureFiles = $form->get('new_photos')->getData();
 
             if ($pictureFiles) {
@@ -88,7 +77,7 @@ final class ProfileController extends AbstractController
                 }
             }
 
-            /** 🔹 Suppression photos */
+            /** Suppression photos */
             $photosToDelete = $request->request->all('delete_photos') ?? [];
             foreach ($photosToDelete as $photoId) {
                 $picture = $entityManager->getRepository(Picture::class)->find($photoId);
@@ -138,7 +127,7 @@ final class ProfileController extends AbstractController
         $sortedInterests = array_merge($sortedInterests, $remainingInterests);
 
         return $this->render('profile/index.html.twig', [
-            'ProfileForm' => $form,
+            'profileForm' => $form,
             'user' => $user,
             'centers_of_interest' => $sortedInterests,
             'user_interest_ids' => $userCenterOfInterestIds,
