@@ -5,12 +5,16 @@ namespace App\Controller;
 use App\Repository\CenterOfInterestRepository;
 use App\Entity\RegisteredUser;
 use App\Entity\Preference;
+use App\Entity\Picture;
 use App\Enum\Gender;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Psr\Log\LoggerInterface;
+use Symfony\Component\String\Slugger\SluggerInterface;
 
 final class ProfileController extends AbstractController
 {
@@ -160,7 +164,6 @@ final class ProfileController extends AbstractController
 
                         $picture = new Picture();
                         $picture->setPath($newFilename);
-                        $picture->setUser($this->getUser());
                         $user->addPicture($picture);
 
                         $entityManager->persist($picture);

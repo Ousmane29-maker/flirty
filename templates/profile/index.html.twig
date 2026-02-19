@@ -14,7 +14,7 @@
         <p style="color: var(--gray); font-size: 14px;">Complétez ou modifiez les informations de votre profil pour optimiser vos recommandations</p>
     </div>
 
-    <form method="post" action="{{ path('app_profile_update') }}">
+    <form method="post" action="{{ path('app_profile_update') }}"  enctype="multipart/form-data">
         <div class="profile-container">
             <!-- Photos de profil -->
             <div class="profile-card">
