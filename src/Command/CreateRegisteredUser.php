@@ -4,6 +4,7 @@ namespace App\Command;
 
 use App\Entity\CenterOfInterest;
 use App\Entity\Preference;
+use App\Entity\Picture;
 use App\Entity\RegisteredUser;
 use App\Enum\Gender;
 use Doctrine\ORM\EntityManagerInterface;
@@ -13,15 +14,22 @@ use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 
-#[AsCommand(name: 'app:create-registered-user')]
+#[AsCommand(name: 'app:create-user')]
 class CreateRegisteredUser extends Command
 {
+    private string $uploadsImagesDir;
+
     public function __construct(
-        private EntityManagerInterface $entityManager,
-        private UserPasswordHasherInterface $passwordHasher
+        EntityManagerInterface $entityManager,
+        UserPasswordHasherInterface $passwordHasher,
+        ParameterBagInterface $params
     ) {
         parent::__construct();
+        $this->entityManager = $entityManager;
+        $this->passwordHasher = $passwordHasher;
+        $this->uploadsImagesDir = $params->get('uploads_images_dir');
     }
 
     protected function configure(): void
@@ -87,8 +95,8 @@ class CreateRegisteredUser extends Command
             $preference = new Preference();
 
             // Si l'utilisateur est un homme, il cherche des femmes et vice versa
-            $gender = $gender === Gender::MALE ? Gender::FEMALE : Gender::MALE;
-            $preference->setGenderType($gender);
+            $preferenceGender = $gender === Gender::MALE ? Gender::FEMALE : Gender::MALE;
+            $preference->setGenderType($preferenceGender);
 
             // Âge min/max basé sur l'âge de l'utilisateur (+/- 10 ans)
             $preference->setAgeMin(max(18, $age - 10));
@@ -111,6 +119,33 @@ class CreateRegisteredUser extends Command
             }
 
             $this->entityManager->persist($user);
+
+            if ($count <= 10) {
+                $imageIndex = $i % 5;
+
+                // Images disponibles pour chaque genre
+                $maleImages = ['h1.jpg', 'h2.jpg', 'h3.jpg', 'h4.jpg', 'h5.jpg'];
+                $femaleImages = ['f1.jpg', 'f2.jpg', 'f3.jpg', 'f4.jpg', 'f5.jpg'];
+
+                $avatarsDir = __DIR__ . '/../../public/images/avatar';
+                $uploadDir = $this->uploadsImagesDir;
+
+                // Attribution de l'image
+                $avatarFile = $gender === Gender::MALE ? $maleImages[$imageIndex] : $femaleImages[$imageIndex];
+                $sourcePath = $avatarsDir . '/' . $avatarFile;
+                $newFilename = pathinfo($avatarFile, PATHINFO_FILENAME) . '-' . uniqid() . '.jpg';
+                copy($sourcePath, $uploadDir . '/' . $newFilename);
+
+                // Créer l'entité Picture et associer à l'utilisateur
+                $picture = new Picture();
+                $picture->setPath($newFilename);
+                $picture->setIsProfilePicture(true); // met la photo comme principale
+                $user->addPicture($picture);
+
+                $this->entityManager->persist($picture);
+
+            }
+
         }
 
         $this->entityManager->flush();
