@@ -38,6 +38,9 @@ final class PreferenceController extends AbstractController
 
             return $this->redirectToRoute('app_preference');
         }
+        if ($form->isSubmitted() && !$form->isValid()) {
+            $this->addFlash('danger', 'Vérifiez et corrigez les informations saisies.');
+        }
 
         return $this->render('preference/index.html.twig', [
             'form' => $form,

@@ -41,6 +41,7 @@ class RegisteredUser extends User
      * @var Collection<int, Picture>
      */
     #[ORM\OneToMany(targetEntity: Picture::class, mappedBy: 'user')]
+    #[ORM\OrderBy(['createdAt' => 'DESC'])]
     private Collection $pictures;
 
     #[ORM\OneToOne(mappedBy: 'user', cascade: ['persist', 'remove'])]
@@ -203,6 +204,18 @@ class RegisteredUser extends User
 
         return $this;
     }
+
+    public function getProfilePicture(): ?Picture
+    {
+        foreach ($this->pictures as $picture) {
+            if ($picture->isProfilePicture()) {
+                return $picture;
+            }
+        }
+
+        return $this->pictures->first() ?: null;
+    }
+
 
     public function getPreference(): ?Preference
     {

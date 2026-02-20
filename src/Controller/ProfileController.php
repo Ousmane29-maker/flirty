@@ -93,12 +93,30 @@ final class ProfileController extends AbstractController
                 }
             }
 
+            /** Gestion photo principale */
+            $profilePictureId = $request->request->get('profile_picture_id');
+
+            foreach ($user->getPictures() as $picture) {
+                $picture->setIsProfilePicture(false);
+            }
+
+            if ($profilePictureId) {
+                $picture = $entityManager->getRepository(Picture::class)->find($profilePictureId);
+                if ($picture && $picture->getUser() === $user) {
+                    $picture->setIsProfilePicture(true);
+                }
+            }
+
+
             $entityManager->flush();
 
             $this->addFlash('success', 'Votre profil a été mis à jour avec succès !');
 
             return $this->redirectToRoute('app_profile');
 
+        }
+        if ($form->isSubmitted() && !$form->isValid()) {
+            $this->addFlash('danger', 'Vérifiez et corrigez les informations saisies.');
         }
 
         // Récupérer tous les centres d'intérêt disponibles
@@ -126,11 +144,18 @@ final class ProfileController extends AbstractController
         // Fusionner les tableaux : préférences de l'utilisateur d'abord
         $sortedInterests = array_merge($sortedInterests, $remainingInterests);
 
+
+        $pictures = $user->getPictures()->toArray();
+        usort($pictures, function ($a, $b) {
+            return $b->isProfilePicture() <=> $a->isProfilePicture();
+        });
+
         return $this->render('profile/index.html.twig', [
             'profileForm' => $form,
             'user' => $user,
             'centers_of_interest' => $sortedInterests,
             'user_interest_ids' => $userCenterOfInterestIds,
+            'pictures' => $pictures,
         ]);
     }
 

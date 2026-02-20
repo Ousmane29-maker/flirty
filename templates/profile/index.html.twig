@@ -27,6 +27,7 @@
                     </svg>
                     Photos de profil
                 </h2>
+                <label>★ : Enregistrer d'abord votre image pour pouvoir la mettre comme photo de profile.</label>
 
                 <div class="photos-gallery" id="photosGallery">
                     <div class="photo-upload" id="photoUploadBtn" style="position: relative; cursor: pointer;">
@@ -45,14 +46,16 @@
                     </div>
 
 
-                    {% for picture in user.pictures %}
+                    {% for picture in pictures %}
                         <div class="photo-item">
+                            <button type="button" class="star-photo {% if picture.isProfilePicture %}active{% endif %}" data-picture-id="{{ picture.id }}">★</button>
                             <img src="{{ path('view_profile_photo', { 'filename': picture.path }) }}" alt="Photo de profil">
                             <button type="button" class="delete-photo" data-picture-id="{{ picture.id }}">×</button>
                         </div>
                     {% endfor %}
 
                     <div id="deletedPhotosInputs"></div>
+                    <input type="hidden" name="profile_picture_id" id="profile_picture_id">
                 </div>
 
                 <button type="button" class="show-all-photos-btn" id="showAllPhotosBtn">
@@ -151,7 +154,7 @@
                             <span>Profil public</span>
                         </div>
                         <label class="toggle-switch">
-                            {{ form_widget(profileForm.visible) }}
+                            {{ form_widget(profileForm.visible, { attr: { class: 'toggle-input' } }) }}
                             <span class="toggle-slider"></span>
                         </label>
                     </div>
@@ -160,7 +163,7 @@
 
             <!-- Boutons -->
             <div class="profile-actions">
-                <button type="button" class="btn-cancel" onclick="location.reload()">Annuler</button>
+                <button type="button" class="btn-cancel" onclick="window.location.href='{{ path('app_profile') }}'">Annuler</button>
                 <button type="submit" class="btn-save">Enregistrer</button>
             </div>
         </div>
@@ -341,5 +344,40 @@
             reader.readAsDataURL(file);
         });
     });
+
+
+    function updateProfileId() {
+        const allPhotoItems = document.querySelectorAll('.photo-item');
+        let selectedId = '';
+
+        allPhotoItems.forEach(photo => {
+            const star = photo.querySelector('.star-photo');
+            if (star && star.classList.contains('active') && star.dataset.pictureId) {
+                selectedId = star.dataset.pictureId;
+            }
+        });
+
+        document.getElementById('profile_picture_id').value = selectedId;
+    }
+
+
+    // Gestion clic étoile
+    document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('star-photo')) {
+            e.stopPropagation();
+
+            const alreadyActive = e.target.classList.contains('active');
+
+            // Retirer toutes les étoiles
+            document.querySelectorAll('.star-photo').forEach(s => s.classList.remove('active'));
+
+            if (!alreadyActive) e.target.classList.add('active');
+
+            updateProfileId();
+        }
+    });
+
+    updateProfileId();
+
 </script>
 {% endblock %}
