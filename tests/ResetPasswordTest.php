@@ -57,7 +57,7 @@ class ResetPasswordTest extends KernelTestCase
 
         $resetToken = $this->resetHelper->generateResetToken($user);
 
-        // 模拟 controller 逻辑
+
         $fetchedUser = $this->resetHelper->validateTokenAndFetchUser(
             $resetToken->getToken()
         );
