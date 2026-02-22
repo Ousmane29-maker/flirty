@@ -34,7 +34,7 @@ class CreateRegisteredUser extends Command
 
     protected function configure(): void
     {
-        $this->addArgument('count', InputArgument::OPTIONAL, 'Nombre d\'utilisateurs à créer', 10);
+        $this->addArgument('count', InputArgument::OPTIONAL, 'Nombre d\'utilisateurs à créer', 50);
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -120,7 +120,7 @@ class CreateRegisteredUser extends Command
 
             $this->entityManager->persist($user);
 
-            if ($count <= 10) {
+
                 $imageIndex = $i % 5;
 
                 // Images disponibles pour chaque genre
@@ -144,7 +144,7 @@ class CreateRegisteredUser extends Command
 
                 $this->entityManager->persist($picture);
 
-            }
+
 
         }
 

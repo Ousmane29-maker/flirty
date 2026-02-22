@@ -1,0 +1,248 @@
+.empty-state {
+    text-align: center;
+    padding: 2rem;
+    max-width: 400px;
+    margin: auto;
+    animation: fadeIn 0.8s ease-out;
+}
+
+.empty-icon {
+    position: relative;
+    width: 100px;
+    height: 100px;
+    margin: 0 auto 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.empty-icon .emoji {
+    font-size: 3rem;
+    z-index: 2;
+}
+
+/* Animation de cercle qui pulse */
+.pulse-ring {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: var(--primary, #ff4b6e);
+    border-radius: 50%;
+    opacity: 0.2;
+    animation: pulse 2s infinite;
+}
+
+.empty-state h3 {
+    font-size: 1.4rem;
+    color: #333;
+    margin-bottom: 0.5rem;
+}
+
+.empty-state p {
+    color: #777;
+    font-size: 0.95rem;
+    margin-bottom: 2rem;
+    line-height: 1.4;
+}
+
+.empty-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+
+@keyframes pulse {
+    0% { transform: scale(0.8); opacity: 0.5; }
+    100% { transform: scale(1.5); opacity: 0; }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.stack-controls {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 10px;
+    padding-right: 10px;
+    margin-top: 10px;
+}
+
+.btn-filter-global {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    text-decoration: none;
+    color: var(--dark);
+    font-weight: 600;
+    font-size: 0.9rem;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(0,0,0,0.05);
+    transition: all 0.2s ease;
+}
+
+.btn-filter-global svg {
+    width: 18px;
+    height: 18px;
+    stroke: var(--primary); /* Met l'icône à la couleur de ton site */
+}
+
+.btn-filter-global:hover {
+    background: var(--primary-light);
+    color: var(--primary);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+
+.stack-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    height: 600px;
+    margin: 2rem auto;
+}
+
+.profile-card {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: white;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease;
+}
+
+.image-container {
+    position: relative;
+    height: 80%;
+}
+
+.image-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 20px;
+    background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+    color: white;
+}
+
+.actions {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    height: 20%;
+    padding: 0 50px;
+}
+
+.btn-round {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    font-size: 1.5rem;
+    transition: transform 0.2s;
+}
+
+.btn-round.like { background: #e6fffa; color: #38b2ac; }
+.btn-round.pass { background: #fff5f5; color: #f56565; }
+.btn-round.message {
+    background: #ebf8ff;
+    color: #4299e1;
+}
+
+
+.btn-round:hover { transform: scale(1.1); }
+
+/* Style pour la courte présentation */
+.mini-bio {
+    font-size: 0.85rem;
+    margin: 8px 0;
+    opacity: 0.9;
+    line-height: 1.2;
+    display: -webkit-box;
+    -webkit-line-clamp: 2; /* Limite à 2 lignes visuellement au cas où */
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Container des tags */
+.mini-interests {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+
+/* Style des petits tags */
+.interest-tag {
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(5px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: white;
+}
+
+.profile-overlay h2 {
+    color: white;
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 2px;
+    /* L'astuce pour la lisibilité parfaite : */
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+}
+
+.profile-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.btn-info {
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    transition: all 0.2s;
+    backdrop-filter: blur(4px);
+}
+
+.btn-info:hover {
+    background: white;
+    color: var(--primary);
+    transform: scale(1.1);
+}
+
+.btn-info svg {
+    width: 20px;
+    height: 20px;
+}
+
+
+.profile-card {
+    transition: transform 0.4s ease-in-out, opacity 0.3s; /* Plus rapide */
+}

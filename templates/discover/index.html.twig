@@ -1,20 +1,179 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Hello DiscoverController!{% endblock %}
+{% block title %}Découvrir - Flirty{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('../assets/styles/discover.css') }}">
+{% endblock %}
 
 {% block body %}
-<style>
-    .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
-    .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
-</style>
+    <div class="discover-container">
+        <div class="stack-controls">
+            <a href="#" class="btn-filter-global">
+                {{ include('partials/icons/_user_search.html.twig') }}
+                <span>Filtrer</span>
+            </a>
+        </div>
 
-<div class="example-wrapper">
-    <h1>Hello {{ controller_name }}! ✅</h1>
+        <div class="stack-wrapper">
 
-    This friendly message is coming from:
-    <ul>
-        <li>Your controller at <code>/Applications/XAMPP/xamppfiles/htdocs/semestre_6/appdating/src/Controller/DiscoverController.php</code></li>
-        <li>Your template at <code>/Applications/XAMPP/xamppfiles/htdocs/semestre_6/appdating/templates/messages/index.html.twig</code></li>
-    </ul>
-</div>
+            <div id="empty-stack-message" class="empty-state"
+                 style="display: {{ profiles is empty ? 'flex' : 'none' }}; flex-direction: column; align-items: center; justify-content: center; gap: 15px; padding: 40px; text-align: center;">
+
+                <span style="font-size: 50px;">🔍</span>
+                <h3 style="margin: 0; color: #333;">Plus personne autour de vous</h3>
+                <p style="color: #666; margin: 0;">Essayez d'élargir vos préférences ou de recharger la page.</p>
+
+                <div style="display: flex; gap: 10px; margin-top: 10px;">
+                    <a href="{{ path('app_preference') }}" class="btn btn-main">Mes préférences</a>
+                    <button onclick="window.location.reload()" class="btn">Recharger</button>
+                </div>
+            </div>
+
+            <div class="card-stack">
+                {% if profiles is not empty %}
+                    {% for profile in profiles %}
+                        <div class="profile-card" data-user-id="{{ profile.id }}" style="z-index: {{ profiles|length - loop.index0 }};">
+                            <div class="image-container">
+                                {% set profilePhoto = null %}
+                                {% for picture in profile.pictures %}
+                                    {% if picture.isProfilePicture %}
+                                        {% set profilePhoto = picture.path %}
+                                    {% endif %}
+                                {% endfor %}
+
+                                {% if profilePhoto is null and profile.pictures|length > 0 %}
+                                    {% set profilePhoto = profile.pictures[0].path %}
+                                {% endif %}
+
+                                {% if profilePhoto %}
+                                    <img src="{{ path('view_profile_photo', {filename: profilePhoto}) }}" alt="Photo de {{ profile.pseudo }}">
+                                {% else %}
+                                    <img src="{{ asset('images/default-avatar.jpg') }}" alt="Photo par défaut">
+                                {% endif %}
+
+                                <div class="profile-overlay">
+                                    <div class="profile-header">
+                                        <h2>
+                                            {{ profile.pseudo }}<span style="opacity: 0.85; font-weight: 400;">, {{ date().diff(profile.birthDate).y }}</span>
+                                        </h2>
+                                        <a href="#" class="btn-info" title="Voir le profil complet">
+                                            {{ include('partials/icons/_info.html.twig') }}
+                                        </a>
+                                    </div>
+                                    <p class="location">📍 {{ profile.city }} • X km</p>
+
+                                    {% if profile.presentation %}
+                                        <p class="mini-bio">{{ profile.presentation|slice(0, 80) }}...</p>
+                                    {% endif %}
+
+                                    <div class="mini-interests">
+                                        {% for interest in profile.centerOfInterests|slice(0, 3) %}
+                                            <span class="interest-tag">{{ interest.name }}</span>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="actions">
+                                <button class="btn-round pass btn-swipe-action" data-type="pass" title="Passer">
+                                    {{ include('partials/icons/_pass.html.twig') }}
+                                </button>
+                                <button class="btn-round message" title="Envoyer un message">
+                                    {{ include('partials/icons/_first_message.html.twig') }}
+                                </button>
+                                <button class="btn-round like btn-swipe-action" data-type="like" title="Liker">
+                                    {{ include('partials/icons/_like_profil.html.twig') }}
+                                </button>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            let isLoading = false;
+
+            // --- Gérer l'animation et l'envoi du swipe ---
+            function handleSwipe(button) {
+                const card = button.closest('.profile-card');
+                const type = button.dataset.type;
+                const userId = card.dataset.userId;
+
+                if (!card || card.classList.contains('swiping')) return;
+                card.classList.add('swiping');
+
+                const direction = type === 'like' ? 1000 : -1000;
+                const rotation = type === 'like' ? 20 : -20;
+
+                card.style.transition = 'transform 0.6s ease-in-out, opacity 0.5s';
+                card.style.transform = `translateX(${direction}px) rotate(${rotation}deg)`;
+                card.style.opacity = '0';
+
+                sendInteraction(userId, type);
+
+                setTimeout(() => {
+                    card.remove();
+                    checkStackSize();
+                }, 300);
+            }
+
+            // --- Attacher les événements aux boutons ---
+            function attachEvents(parent = document) {
+                const buttons = parent.querySelectorAll('.btn-swipe-action:not(.bound)');
+                buttons.forEach(button => {
+                    button.classList.add('bound');
+                    button.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        handleSwipe(button);
+                    });
+                });
+            }
+
+            // --- Vérifier la taille et charger en AJAX ---
+            function checkStackSize() {
+                const remainingCards = document.querySelectorAll('.profile-card').length;
+                const stack = document.querySelector('.card-stack');
+
+                // Si il reste 3 cartes, on anticipe le chargement
+                if (remainingCards > 0 && remainingCards <= 3 && !isLoading) {
+                    isLoading = true;
+
+                    fetch('/discover/load-more')
+                        .then(response => response.text())
+                        .then(html => {
+                            if (html.trim() !== "") {
+                                stack.insertAdjacentHTML('beforeend', html);
+                                attachEvents(stack);
+                            }
+                            isLoading = false;
+                        })
+                        .catch(error => {
+                            console.error("Erreur load-more:", error);
+                            isLoading = false;
+                        });
+                }
+
+                // Si on arrive à 0, on affiche le message vide
+                if (remainingCards === 0) {
+                    const emptyMsg = document.getElementById('empty-stack-message');
+                    if (emptyMsg) {
+                        emptyMsg.style.display = 'flex';
+                    }
+                }
+            }
+
+            function sendInteraction(id, type) {
+                fetch(`/interaction/${id}/${type}`, {
+                    method: 'POST',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                }).catch(error => console.error("Erreur interaction:", error));
+            }
+
+            attachEvents();
+        });
+    </script>
 {% endblock %}

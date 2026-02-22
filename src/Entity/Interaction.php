@@ -28,6 +28,11 @@ class Interaction
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
 
+    public function __construct()
+    {
+        $this->createdAt = new \DateTimeImmutable();
+    }
+
 
     public function getId(): ?int
     {
