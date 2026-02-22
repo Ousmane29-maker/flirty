@@ -4,7 +4,9 @@
 
 {% block stylesheets %}
     <link rel="stylesheet" href="{{ asset('../assets/styles/discover.css') }}">
+    <link rel="stylesheet" href="{{ asset('../assets/styles/profile_view.css') }}">
 {% endblock %}
+
 
 {% block body %}
     <div class="discover-container">
@@ -88,92 +90,355 @@
                             </div>
                         </div>
                     {% endfor %}
+
+                    {% include 'discover/profile_view.html.twig' %}
                 {% endif %}
             </div>
         </div>
     </div>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            let isLoading = false;
+<script>
+    // ===== GESTION DU SWIPE =====
+    document.addEventListener('DOMContentLoaded', () => {
+        let isLoading = false;
 
-            // --- Gérer l'animation et l'envoi du swipe ---
-            function handleSwipe(button) {
-                const card = button.closest('.profile-card');
-                const type = button.dataset.type;
-                const userId = card.dataset.userId;
+        // --- Gérer l'animation et l'envoi du swipe ---
+        function handleSwipe(button) {
+            const card = button.closest('.profile-card');
+            const type = button.dataset.type;
+            const userId = card.dataset.userId;
 
-                if (!card || card.classList.contains('swiping')) return;
-                card.classList.add('swiping');
+            if (!card || card.classList.contains('swiping')) return;
+            card.classList.add('swiping');
 
-                const direction = type === 'like' ? 1000 : -1000;
-                const rotation = type === 'like' ? 20 : -20;
+            const direction = type === 'like' ? 1000 : -1000;
+            const rotation = type === 'like' ? 20 : -20;
 
-                card.style.transition = 'transform 0.6s ease-in-out, opacity 0.5s';
-                card.style.transform = `translateX(${direction}px) rotate(${rotation}deg)`;
-                card.style.opacity = '0';
+            card.style.transition = 'transform 0.6s ease-in-out, opacity 0.5s';
+            card.style.transform = `translateX(${direction}px) rotate(${rotation}deg)`;
+            card.style.opacity = '0';
 
-                sendInteraction(userId, type);
+            sendInteraction(userId, type);
 
-                setTimeout(() => {
-                    card.remove();
-                    checkStackSize();
-                }, 300);
-            }
+            setTimeout(() => {
+                card.remove();
+                checkStackSize();
+            }, 300);
+        }
 
-            // --- Attacher les événements aux boutons ---
-            function attachEvents(parent = document) {
-                const buttons = parent.querySelectorAll('.btn-swipe-action:not(.bound)');
-                buttons.forEach(button => {
-                    button.classList.add('bound');
-                    button.addEventListener('click', (e) => {
-                        e.preventDefault();
-                        handleSwipe(button);
+        // --- Vérifier la taille et charger en AJAX ---
+        function checkStackSize() {
+            const remainingCards = document.querySelectorAll('.profile-card').length;
+            const stack = document.querySelector('.card-stack');
+
+            if (remainingCards > 0 && remainingCards <= 3 && !isLoading) {
+                isLoading = true;
+
+                fetch('/discover/load-more')
+                    .then(response => response.text())
+                    .then(html => {
+                        if (html.trim() !== "") {
+                            stack.insertAdjacentHTML('beforeend', html);
+                        }
+                        isLoading = false;
+                    })
+                    .catch(error => {
+                        console.error("Erreur load-more:", error);
+                        isLoading = false;
                     });
-                });
             }
 
-            // --- Vérifier la taille et charger en AJAX ---
-            function checkStackSize() {
-                const remainingCards = document.querySelectorAll('.profile-card').length;
-                const stack = document.querySelector('.card-stack');
-
-                // Si il reste 3 cartes, on anticipe le chargement
-                if (remainingCards > 0 && remainingCards <= 3 && !isLoading) {
-                    isLoading = true;
-
-                    fetch('/discover/load-more')
-                        .then(response => response.text())
-                        .then(html => {
-                            if (html.trim() !== "") {
-                                stack.insertAdjacentHTML('beforeend', html);
-                                attachEvents(stack);
-                            }
-                            isLoading = false;
-                        })
-                        .catch(error => {
-                            console.error("Erreur load-more:", error);
-                            isLoading = false;
-                        });
-                }
-
-                // Si on arrive à 0, on affiche le message vide
-                if (remainingCards === 0) {
-                    const emptyMsg = document.getElementById('empty-stack-message');
-                    if (emptyMsg) {
-                        emptyMsg.style.display = 'flex';
-                    }
+            if (remainingCards === 0) {
+                const emptyMsg = document.getElementById('empty-stack-message');
+                if (emptyMsg) {
+                    emptyMsg.style.display = 'flex';
                 }
             }
+        }
 
-            function sendInteraction(id, type) {
-                fetch(`/interaction/${id}/${type}`, {
-                    method: 'POST',
-                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
-                }).catch(error => console.error("Erreur interaction:", error));
+        function sendInteraction(id, type) {
+            fetch(`/interaction/${id}/${type}`, {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            }).catch(error => console.error("Erreur interaction:", error));
+        }
+
+        // === DÉLÉGATION D'ÉVÉNEMENTS (automatique sur nouveaux éléments) ===
+
+        // Délégation pour les boutons swipe
+        document.addEventListener('click', function(e) {
+            const swipeButton = e.target.closest('.btn-swipe-action');
+            if (swipeButton) {
+                e.preventDefault();
+                handleSwipe(swipeButton);
             }
-
-            attachEvents();
         });
-    </script>
+
+        // Délégation pour les boutons info
+        document.addEventListener('click', function(e) {
+            const infoButton = e.target.closest('.btn-info');
+            if (infoButton) {
+                e.preventDefault();
+                const profileCard = infoButton.closest('.profile-card');
+                const userId = profileCard?.dataset?.userId;
+
+                if (userId && typeof openProfileModal === 'function') {
+                    console.log('Ouverture profil:', userId);
+                    openProfileModal(userId);
+                }
+            }
+        });
+
+        console.log('Système de swipe initialisé avec délégation');
+    });
+</script>
+
+<script>
+    // ===== GESTION DE LA MODALE DE PROFIL =====
+    let currentProfileData = null;
+    let currentPhotoIndex = 0;
+
+    async function openProfileModal(profileId) {
+        console.log('Ouverture modale pour profil:', profileId);
+
+        try {
+            const modal = document.getElementById('profileModal');
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+
+            const response = await fetch(`/api/profile/${profileId}`);
+
+            if (!response.ok) {
+                throw new Error('Erreur lors du chargement du profil');
+            }
+
+            const profileData = await response.json();
+            currentProfileData = profileData;
+            currentPhotoIndex = 0;
+
+            populateModal(profileData);
+
+        } catch (error) {
+            console.error('Erreur:', error);
+            alert('Impossible de charger le profil');
+            closeProfileModal();
+        }
+    }
+
+    function populateModal(data) {
+        const nameText = data.age ? `${data.pseudo}, ${data.age} ans` : data.pseudo;
+        document.getElementById('modalProfileName').textContent = nameText;
+
+        let locationText = '';
+        if (data.city) {
+            locationText = data.city;
+            if (data.distance) {
+                locationText += ` • À ${data.distance}`;
+            }
+        }
+        document.getElementById('modalLocation').textContent = locationText;
+
+        const presentationEl = document.getElementById('modalPresentation');
+        if (data.presentation) {
+            presentationEl.textContent = data.presentation;
+            presentationEl.parentElement.style.display = 'block';
+        } else {
+            presentationEl.parentElement.style.display = 'none';
+        }
+
+        document.getElementById('modalDistance').textContent = data.distance || 'N/A';
+        document.getElementById('modalCommonInterests').textContent = data.commonInterestsCount || 0;
+
+        // Centres d'intérêt avec tri : communs en premier
+        const interestsContainer = document.getElementById('modalInterests');
+        interestsContainer.innerHTML = '';
+
+        if (data.interests && data.interests.length > 0) {
+            // Séparer les intérêts communs et non communs
+            const commonInterests = [];
+            const otherInterests = [];
+
+            data.interests.forEach(interest => {
+                if (interest.isCommon) {
+                    commonInterests.push(interest);
+                } else {
+                    otherInterests.push(interest);
+                }
+            });
+
+            // Afficher d'abord les communs (avec couleur primaire)
+            commonInterests.forEach(interest => {
+                const tag = document.createElement('span');
+                tag.className = 'interest-tag interest-common';
+                tag.textContent = interest.name;
+                interestsContainer.appendChild(tag);
+            });
+
+            // Puis les autres (couleur normale)
+            otherInterests.forEach(interest => {
+                const tag = document.createElement('span');
+                tag.className = 'interest-tag';
+                tag.textContent = interest.name;
+                interestsContainer.appendChild(tag);
+            });
+
+            interestsContainer.parentElement.style.display = 'block';
+        } else {
+            interestsContainer.parentElement.style.display = 'none';
+        }
+
+        const photoUrls = data.photos.map(photo => `/profile/photo/${photo.path}`);
+        loadPhotos(photoUrls);
+    }
+
+    function loadPhotos(photos) {
+        const mainPhoto = document.getElementById('modalMainPhoto');
+        const thumbnailsContainer = document.getElementById('modalThumbnails');
+        const dotsContainer = document.getElementById('galleryDots');
+
+        if (photos.length === 0) {
+            mainPhoto.src = '/images/default-avatar.jpg';
+            thumbnailsContainer.innerHTML = '';
+            dotsContainer.innerHTML = '';
+            updateArrows(0);
+            return;
+        }
+
+        mainPhoto.src = photos[0];
+
+        thumbnailsContainer.innerHTML = '';
+        if (photos.length > 1) {
+            photos.forEach((photo, index) => {
+                const thumb = document.createElement('div');
+                thumb.className = `thumbnail-item ${index === 0 ? 'active' : ''}`;
+                thumb.innerHTML = `<img src="${photo}" alt="Photo ${index + 1}">`;
+                thumb.onclick = () => selectPhoto(index);
+                thumbnailsContainer.appendChild(thumb);
+            });
+        }
+
+        dotsContainer.innerHTML = '';
+        if (photos.length > 1) {
+            photos.forEach((photo, index) => {
+                const dot = document.createElement('div');
+                dot.className = `gallery-dot ${index === 0 ? 'active' : ''}`;
+                dot.onclick = () => selectPhoto(index);
+                dotsContainer.appendChild(dot);
+            });
+        }
+
+        updateArrows(photos.length);
+
+        if (currentProfileData) {
+            currentProfileData.photoUrls = photos;
+        }
+    }
+
+    function changePhoto(direction) {
+        if (!currentProfileData || !currentProfileData.photoUrls) return;
+
+        const photos = currentProfileData.photoUrls;
+        currentPhotoIndex += direction;
+
+        if (currentPhotoIndex < 0) currentPhotoIndex = photos.length - 1;
+        if (currentPhotoIndex >= photos.length) currentPhotoIndex = 0;
+
+        selectPhoto(currentPhotoIndex);
+    }
+
+    function selectPhoto(index) {
+        if (!currentProfileData || !currentProfileData.photoUrls) return;
+
+        const photos = currentProfileData.photoUrls;
+        currentPhotoIndex = index;
+
+        document.getElementById('modalMainPhoto').src = photos[index];
+
+        document.querySelectorAll('.thumbnail-item').forEach((thumb, i) => {
+            thumb.classList.toggle('active', i === index);
+        });
+
+        document.querySelectorAll('.gallery-dot').forEach((dot, i) => {
+            dot.classList.toggle('active', i === index);
+        });
+    }
+
+    function updateArrows(photoCount) {
+        const prevBtn = document.getElementById('prevPhoto');
+        const nextBtn = document.getElementById('nextPhoto');
+
+        if (photoCount <= 1) {
+            prevBtn.style.display = 'none';
+            nextBtn.style.display = 'none';
+        } else {
+            prevBtn.style.display = 'flex';
+            nextBtn.style.display = 'flex';
+        }
+    }
+
+    function closeProfileModal() {
+        const modal = document.getElementById('profileModal');
+        modal.classList.remove('active');
+        document.body.style.overflow = '';
+        currentProfileData = null;
+        currentPhotoIndex = 0;
+    }
+
+    function passProfile() {
+        if (!currentProfileData) return;
+
+        const profileCard = document.querySelector(`.profile-card[data-user-id="${currentProfileData.id}"]`);
+        if (profileCard) {
+            const passBtn = profileCard.querySelector('.btn-swipe-action[data-type="pass"]');
+            if (passBtn) {
+                passBtn.click();
+            }
+        }
+
+        closeProfileModal();
+    }
+
+    function likeProfile() {
+        if (!currentProfileData) return;
+
+        const profileCard = document.querySelector(`.profile-card[data-user-id="${currentProfileData.id}"]`);
+        if (profileCard) {
+            const likeBtn = profileCard.querySelector('.btn-swipe-action[data-type="like"]');
+            if (likeBtn) {
+                likeBtn.click();
+            }
+        }
+
+        closeProfileModal();
+    }
+
+    // Événements clavier
+    document.addEventListener('keydown', function(e) {
+        const modal = document.getElementById('profileModal');
+        if (!modal || !modal.classList.contains('active')) return;
+
+        if (e.key === 'Escape') {
+            closeProfileModal();
+        } else if (e.key === 'ArrowLeft') {
+            changePhoto(-1);
+        } else if (e.key === 'ArrowRight') {
+            changePhoto(1);
+        }
+    });
+
+    // Fermer en cliquant sur l'overlay
+    document.addEventListener('DOMContentLoaded', function() {
+        const overlay = document.getElementById('profileModal');
+
+        if (overlay) {
+            overlay.addEventListener('click', function(e) {
+                if (e.target === overlay) {
+                    closeProfileModal();
+                }
+            });
+        }
+
+        console.log('Modale profil initialisée');
+    });
+</script>
 {% endblock %}
