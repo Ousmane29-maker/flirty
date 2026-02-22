@@ -2,7 +2,7 @@
 
 namespace App\Enum;
 
-enum TypeReport : String
+enum ReportType : String
 {
     case USER = 'user';
     case CONVERSATION = 'conversation';

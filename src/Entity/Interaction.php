@@ -2,26 +2,31 @@
 
 namespace App\Entity;
 
-use App\Repository\ShowInterestRepository;
-use Doctrine\Common\Collections\ArrayCollection;
-use Doctrine\Common\Collections\Collection;
+use App\Enum\InteractionType;
+use App\Repository\InteractionRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity(repositoryClass: ShowInterestRepository::class)]
-class ShowInterest
+#[ORM\Entity(repositoryClass: InteractionRepository::class)]
+class Interaction
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\ManyToOne(inversedBy: 'showInterests')]
+    #[ORM\ManyToOne(inversedBy: 'interactions')]
     #[ORM\JoinColumn(nullable: false)]
     private ?RegisteredUser $fromUser = null;
 
-    #[ORM\ManyToOne(inversedBy: 'showInterests')]
+    #[ORM\ManyToOne(inversedBy: 'interactions')]
     #[ORM\JoinColumn(nullable: false)]
     private ?RegisteredUser $toUser = null;
+
+    #[ORM\Column(nullable: false, enumType: InteractionType::class)]
+    private InteractionType $type;
+
+    #[ORM\Column]
+    private \DateTimeImmutable $createdAt;
 
 
     public function getId(): ?int
@@ -53,4 +58,19 @@ class ShowInterest
         return $this;
     }
 
+    public function getType(): InteractionType
+    {
+        return $this->type;
+    }
+
+    public function setType(InteractionType $type): static
+    {
+        $this->type = $type;
+        return $this;
+    }
+
+    public function getCreatedAt(): \DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
 }

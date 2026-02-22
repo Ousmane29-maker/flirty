@@ -73,9 +73,9 @@ class RegisteredUser extends User
     private Collection $mutualLikes;
 
     /**
-     * @var Collection<int, ShowInterest>
+     * @var Collection<int, Interaction>
      */
-    #[ORM\OneToMany(targetEntity: ShowInterest::class, mappedBy: 'fromUser', orphanRemoval: true)]
+    #[ORM\OneToMany(targetEntity: Interaction::class, mappedBy: 'fromUser', orphanRemoval: true)]
     private Collection $showInterests;
 
 
@@ -348,14 +348,14 @@ class RegisteredUser extends User
     }
 
     /**
-     * @return Collection<int, ShowInterest>
+     * @return Collection<int, Interaction>
      */
     public function getShowInterests(): Collection
     {
         return $this->showInterests;
     }
 
-    public function addShowInterest(ShowInterest $showInterest): static
+    public function addShowInterest(Interaction $showInterest): static
     {
         if (!$this->showInterests->contains($showInterest)) {
             $this->showInterests->add($showInterest);
@@ -365,7 +365,7 @@ class RegisteredUser extends User
         return $this;
     }
 
-    public function removeShowInterest(ShowInterest $showInterest): static
+    public function removeShowInterest(Interaction $showInterest): static
     {
         if ($this->showInterests->removeElement($showInterest)) {
             // set the owning side to null (unless already changed)

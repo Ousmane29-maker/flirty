@@ -2,7 +2,7 @@
 
 namespace App\Entity;
 
-use App\Enum\TypeReport;
+use App\Enum\ReportType;
 use App\Repository\ReportRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -15,8 +15,8 @@ class Report
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(enumType: TypeReport::class)]
-    private ?TypeReport $type = null;
+    #[ORM\Column(enumType: ReportType::class)]
+    private ?ReportType $type = null;
 
     #[ORM\Column(type: Types::TEXT)]
     private ?string $description = null;
@@ -41,12 +41,12 @@ class Report
         return $this->id;
     }
 
-    public function getType(): ?TypeReport
+    public function getType(): ?ReportType
     {
         return $this->type;
     }
 
-    public function setType(TypeReport $type): static
+    public function setType(ReportType $type): static
     {
         $this->type = $type;
 
