@@ -3,11 +3,12 @@
 namespace App\Repository;
 
 use App\Entity\Interaction;
+use App\Entity\RegisteredUser;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
- * @extends ServiceEntityRepository<ShowInterest>
+ * @extends ServiceEntityRepository<Interaction>
  */
 class InteractionRepository extends ServiceEntityRepository
 {

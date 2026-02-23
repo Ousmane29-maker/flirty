@@ -25,6 +25,10 @@ class ProfileViewController extends AbstractController
         /** @var RegisteredUser $currentUser */
         $currentUser = $this->getUser();
 
+        if (!$currentUser) {
+            return new JsonResponse(['error' => 'Non authentifié'], 401);
+        }
+
         // Trier les photos (photo de profil en premier)
         $pictures = $profile->getPictures()->toArray();
         usort($pictures, function ($a, $b) {
@@ -79,7 +83,7 @@ class ProfileViewController extends AbstractController
             }, $pictures),
             'interests' => $interestsData,
             'commonInterestsCount' => $commonInterestsCount,
-            'distance' => '5 km' // TODO: Calculer la vraie distance
+            'distance' => '5 km', // TODO: Calculer la vraie distance
         ];
 
         return new JsonResponse($data);
