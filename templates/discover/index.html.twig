@@ -189,6 +189,21 @@
             }
         });
 
+        // Délégation pour le bouton message (sur les cartes de profil)
+        document.addEventListener('click', function(e) {
+            const messageButton = e.target.closest('.btn-round.message');
+            if (messageButton) {
+                e.preventDefault();
+                const profileCard = messageButton.closest('.profile-card');
+                const userId = profileCard?.dataset?.userId;
+
+                if (userId && typeof openProfileModalAndMessage === 'function') {
+                    console.log('Ouverture profil + message:', userId);
+                    openProfileModalAndMessage(userId);
+                }
+            }
+        });
+
     });
 </script>
 
@@ -223,6 +238,67 @@
             isProfileLiked = profileData.isLiked || false;
 
             populateModal(profileData);
+
+        } catch (error) {
+            console.error('Erreur:', error);
+            alert('Impossible de charger le profil');
+            closeProfileModal();
+        }
+    }
+
+    // Nouvelle fonction : Ouvrir modale + Like automatique + Vue message
+    async function openProfileModalAndMessage(profileId) {
+        console.log('Ouverture modale + like + message pour profil:', profileId);
+
+        try {
+            const modal = document.getElementById('profileModal');
+            if (!modal) {
+                console.error('Élément profileModal introuvable !');
+                return;
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+
+            const response = await fetch(`/api/profile/${profileId}`);
+
+            if (!response.ok) {
+                throw new Error('Erreur lors du chargement du profil');
+            }
+
+            const profileData = await response.json();
+            console.log('Données profil reçues:', profileData);
+
+            currentProfileData = profileData;
+            currentPhotoIndex = 0;
+
+            // Peupler la modale d'abord
+            populateModal(profileData);
+
+            // Si pas encore liké, liker automatiquement
+            if (!profileData.isLiked) {
+                console.log('Like automatique du profil...');
+
+                // Envoyer le like au serveur
+                const likeResponse = await fetch(`/interaction/${profileId}/like`, {
+                    method: 'POST',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                });
+
+                if (likeResponse.ok) {
+                    isProfileLiked = true;
+                    updateLikeButton();
+                    console.log('Profil liké automatiquement !');
+                }
+            } else {
+                isProfileLiked = true;
+                updateLikeButton();
+            }
+
+            // Afficher directement la vue message
+            setTimeout(() => {
+                showMessageView();
+            }, 300);
 
         } catch (error) {
             console.error('Erreur:', error);
@@ -334,7 +410,10 @@
 
         // Photo principale
         mainPhoto.src = photos[0];
-
+        mainPhoto.onerror = () => {
+            console.error('Erreur chargement photo:', photos[0]);
+            mainPhoto.src = '/images/default-avatar.jpg';
+        };
 
         // Miniatures
         if (thumbnailsContainer) {
@@ -548,7 +627,7 @@
 
             if (response.ok) {
                 alert('Message envoyé !');
-                // Retourner à la vue profil
+                // Retourner à la vue profil au lieu de fermer
                 showProfileView();
             } else {
                 alert('Erreur lors de l\'envoi');
@@ -605,7 +684,6 @@
         }
     });
 
-    // Fermer en cliquant sur l'overlay
     document.addEventListener('DOMContentLoaded', function() {
         const overlay = document.getElementById('profileModal');
 
@@ -626,6 +704,7 @@
             });
         }
 
+        console.log('Modale initialisée');
     });
 </script>
 {% endblock %}
