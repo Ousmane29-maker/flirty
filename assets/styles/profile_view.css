@@ -93,6 +93,7 @@
     display: flex;
     flex-direction: column;
     border-right: 1px solid #e0e0e0;
+    height: 100%;
 }
 
 /* Galerie photos */
@@ -100,7 +101,8 @@
     position: relative;
     background: #f5f5f5;
     flex: 1;
-    min-height: 400px;
+    min-height: 480px;
+    max-height: 500px;
 }
 
 .profile-modal-gallery img {
@@ -175,7 +177,6 @@
 .profile-modal-thumbnails {
     display: flex;
     gap: 8px;
-    padding: 12px;
     overflow-x: auto;
     border-top: 1px solid #e0e0e0;
 }
@@ -390,4 +391,150 @@
 
 .profile-modal::-webkit-scrollbar-thumb:hover {
     background: #555;
+}
+
+/* ===== VUE MESSAGE DANS LA MODALE ===== */
+
+.profile-modal-message {
+    padding: 20px;
+    min-height: 400px;
+}
+
+.message-form-container {
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.message-intro {
+    color: #666;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 24px;
+    text-align: center;
+}
+
+.message-intro span {
+    font-weight: 600;
+    color: var(--dark);
+}
+
+.message-input-group {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.message-input-group textarea {
+    width: 100%;
+    padding: 16px;
+    border: 2px solid #e0e0e0;
+    border-radius: 12px;
+    font-size: 15px;
+    font-family: inherit;
+    resize: vertical;
+    min-height: 150px;
+    transition: border-color 0.2s;
+}
+
+.message-input-group textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+.message-input-group textarea::placeholder {
+    color: #999;
+}
+
+.character-counter {
+    text-align: right;
+    margin-top: 8px;
+    font-size: 13px;
+    color: #999;
+}
+
+.character-counter #messageCharCount {
+    font-weight: 600;
+    color: var(--primary);
+}
+
+/* Boutons de la vue message */
+.message-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+}
+
+.message-btn {
+    flex: 0 1 180px;
+    padding: 14px 24px;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.message-btn.btn-cancel {
+    background: white;
+    color: #666;
+    border: 2px solid #e0e0e0;
+}
+
+.message-btn.btn-cancel:hover {
+    background: #f5f5f5;
+}
+
+.message-btn.btn-send {
+    background: linear-gradient(135deg, var(--primary) 0%, #FF8E53 100%);
+    color: white;
+}
+
+.message-btn.btn-send:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 107, 107, 0.4);
+}
+
+.message-btn.btn-send:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Bouton Message dans la vue profil */
+.profile-modal-btn.btn-message {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.profile-modal-btn.btn-message:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+/* Bouton Like - État "déjà liké" */
+.profile-modal-btn.btn-like.already-liked {
+    background: #f0f0f0;
+    color: #999;
+    cursor: default;
+    pointer-events: none;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .message-form-container {
+        padding: 0 10px;
+    }
+
+    .message-actions {
+        flex-direction: column;
+    }
+
+    .message-btn {
+        flex: 1;
+        max-width: none;
+    }
 }

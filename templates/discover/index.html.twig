@@ -163,7 +163,7 @@
             }).catch(error => console.error("Erreur interaction:", error));
         }
 
-        // === DÉLÉGATION D'ÉVÉNEMENTS (automatique sur nouveaux éléments) ===
+        // === DÉLÉGATION D'ÉVÉNEMENTS ===
 
         // Délégation pour les boutons swipe
         document.addEventListener('click', function(e) {
@@ -189,7 +189,6 @@
             }
         });
 
-        console.log('Système de swipe initialisé avec délégation');
     });
 </script>
 
@@ -197,12 +196,18 @@
     // ===== GESTION DE LA MODALE DE PROFIL =====
     let currentProfileData = null;
     let currentPhotoIndex = 0;
+    let isProfileLiked = false;
+    let shouldSwipeOnClose = false; // Pour éviter le double swipe
 
     async function openProfileModal(profileId) {
-        console.log('Ouverture modale pour profil:', profileId);
 
         try {
             const modal = document.getElementById('profileModal');
+            if (!modal) {
+                console.error('Élément profileModal introuvable !');
+                return;
+            }
+
             modal.classList.add('active');
             document.body.style.overflow = 'hidden';
 
@@ -215,6 +220,7 @@
             const profileData = await response.json();
             currentProfileData = profileData;
             currentPhotoIndex = 0;
+            isProfileLiked = profileData.isLiked || false;
 
             populateModal(profileData);
 
@@ -226,69 +232,86 @@
     }
 
     function populateModal(data) {
-        const nameText = data.age ? `${data.pseudo}, ${data.age} ans` : data.pseudo;
-        document.getElementById('modalProfileName').textContent = nameText;
+        console.log('Population de la modale');
 
-        let locationText = '';
-        if (data.city) {
-            locationText = data.city;
-            if (data.distance) {
-                locationText += ` • À ${data.distance}`;
+        // Nom et âge
+        const modalProfileName = document.getElementById('modalProfileName');
+        if (modalProfileName) {
+            const nameText = data.age ? `${data.pseudo}, ${data.age} ans` : data.pseudo;
+            modalProfileName.textContent = nameText;
+        }
+
+        // Localisation
+        const modalLocation = document.getElementById('modalLocation');
+        if (modalLocation) {
+            let locationText = '';
+            if (data.city) {
+                locationText = data.city;
+                if (data.distance) {
+                    locationText += ` • À ${data.distance}`;
+                }
+            }
+            modalLocation.textContent = locationText;
+        }
+
+        // Présentation
+        const presentationEl = document.getElementById('modalPresentation');
+        if (presentationEl) {
+            if (data.presentation) {
+                presentationEl.textContent = data.presentation;
+                if (presentationEl.parentElement) {
+                    presentationEl.parentElement.style.display = 'block';
+                }
+            } else if (presentationEl.parentElement) {
+                presentationEl.parentElement.style.display = 'none';
             }
         }
-        document.getElementById('modalLocation').textContent = locationText;
 
-        const presentationEl = document.getElementById('modalPresentation');
-        if (data.presentation) {
-            presentationEl.textContent = data.presentation;
-            presentationEl.parentElement.style.display = 'block';
-        } else {
-            presentationEl.parentElement.style.display = 'none';
-        }
+        // Distance et intérêts communs
+        const modalDistance = document.getElementById('modalDistance');
+        const modalCommonInterests = document.getElementById('modalCommonInterests');
+        if (modalDistance) modalDistance.textContent = data.distance || 'N/A';
+        if (modalCommonInterests) modalCommonInterests.textContent = data.commonInterestsCount || 0;
 
-        document.getElementById('modalDistance').textContent = data.distance || 'N/A';
-        document.getElementById('modalCommonInterests').textContent = data.commonInterestsCount || 0;
-
-        // Centres d'intérêt avec tri : communs en premier
+        // Centres d'intérêt
         const interestsContainer = document.getElementById('modalInterests');
-        interestsContainer.innerHTML = '';
+        if (interestsContainer) {
+            interestsContainer.innerHTML = '';
 
-        if (data.interests && data.interests.length > 0) {
-            // Séparer les intérêts communs et non communs
-            const commonInterests = [];
-            const otherInterests = [];
+            if (data.interests && data.interests.length > 0) {
+                const commonInterests = data.interests.filter(i => i.isCommon);
+                const otherInterests = data.interests.filter(i => !i.isCommon);
 
-            data.interests.forEach(interest => {
-                if (interest.isCommon) {
-                    commonInterests.push(interest);
-                } else {
-                    otherInterests.push(interest);
+                [...commonInterests, ...otherInterests].forEach(interest => {
+                    const tag = document.createElement('span');
+                    tag.className = interest.isCommon ? 'interest-tag interest-common' : 'interest-tag';
+                    tag.textContent = interest.name;
+                    interestsContainer.appendChild(tag);
+                });
+
+                if (interestsContainer.parentElement) {
+                    interestsContainer.parentElement.style.display = 'block';
                 }
-            });
-
-            // Afficher d'abord les communs (avec couleur primaire)
-            commonInterests.forEach(interest => {
-                const tag = document.createElement('span');
-                tag.className = 'interest-tag interest-common';
-                tag.textContent = interest.name;
-                interestsContainer.appendChild(tag);
-            });
-
-            // Puis les autres (couleur normale)
-            otherInterests.forEach(interest => {
-                const tag = document.createElement('span');
-                tag.className = 'interest-tag';
-                tag.textContent = interest.name;
-                interestsContainer.appendChild(tag);
-            });
-
-            interestsContainer.parentElement.style.display = 'block';
-        } else {
-            interestsContainer.parentElement.style.display = 'none';
+            } else if (interestsContainer.parentElement) {
+                interestsContainer.parentElement.style.display = 'none';
+            }
         }
 
-        const photoUrls = data.photos.map(photo => `/profile/photo/${photo.path}`);
-        loadPhotos(photoUrls);
+        // Photos
+        if (data.photos && data.photos.length > 0) {
+            const photoUrls = data.photos.map(photo => `/profile/photo/${photo.path}`);
+            console.log('Chargement de', photoUrls.length, 'photos');
+            loadPhotos(photoUrls);
+        } else {
+            console.warn('Aucune photo trouvée');
+            loadPhotos([]);
+        }
+
+        // Mettre à jour les boutons
+        updateLikeButton();
+
+        // Toujours afficher la vue profil au départ
+        showProfileView();
     }
 
     function loadPhotos(photos) {
@@ -296,35 +319,48 @@
         const thumbnailsContainer = document.getElementById('modalThumbnails');
         const dotsContainer = document.getElementById('galleryDots');
 
+        if (!mainPhoto) {
+            console.error('modalMainPhoto introuvable');
+            return;
+        }
+
         if (photos.length === 0) {
             mainPhoto.src = '/images/default-avatar.jpg';
-            thumbnailsContainer.innerHTML = '';
-            dotsContainer.innerHTML = '';
+            if (thumbnailsContainer) thumbnailsContainer.innerHTML = '';
+            if (dotsContainer) dotsContainer.innerHTML = '';
             updateArrows(0);
             return;
         }
 
+        // Photo principale
         mainPhoto.src = photos[0];
 
-        thumbnailsContainer.innerHTML = '';
-        if (photos.length > 1) {
-            photos.forEach((photo, index) => {
-                const thumb = document.createElement('div');
-                thumb.className = `thumbnail-item ${index === 0 ? 'active' : ''}`;
-                thumb.innerHTML = `<img src="${photo}" alt="Photo ${index + 1}">`;
-                thumb.onclick = () => selectPhoto(index);
-                thumbnailsContainer.appendChild(thumb);
-            });
+
+        // Miniatures
+        if (thumbnailsContainer) {
+            thumbnailsContainer.innerHTML = '';
+            if (photos.length > 1) {
+                photos.forEach((photo, index) => {
+                    const thumb = document.createElement('div');
+                    thumb.className = `thumbnail-item ${index === 0 ? 'active' : ''}`;
+                    thumb.innerHTML = `<img src="${photo}" alt="Photo ${index + 1}">`;
+                    thumb.onclick = () => selectPhoto(index);
+                    thumbnailsContainer.appendChild(thumb);
+                });
+            }
         }
 
-        dotsContainer.innerHTML = '';
-        if (photos.length > 1) {
-            photos.forEach((photo, index) => {
-                const dot = document.createElement('div');
-                dot.className = `gallery-dot ${index === 0 ? 'active' : ''}`;
-                dot.onclick = () => selectPhoto(index);
-                dotsContainer.appendChild(dot);
-            });
+        // Points de navigation
+        if (dotsContainer) {
+            dotsContainer.innerHTML = '';
+            if (photos.length > 1) {
+                photos.forEach((photo, index) => {
+                    const dot = document.createElement('div');
+                    dot.className = `gallery-dot ${index === 0 ? 'active' : ''}`;
+                    dot.onclick = () => selectPhoto(index);
+                    dotsContainer.appendChild(dot);
+                });
+            }
         }
 
         updateArrows(photos.length);
@@ -352,7 +388,10 @@
         const photos = currentProfileData.photoUrls;
         currentPhotoIndex = index;
 
-        document.getElementById('modalMainPhoto').src = photos[index];
+        const mainPhoto = document.getElementById('modalMainPhoto');
+        if (mainPhoto) {
+            mainPhoto.src = photos[index];
+        }
 
         document.querySelectorAll('.thumbnail-item').forEach((thumb, i) => {
             thumb.classList.toggle('active', i === index);
@@ -367,52 +406,192 @@
         const prevBtn = document.getElementById('prevPhoto');
         const nextBtn = document.getElementById('nextPhoto');
 
-        if (photoCount <= 1) {
-            prevBtn.style.display = 'none';
-            nextBtn.style.display = 'none';
-        } else {
-            prevBtn.style.display = 'flex';
-            nextBtn.style.display = 'flex';
+        if (prevBtn && nextBtn) {
+            const display = photoCount <= 1 ? 'none' : 'flex';
+            prevBtn.style.display = display;
+            nextBtn.style.display = display;
         }
     }
 
     function closeProfileModal() {
+        console.log('Fermeture de la modale - isProfileLiked:', isProfileLiked);
+
         const modal = document.getElementById('profileModal');
-        modal.classList.remove('active');
+        if (modal) {
+            modal.classList.remove('active');
+        }
         document.body.style.overflow = '';
+
+        // Si le profil a été liké, déclencher le swipe automatiquement
+        if (isProfileLiked && currentProfileData && !shouldSwipeOnClose) {
+            const profileId = currentProfileData.id;
+            setTimeout(() => {
+                const profileCard = document.querySelector(`.profile-card[data-user-id="${profileId}"]`);
+                if (profileCard) {
+                    const likeBtn = profileCard.querySelector('.btn-swipe-action[data-type="like"]');
+                    if (likeBtn) {
+                        console.log('Déclenchement du swipe automatique (like)');
+                        likeBtn.click();
+                    } else {
+                        console.error('Bouton like introuvable');
+                    }
+                } else {
+                    console.error('Carte profil introuvable pour ID:', profileId);
+                }
+            }, 400); // Augmenter le délai à 400ms
+        }
+
+        // Reset
         currentProfileData = null;
         currentPhotoIndex = 0;
+        isProfileLiked = false;
+        shouldSwipeOnClose = false;
+    }
+
+    async function likeProfileFromModal() {
+        if (!currentProfileData || isProfileLiked) return;
+
+        try {
+            const response = await fetch(`/interaction/${currentProfileData.id}/like`, {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            });
+
+            if (response.ok) {
+                isProfileLiked = true;
+                updateLikeButton();
+                console.log('Profil liké !');
+            }
+        } catch (error) {
+            console.error('Erreur like:', error);
+        }
+    }
+
+    function updateLikeButton() {
+        const btnLike = document.getElementById('btnLikeProfile');
+        const btnLikeText = document.getElementById('btnLikeText');
+        const btnMessage = document.getElementById('btnSendMessage');
+
+        if (!btnLike || !btnLikeText || !btnMessage) return;
+
+        if (isProfileLiked) {
+            btnLike.classList.add('already-liked');
+            btnLikeText.textContent = 'Profil déjà liké';
+            btnMessage.style.display = 'flex';
+        } else {
+            btnLike.classList.remove('already-liked');
+            btnLikeText.textContent = 'J\'aime';
+            btnMessage.style.display = 'none';
+        }
+    }
+
+    function showProfileView() {
+        const profileView = document.getElementById('profileView');
+        const messageView = document.getElementById('messageView');
+
+        if (profileView) profileView.style.display = 'block';
+        if (messageView) messageView.style.display = 'none';
+    }
+
+    function showMessageView() {
+        if (!currentProfileData) return;
+
+        const messageRecipientName = document.getElementById('messageRecipientName');
+        const messageTextarea = document.getElementById('messageTextarea');
+        const messageCharCount = document.getElementById('messageCharCount');
+
+        if (messageRecipientName) messageRecipientName.textContent = currentProfileData.pseudo;
+        if (messageTextarea) messageTextarea.value = '';
+        if (messageCharCount) messageCharCount.textContent = '0';
+
+        const profileView = document.getElementById('profileView');
+        const messageView = document.getElementById('messageView');
+
+        if (profileView) profileView.style.display = 'none';
+        if (messageView) messageView.style.display = 'block';
+    }
+
+    function hideMessageView() {
+        showProfileView();
+    }
+
+    async function sendMessage() {
+        if (!currentProfileData) return;
+
+        const messageTextarea = document.getElementById('messageTextarea');
+        if (!messageTextarea) return;
+
+        const messageText = messageTextarea.value.trim();
+
+        if (!messageText) {
+            alert('Veuillez écrire un message');
+            return;
+        }
+
+        if (messageText.length > 500) {
+            alert('Le message est trop long (max 500 caractères)');
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/message/send', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({
+                    recipientId: currentProfileData.id,
+                    message: messageText
+                })
+            });
+
+            if (response.ok) {
+                alert('Message envoyé !');
+                // Retourner à la vue profil
+                showProfileView();
+            } else {
+                alert('Erreur lors de l\'envoi');
+            }
+        } catch (error) {
+            console.error('Erreur:', error);
+            alert('Erreur lors de l\'envoi');
+        }
     }
 
     function passProfile() {
         if (!currentProfileData) return;
 
-        const profileCard = document.querySelector(`.profile-card[data-user-id="${currentProfileData.id}"]`);
-        if (profileCard) {
-            const passBtn = profileCard.querySelector('.btn-swipe-action[data-type="pass"]');
-            if (passBtn) {
-                passBtn.click();
-            }
-        }
+        shouldSwipeOnClose = true; // Empêcher le swipe automatique du like
+        const profileId = currentProfileData.id;
 
-        closeProfileModal();
+        // Fermer la modale
+        const modal = document.getElementById('profileModal');
+        if (modal) {
+            modal.classList.remove('active');
+        }
+        document.body.style.overflow = '';
+
+        // Puis déclencher le swipe
+        setTimeout(() => {
+            const profileCard = document.querySelector(`.profile-card[data-user-id="${profileId}"]`);
+            if (profileCard) {
+                const passBtn = profileCard.querySelector('.btn-swipe-action[data-type="pass"]');
+                if (passBtn) {
+                    console.log('Déclenchement du swipe (pass)');
+                    passBtn.click();
+                }
+            }
+        }, 400);
+
+        // Reset
+        currentProfileData = null;
+        currentPhotoIndex = 0;
+        isProfileLiked = false;
+        shouldSwipeOnClose = false;
     }
 
-    function likeProfile() {
-        if (!currentProfileData) return;
-
-        const profileCard = document.querySelector(`.profile-card[data-user-id="${currentProfileData.id}"]`);
-        if (profileCard) {
-            const likeBtn = profileCard.querySelector('.btn-swipe-action[data-type="like"]');
-            if (likeBtn) {
-                likeBtn.click();
-            }
-        }
-
-        closeProfileModal();
-    }
-
-    // Événements clavier
+    // Événements
     document.addEventListener('keydown', function(e) {
         const modal = document.getElementById('profileModal');
         if (!modal || !modal.classList.contains('active')) return;
@@ -438,7 +617,15 @@
             });
         }
 
-        console.log('Modale profil initialisée');
+        const messageTextarea = document.getElementById('messageTextarea');
+        const messageCharCount = document.getElementById('messageCharCount');
+
+        if (messageTextarea && messageCharCount) {
+            messageTextarea.addEventListener('input', function() {
+                messageCharCount.textContent = this.value.length;
+            });
+        }
+
     });
 </script>
 {% endblock %}
