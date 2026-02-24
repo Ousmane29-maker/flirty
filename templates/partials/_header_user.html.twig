@@ -13,12 +13,32 @@
                     </a>
                 </li>
 
-                <li class="{{ app.request.get('_route') == 'app_likes' ? 'active' : '' }}">
-                     <a href="{{ path('app_likes') }}">
-                        {{ include('partials/icons/_like.html.twig') }}
-                        <span>Likes</span>
-                    </a>
+                <li class="{{ app.request.get('_route') in ['app_likes', 'app_likes_received', 'app_likes_given', 'app_likes_passed'] ? 'active' : '' }}">
+                    <div class="profile-dropdown">
+                        <div class="profile-trigger nav-trigger">  {# ← même style que les <a> voisins #}
+                            {{ include('partials/icons/_like.html.twig') }}
+                            <span>Likes</span>
+                        </div>
 
+                        <div class="dropdown-content">
+                            <a href="{{ path('app_likes_given') }}" class="{{ app.request.get('_route') == 'app_likes_given' ? 'active' : '' }}">
+                                {{ include('partials/icons/_like.html.twig') }}
+                                <span>Profils likés</span>
+                            </a>
+
+                            <a href="{{ path('app_likes_received') }}" class="{{ app.request.get('_route') == 'app_likes_received' ? 'active' : '' }}">
+                                {{ include('partials/icons/_like.html.twig') }}
+                                <span>Sont intéressés</span>
+                            </a>
+
+                            <!--
+                            <a href="{{ path('app_likes_passed') }}" class="{{ app.request.get('_route') == 'app_likes_passed' ? 'active' : '' }}">
+                                {{ include('partials/icons/_pass.html.twig') }}
+                                <span>Profils passés</span>
+                            </a>
+                            -->
+                        </div>
+                    </div>
                 </li>
 
                 <li class="{{ app.request.get('_route') == 'app_messages' ? 'active' : '' }}">

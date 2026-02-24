@@ -168,6 +168,33 @@ a:hover svg {
 }
 
 
+.header-nav .nav-list li .nav-trigger {
+    text-decoration: none;
+    color: var(--gray);
+    font-weight: 600;
+    transition: var(--transition);
+    border-bottom: 2px solid transparent;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0.5rem 0.9375rem;
+}
+
+.header-nav .nav-list .dropdown-content a {
+    padding: 0.75rem 1.25rem !important;
+}
+
+.header-nav .nav-list li .nav-trigger:hover {
+    color: var(--primary);
+}
+
+
+.header-nav .nav-list li.active .nav-trigger {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+}
+
 /* NAVBAR */
 .navbar {
     background: var(--white);
