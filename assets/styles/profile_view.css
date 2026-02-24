@@ -518,7 +518,7 @@
 /* Bouton Like - État "déjà liké" */
 .profile-modal-btn.btn-like.already-liked {
     background: #f0f0f0;
-    color: #999;
+    color: #FF6B6B;
     cursor: default;
     pointer-events: none;
 }
