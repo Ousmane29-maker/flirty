@@ -45,7 +45,8 @@
             <button class="btn-round pass btn-swipe-action" data-type="pass" title="Passer">
                 {{ include('partials/icons/_pass.html.twig') }}
             </button>
-            <button class="btn-round message" title="Envoyer un message">
+            <button class="btn-round message" title="Envoyer un message"
+            onclick="openProfileModalAndMessage({{ profile.id }})">
                 {{ include('partials/icons/_first_message.html.twig') }}
             </button>
             <button class="btn-round like btn-swipe-action" data-type="like" title="Liker">

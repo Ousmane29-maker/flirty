@@ -528,7 +528,7 @@ window.sendMessage = async function() {
     }
 
     try {
-        const response = await fetch('/api/message/send', {
+        const response = await fetch('/api/premier-message', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -540,12 +540,14 @@ window.sendMessage = async function() {
             })
         });
 
-        if (response.ok) {
-            alert('Message envoyé !');
-            // Retourner à la vue profil au lieu de fermer
-            showProfileView();
+        let data = null;
+        try { data = await response.json(); } catch (e) {}
+
+        if (response.ok && data?.success) {
+          alert(data.message || 'Message envoyé !');
+          showProfileView();
         } else {
-            alert('Erreur lors de l\'envoi');
+          alert(data?.error || `Erreur (HTTP ${response.status})`);
         }
     } catch (error) {
         console.error('Erreur:', error);
