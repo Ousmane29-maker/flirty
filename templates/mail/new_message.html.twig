@@ -3,30 +3,61 @@
 <head>
     <meta charset="UTF-8">
     <title>Nouveau message reçu</title>
+    <style>
+        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #333; line-height: 1.6; padding: 0; margin: 0; }
+        .container { max-width: 600px; margin: 20px auto; padding: 20px; border: 1px solid #f0f0f0; border-radius: 10px; }
+        .header { text-align: center; padding-bottom: 20px; }
+        .content { background-color: #ffffff; padding: 20px; }
+        .footer { text-align: center; padding-top: 30px; margin-top: 20px; border-top: 1px solid #eeeeee; }
+        .logo-bottom { width: 80px; height: auto; display: block; margin: 0 auto; }
+        .app-name { color: #e91e63; font-weight: bold; font-size: 18px; margin-top: 10px; }
+        .legal { color: #999999; font-size: 11px; margin-top: 5px; }
+        .message-box {
+            background-color: #fdf0f5;
+            border-left: 4px solid #e91e63;
+            padding: 15px 20px;
+            border-radius: 0 8px 8px 0;
+            color: #444;
+            margin: 5px 0 15px 0;
+        }
+    </style>
 </head>
-<body style="font-family: Arial, sans-serif; color: #333;">
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 style="color: #e91e63; margin: 0;">Flirty</h1>
+        </div>
 
-    <p>Bonjour {{ recipient.pseudo }},</p>
+        <div class="content">
+            <h2 style="color: #444;">Vous avez un nouveau message !</h2>
+            <p>Bonjour <strong>{{ recipient.pseudo }}</strong>,</p>
+            <p>
+                Nous vous informons que vous avez reçu un nouveau message de la part de
+                <strong>{{ sender.pseudo }}</strong>.
+            </p>
 
-    <p>
-        Nous vous informons que vous avez reçu un nouveau message de la part de
-        <strong>{{ sender.pseudo }}</strong> sur AppDating.
-    </p>
+            <br>
+            <p>Contenu du message :</p>
 
-    <p>Contenu du message :</p>
+            <div class="message-box">
+                {{ content }}
+            </div>
 
-    <blockquote style="border-left: 4px solid #cccccc; padding-left: 15px; color: #444;">
-        {{ content }}
-    </blockquote>
+            <p>
+                Connectez-vous à votre compte pour consulter le message et y répondre.
+            </p>
+            <br>
+            <p>À très bientôt,<br>L'équipe Flirty</p>
+        </div>
 
-    <p>
-        Connectez-vous à votre compte pour consulter le message et y répondre.
-    </p>
-
-    <p>
-        Bien cordialement,<br>
-        L’équipe AppDating
-    </p>
-
+        <div class="footer">
+            <img src="{{ absolute_url(asset('images/logo.png')) }}" alt="Logo Flirty" class="logo-bottom">
+            <p class="app-name">Flirty App</p>
+            <p class="legal">
+                © {{ "now"|date("Y") }} Flirty. La plateforme sécurisée de rencontre.<br>
+                Ceci est un message automatique, merci de ne pas y répondre.
+            </p>
+        </div>
+    </div>
 </body>
 </html>
