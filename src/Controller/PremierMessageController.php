@@ -122,25 +122,24 @@ class PremierMessageController extends AbstractController
         $em->persist($message);
         $em->flush();
 
-        //  Email notification selon préférence
-//         $preference = $recipient->getPreference();
-//
-//         if ($preference && $preference->isMailNotification()) {
-//
-//             $email = (new TemplatedEmail())
-//                 ->from(new Address('no-reply@appdating.com', 'AppDating'))
-//                 ->to($recipient->getEmail())
-//                 ->subject('Nouveau message reçu')
-//                 ->htmlTemplate('mail/new_message.html.twig')
-//                 ->context([
-//                     'sender' => $sender,
-//                     'recipient' => $recipient,
-//                     'content' => $content
-//                 ]);
-//
-//             $mailer->send($email);
-//         }
-//
+//      Email notification selon préférence
+        $preference = $recipient->getPreference();
+
+        if ($preference !== null && $preference->isMailNotification()) {
+            $email = (new TemplatedEmail())
+                ->from(new Address('no-reply@appdating.com', 'AppDating'))
+                ->to($recipient->getEmail())
+                ->subject('Nouveau message reçu')
+                ->htmlTemplate('mail/new_message.html.twig')
+                ->context([
+                    'sender' => $sender,
+                    'recipient' => $recipient,
+                    'content' => $content,
+                ]);
+
+            $mailer->send($email);
+        }
+
         return $this->json([
             'success' => true,
             'message' => 'Message envoyé !'

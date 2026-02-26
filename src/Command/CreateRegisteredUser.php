@@ -39,6 +39,17 @@ class CreateRegisteredUser extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
+        $existingCount = (int) $this->entityManager
+            ->getRepository(RegisteredUser::class)
+            ->createQueryBuilder('u')
+            ->select('COUNT(u.id)')
+            ->andWhere('u.email LIKE :pattern')
+            ->setParameter('pattern', 'user%@gmail.com')
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        $startIndex = $existingCount + 1;
+
         $count = (int) $input->getArgument('count');
 
         // Récupérer tous les centres d'intérêt disponibles
@@ -62,7 +73,8 @@ class CreateRegisteredUser extends Command
         ];
 
         for ($i = 1; $i <= $count; $i++) {
-            $userId = 'user' . $i;
+            $num = $startIndex + $i;
+            $userId = 'user' . $num;
 
             $user = new RegisteredUser();
             $user->setEmail($userId . '@gmail.com');
@@ -105,8 +117,14 @@ class CreateRegisteredUser extends Command
             // Distance max aléatoire entre 10 et 100 km
             $preference->setDistanceMax(rand(2, 20) * 5); // Multiple de 5
 
+            //pour tester envoyer le email
+            $preference->setMailNotification((bool) random_int(0, 1));
+
             // Associer la préférence à l'utilisateur
             $user->setPreference($preference);
+
+            $preference->setUser($user);                 // Preference a setUser）
+            $this->entityManager->persist($preference);  //  sauvegarder Preference
 
 
             // Ajouter 3 centres d'intérêt aléatoires
