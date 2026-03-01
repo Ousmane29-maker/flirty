@@ -145,14 +145,27 @@ class CreateRegisteredUser extends Command
                 $maleImages = ['h1.jpg', 'h2.jpg', 'h3.jpg', 'h4.jpg', 'h5.jpg'];
                 $femaleImages = ['f1.jpg', 'f2.jpg', 'f3.jpg', 'f4.jpg', 'f5.jpg'];
 
-                $avatarsDir = __DIR__ . '/../../public/images/avatar';
+                $avatarsDir = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'images' . DIRECTORY_SEPARATOR . 'avatar';
                 $uploadDir = $this->uploadsImagesDir;
 
                 // Attribution de l'image
                 $avatarFile = $gender === Gender::MALE ? $maleImages[$imageIndex] : $femaleImages[$imageIndex];
-                $sourcePath = $avatarsDir . '/' . $avatarFile;
+                $sourcePath = $avatarsDir . DIRECTORY_SEPARATOR . $avatarFile;
                 $newFilename = pathinfo($avatarFile, PATHINFO_FILENAME) . '-' . uniqid() . '.jpg';
-                copy($sourcePath, $uploadDir . '/' . $newFilename);
+                $destPath = $uploadDir . DIRECTORY_SEPARATOR . $newFilename;
+
+                // Vérifier que la source existe avant de copier
+                if (!file_exists($sourcePath)) {
+                    $output->writeln('<error>Image source introuvable : ' . $sourcePath . '</error>');
+                    return Command::FAILURE;
+                }
+
+                // Créer le dossier de destination s'il n'existe pas
+                if (!is_dir($uploadDir)) {
+                    mkdir($uploadDir, 0777, true);
+                }
+
+                copy($sourcePath, $destPath);
 
                 // Créer l'entité Picture et associer à l'utilisateur
                 $picture = new Picture();
