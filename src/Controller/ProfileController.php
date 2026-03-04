@@ -47,6 +47,13 @@ final class ProfileController extends AbstractController
                     $user->addCenterOfInterest($interest);
                 }
             }
+            /* Localisation */
+            $lat = $request->request->get('lat');
+            $lon = $request->request->get('lon');
+            if ($lat && $lon) {
+                $user->setLatitude((float)$lat);
+                $user->setLongitude((float)$lon);
+            }
 
             /** Upload photos */
             $pictureFiles = $form->get('new_photos')->getData();

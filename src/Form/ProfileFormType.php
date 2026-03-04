@@ -59,37 +59,15 @@ class ProfileFormType extends AbstractType
 
             ->add('city', TextType::class, [
                 'label' => 'Ville',
-                'required' => false,
-                'constraints' => [
-                    new Length([
-                        'min' => 2,
-                        'max' => 100,
-                        'minMessage' => 'La ville doit contenir au moins {{ limit }} caractères.',
-                        'maxMessage' => 'La ville ne peut pas dépasser {{ limit }} caractères.',
-                    ]),
-                    new Regex([
-                        'pattern' => '/^[\p{L}\s\-]+$/u',
-                        'message' => 'Le nom de la ville ne peut contenir que des lettres, espaces ou tirets.',
-                    ]),
-                ],
+                'attr' => ['autocomplete' => 'off',
+                           'placeholder' => 'Commencez à taper...'
+                ]
+            ])
+            ->add('zipCode', TextType::class, [
+                'label' => 'Code Postal',
+                'attr' => ['readonly' => 'readonly']
             ])
 
-            ->add('neighborhood', TextType::class, [
-                'label' => 'Quartier',
-                'required' => false,
-                'constraints' => [
-                    new Length([
-                        'min' => 2,
-                        'max' => 100,
-                        'minMessage' => 'Le quartier doit contenir au moins {{ limit }} caractères.',
-                        'maxMessage' => 'Le quartier ne peut pas dépasser {{ limit }} caractères.',
-                    ]),
-                    new Regex([
-                        'pattern' => '/^[\p{L}\s\-]+$/u',
-                        'message' => 'Le nom du quartier ne peut contenir que des lettres, espaces ou tirets.',
-                    ]),
-                ],
-            ])
 
             ->add('presentation', TextareaType::class, [
                 'label' => 'Description',

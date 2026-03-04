@@ -28,8 +28,14 @@ class RegisteredUser extends User
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $city = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
-    private ?string $neighborhood = null;
+    #[ORM\Column(name: "zip_code", length: 255, nullable: true)]
+    private ?string $zipCode = null;
+
+    #[ORM\Column(type: Types::FLOAT, nullable: true)]
+    private ?float $latitude = null;
+
+    #[ORM\Column(type: Types::FLOAT, nullable: true)]
+    private ?float $longitude = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $presentation = null;
@@ -139,14 +145,14 @@ class RegisteredUser extends User
         return $this;
     }
 
-    public function getNeighborhood(): ?string
+    public function getZipCode(): ?string
     {
-        return $this->neighborhood;
+        return $this->zipCode;
     }
 
-    public function setNeighborhood(?string $neighborhood): static
+    public function setZipCode(?string $zipCode): static
     {
-        $this->neighborhood = $neighborhood;
+        $this->zipCode = $zipCode;
 
         return $this;
     }
@@ -377,6 +383,28 @@ class RegisteredUser extends User
         return $this;
     }
 
+
+    public function getLatitude(): ?float
+    {
+        return $this->latitude;
+    }
+
+    public function setLatitude(?float $latitude): static
+    {
+        $this->latitude = $latitude;
+        return $this;
+    }
+
+    public function getLongitude(): ?float
+    {
+        return $this->longitude;
+    }
+
+    public function setLongitude(?float $longitude): static
+    {
+        $this->longitude = $longitude;
+        return $this;
+    }
 
 
 }

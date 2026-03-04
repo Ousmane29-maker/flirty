@@ -49,7 +49,6 @@ class ProfileTest extends KernelTestCase
         $this->assertTrue($form->isValid(), (string) $form->getErrors(true, false));
 
         $this->assertSame('Paris', $user->getCity());
-        $this->assertSame('Belleville', $user->getNeighborhood());
         $this->assertSame('Bonjour, je suis sur Flirty !', $user->getPresentation());
         $this->assertTrue($user->isVisible());
 

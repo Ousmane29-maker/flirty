@@ -34,7 +34,7 @@ class CreateRegisteredUser extends Command
 
     protected function configure(): void
     {
-        $this->addArgument('count', InputArgument::OPTIONAL, 'Nombre d\'utilisateurs à créer', 10);
+        $this->addArgument('count', InputArgument::OPTIONAL, 'Nombre d\'utilisateurs à créer', 20);
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -63,7 +63,29 @@ class CreateRegisteredUser extends Command
             return Command::FAILURE;
         }
 
-        $cities = ['Nancy', 'Metz', 'Paris', 'Lyon', 'Marseille', 'Toulouse', 'Nice', 'Nantes', 'Bordeaux', 'Lille', 'Strasbourg', 'Montpellier'];
+        $cityData = [
+            'Vandœuvre-lès-Nancy' => ['zip' => '54500', 'lat' => 48.6596, 'lon' => 6.1732],
+            'Villers-lès-Nancy'   => ['zip' => '54600', 'lat' => 48.6698, 'lon' => 6.1472],
+            'Laxou'               => ['zip' => '54520', 'lat' => 48.6854, 'lon' => 6.1444],
+            'Nancy'               => ['zip' => '54000', 'lat' => 48.6937, 'lon' => 6.1833],
+            'Maxéville'           => ['zip' => '54320', 'lat' => 48.7111, 'lon' => 6.1601],
+            'Saint-Max'           => ['zip' => '54130', 'lat' => 48.7005, 'lon' => 6.2062],
+            'Malzéville'          => ['zip' => '54220', 'lat' => 48.7093, 'lon' => 6.1856],
+            'Jarville-la-Malgrange'=> ['zip' => '54140', 'lat' => 48.6690, 'lon' => 6.2045],
+            'Tomblaine'           => ['zip' => '54510', 'lat' => 48.6865, 'lon' => 6.2114],
+            'Heillecourt'         => ['zip' => '54180', 'lat' => 48.6534, 'lon' => 6.1925],
+            'Metz' => ['zip' => '57000', 'lat' => 49.1193, 'lon' => 6.1757],
+            'Paris' => ['zip' => '75000', 'lat' => 48.8566, 'lon' => 2.3522],
+            'Lyon' => ['zip' => '69000', 'lat' => 45.7640, 'lon' => 4.8357],
+            'Marseille' => ['zip' => '13000', 'lat' => 43.2965, 'lon' => 5.3698],
+            'Toulouse' => ['zip' => '31000', 'lat' => 43.6047, 'lon' => 1.4442],
+            'Nice' => ['zip' => '06000', 'lat' => 43.7102, 'lon' => 7.2620],
+            'Nantes' => ['zip' => '44000', 'lat' => 47.2184, 'lon' => -1.5536],
+            'Bordeaux' => ['zip' => '33000', 'lat' => 44.8378, 'lon' => -0.5792],
+            'Lille' => ['zip' => '59000', 'lat' => 50.6292, 'lon' => 3.0573],
+            'Strasbourg' => ['zip' => '67000', 'lat' => 48.5734, 'lon' => 7.7521],
+            'Montpellier' => ['zip' => '34000', 'lat' => 43.6108, 'lon' => 3.8767],
+        ];
         $presentation = [
             'Célibataire et prêt(e) à rencontrer',
             'Ici pour faire des rencontres',
@@ -95,7 +117,13 @@ class CreateRegisteredUser extends Command
             $user->setBirthDate($birthDate);
 
             // Ville aléatoire
-            $user->setCity($cities[array_rand($cities)]);
+            $cityName = array_rand($cityData);
+            $data = $cityData[$cityName];
+
+            $user->setCity($cityName);
+            $user->setZipCode($data['zip']);
+            $user->setLatitude($data['lat']);
+            $user->setLongitude($data['lon']);
 
             // Hacher le mot de passe
             $hashedPassword = $this->passwordHasher->hashPassword($user, $userId);

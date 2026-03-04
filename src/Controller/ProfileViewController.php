@@ -72,7 +72,7 @@ class ProfileViewController extends AbstractController
             'pseudo' => $profile->getPseudo(),
             'age' => $age,
             'city' => $profile->getCity(),
-            'neighborhood' => $profile->getNeighborhood(),
+            'zipCode' => $profile->getZipCode(),
             'presentation' => $profile->getPresentation(),
             'photos' => array_map(function($picture) {
                 return [
