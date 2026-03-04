@@ -1,4 +1,7 @@
-{% for profile in profiles %}
+{% for item in profiles %}
+    {% set profile = item.profile %}
+    {% set distance = item.distance %}
+
     <div class="profile-card" data-user-id="{{ profile.id }}" style="z-index: {{ profiles|length - loop.index0 }};">
         <div class="image-container">
             {% set profilePhoto = null %}
@@ -27,7 +30,14 @@
                         {{ include('partials/icons/_info.html.twig') }}
                     </a>
                 </div>
-                <p class="location">📍 {{ profile.city }} • X km</p>
+                <p class="location">
+                    📍 {{profile.city }} •
+                    {% if distance is defined and distance is not null %}
+                        {{ distance|round(1) }} km
+                    {% else %}
+                        X km
+                    {% endif %}
+                </p>
 
                 {% if profile.presentation %}
                     <p class="mini-bio">{{ profile.presentation|slice(0, 80) }}...</p>
@@ -45,8 +55,7 @@
             <button class="btn-round pass btn-swipe-action" data-type="pass" title="Passer">
                 {{ include('partials/icons/_pass.html.twig') }}
             </button>
-            <button class="btn-round message" title="Envoyer un message"
-            onclick="openProfileModalAndMessage({{ profile.id }})">
+            <button class="btn-round message" title="Envoyer un message">
                 {{ include('partials/icons/_first_message.html.twig') }}
             </button>
             <button class="btn-round like btn-swipe-action" data-type="like" title="Liker">

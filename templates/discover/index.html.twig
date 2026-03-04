@@ -39,7 +39,10 @@
 
             <div class="card-stack">
                 {% if profiles is not empty %}
-                    {% for profile in profiles %}
+                    {% for item in profiles %}
+                        {% set profile = item.profile %}
+                        {% set distance = item.distance %}
+
                         <div class="profile-card" data-user-id="{{ profile.id }}" style="z-index: {{ profiles|length - loop.index0 }};">
                             <div class="image-container">
                                 {% set profilePhoto = null %}
@@ -68,7 +71,14 @@
                                             {{ include('partials/icons/_info.html.twig') }}
                                         </a>
                                     </div>
-                                    <p class="location">📍 {{ profile.city }} • X km</p>
+                                    <p class="location">
+                                        📍 {{profile.city }} •
+                                        {% if distance is defined and distance is not null %}
+                                            {{ distance|round(1) }} km
+                                        {% else %}
+                                            X km
+                                        {% endif %}
+                                    </p>
 
                                     {% if profile.presentation %}
                                         <p class="mini-bio">{{ profile.presentation|slice(0, 80) }}...</p>

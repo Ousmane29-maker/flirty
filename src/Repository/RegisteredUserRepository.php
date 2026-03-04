@@ -26,22 +26,113 @@ class RegisteredUserRepository extends ServiceEntityRepository
     public function findRecommendations(RegisteredUser $user, int $limit = 20): array
     {
         $qb = $this->createQueryBuilder('ru');
+
         $this->excludeInteracted($qb, $user);
-        $this->filterByPreferences($qb, $user);
 
+        $this->filterByDistanceOnly($qb, $user);
+
+        // On s'exclut soi-même et on ne prend que les profils visibles
         $qb->andWhere('ru.id != :me')->setParameter('me', $user->getId());
-        $qb->setMaxResults($limit);
+        $qb->andWhere('ru.visible = true');
 
-        return $qb->getQuery()->getResult();
+        $results = $qb->getQuery()->getResult();
+
+        // par "Score d'affinité" (Intérêts + Distance réelle)
+        usort($results, function($a, $b) use ($user) {
+            $scoreA = $this->calculateMatchScore($user, $a);
+            $scoreB = $this->calculateMatchScore($user, $b);
+
+            return $scoreB <=> $scoreA; // Les meilleurs scores en premier
+        });
+
+        $finalResults = [];
+        foreach ($results as $profile) {
+            $finalResults[] = [
+                'profile' => $profile,
+                'distance' => $this->getDistance(
+                    $user->getLatitude(), $user->getLongitude(),
+                    $profile->getLatitude(), $profile->getLongitude()
+                )
+            ];
+        }
+
+        return array_slice($finalResults, 0, $limit);
     }
 
     /**
-     * 1. Exclure les profils déjà vus (LIKE, PASS, BLOCK)
+     * Filtre uniquement sur la zone géographique définie dans les préférences
+     */
+    private function filterByDistanceOnly(QueryBuilder $qb, RegisteredUser $user): void
+    {
+        $pref = $user->getPreference();
+        $maxDist = $pref ? $pref->getDistanceMax() : 50; // 50km par défaut si pas de pref
+        $lat = $user->getLatitude();
+        $lon = $user->getLongitude();
+
+        if (!$lat || !$lon) {
+            return;
+        }
+
+        if ($lat && $lon) {
+            $latDelta = $maxDist / 111;
+            $lonDelta = $maxDist / (111 * cos(deg2rad($lat)));
+
+            $qb->andWhere('ru.latitude BETWEEN :latMin AND :latMax')
+                ->andWhere('ru.longitude BETWEEN :lonMin AND :lonMax')
+                ->setParameter('latMin', $lat - $latDelta)
+                ->setParameter('latMax', $lat + $latDelta)
+                ->setParameter('lonMin', $lon - $lonDelta)
+                ->setParameter('lonMax', $lon + $lonDelta);
+        }
+    }
+
+    /**
+     * Score : Points pour les intérêts communs - Distance
+     */
+    private function calculateMatchScore(RegisteredUser $me, RegisteredUser $other): float
+    {
+        $score = 0;
+
+        // +20 points par intérêt en commun
+        foreach ($me->getCenterOfInterests() as $myInterest) {
+            if ($other->getCenterOfInterests()->contains($myInterest)) {
+                $score += 20;
+            }
+        }
+
+        // Calcul de la distance réelle pour affiner le tri
+        if ($me->getLatitude() && $other->getLatitude()) {
+            $distance = $this->getDistance(
+                $me->getLatitude(), $me->getLongitude(),
+                $other->getLatitude(), $other->getLongitude()
+            );
+
+            // On retire 1 point par km (donc plus c'est proche, plus le score reste haut)
+            $score -= $distance;
+        }
+
+        return $score;
+    }
+
+    /**
+     * Haversine (Distance KM)
+     */
+    private function getDistance($lat1, $lon1, $lat2, $lon2): float
+    {
+        $earthRadius = 6371;
+        $dLat = deg2rad($lat2 - $lat1);
+        $dLon = deg2rad($lon2 - $lon1);
+        $a = sin($dLat/2) * sin($dLat/2) + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($dLon/2) * sin($dLon/2);
+        $c = 2 * atan2(sqrt($a), sqrt(1-$a));
+        return $earthRadius * $c;
+    }
+
+    /**
+     * Exclure les interactions existantes
      */
     private function excludeInteracted(QueryBuilder $qb, RegisteredUser $user): void
     {
         $em = $this->getEntityManager();
-
         $subQuery = $em->createQueryBuilder()
             ->select('toUser.id')
             ->from(Interaction::class, 'i')
@@ -49,37 +140,8 @@ class RegisteredUserRepository extends ServiceEntityRepository
             ->where('i.fromUser = :me')
             ->getDQL();
 
-        $qb->andWhere($qb->expr()->notIn('ru.id', $subQuery));
-    }
-
-    /**
-     * 2. Filtrer selon les préférences (Âge, Genre, Ville)
-     */
-    private function filterByPreferences(QueryBuilder $qb, RegisteredUser $user): void
-    {
-        $pref = $user->getPreference();
-        if (!$pref) return;
-
-        if ($pref->getGenderType()) {
-            $qb->andWhere('ru.gender = :targetGender')
-                ->setParameter('targetGender', $pref->getGenderType());
-        }
-        if ($pref->getAgeMin()) {
-            $dateLimitMin = new \DateTime("-{$pref->getAgeMin()} years");
-            $qb->andWhere('ru.birth_date <= :dateLimitMin')
-                ->setParameter('dateLimitMin', $dateLimitMin);
-        }
-
-        if ($pref->getAgeMax()) {
-            $dateLimitMax = new \DateTime("-{$pref->getAgeMax()} years");
-            $qb->andWhere('ru.birth_date >= :dateLimitMax')
-                ->setParameter('dateLimitMax', $dateLimitMax);
-        }
-
-
-        if ($user->getCity()) {
-            // ToDo
-        }
+        $qb->andWhere($qb->expr()->notIn('ru.id', $subQuery))
+            ->setParameter('me', $user->getId());
     }
 
 
