@@ -14,17 +14,9 @@ use Symfony\Component\Mime\Address;
 use Symfony\Component\Routing\Attribute\Route;
 
 final class InteractionController extends AbstractController {
-    #[Route('/interaction/{id}/{type}', name: 'app_interaction', methods: ['POST'])]
-    public function handleInteraction(int $id, string $type, RegisteredUserRepository $userRepository, EntityManagerInterface $entityManager,
-                                      MailerInterface $mailer): JsonResponse {
-        /** @var RegisteredUser $fromUser */
-        $fromUser = $this->getUser();
-        $toUser = $userRepository->find($id);
 
-        if (!$fromUser || !$toUser) {
-            return new JsonResponse(['error' => 'Utilisateur non trouvé'], 404);
-        }
-        //envoie de mail
+    private function sendLikeEmail(RegisteredUser $fromUser, RegisteredUser $toUser, MailerInterface $mailer): void
+    {
         $preference = $toUser->getPreference();
 
         if ($preference !== null && $preference->isMailNotification()) {
@@ -40,6 +32,19 @@ final class InteractionController extends AbstractController {
 
             $mailer->send($email);
         }
+    }
+
+    #[Route('/interaction/{id}/{type}', name: 'app_interaction', methods: ['POST'])]
+    public function handleInteraction(int $id, string $type, RegisteredUserRepository $userRepository, EntityManagerInterface $entityManager,
+                                      MailerInterface $mailer): JsonResponse {
+        /** @var RegisteredUser $fromUser */
+        $fromUser = $this->getUser();
+        $toUser = $userRepository->find($id);
+
+        if (!$fromUser || !$toUser) {
+            return new JsonResponse(['error' => 'Utilisateur non trouvé'], 404);
+        }
+
         // Créer l'interaction
         $interaction = new Interaction();
         $interaction->setFromUser($fromUser);
@@ -48,7 +53,7 @@ final class InteractionController extends AbstractController {
             $interaction->setType(InteractionType::PASS);
         } elseif ($type === 'like') {
             $interaction->setType(InteractionType::LIKE);
-            // ToDo : Like Logic
+            $this->sendLikeEmail($fromUser, $toUser, $mailer);
         } else {
             return new JsonResponse(['error' => 'Type invalide'], 400);
         }
