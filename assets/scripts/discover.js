@@ -4,6 +4,7 @@ let currentPhotoIndex = 0;
 let isProfileLiked = false;
 let shouldSwipeOnClose = false; // Pour éviter le double swipe
 let locationText = '';
+let initialModalView = 'profile'; //
 
 // ===== GESTION DU SWIPE =====
 document.addEventListener('DOMContentLoaded', () => {
@@ -114,6 +115,8 @@ document.addEventListener('DOMContentLoaded', () => {
 // ===== GESTION DE LA MODALE DE PROFIL =====
 window.openProfileModal = async function(profileId) {
 
+initialModalView = 'profile';
+
     try {
         const modal = document.getElementById('profileModal');
         if (!modal) {
@@ -123,6 +126,8 @@ window.openProfileModal = async function(profileId) {
 
         modal.classList.add('active');
         document.body.style.overflow = 'hidden';
+
+        setModalView('profile');
 
         const response = await fetch(`/api/profile/${profileId}`);
 
@@ -146,6 +151,7 @@ window.openProfileModal = async function(profileId) {
 
 // Nouvelle fonction : Ouvrir modale + Like automatique + Vue message
 window.openProfileModalAndMessage = async function(profileId) {
+    initialModalView = 'message';
     console.log('Ouverture modale + like + message pour profil:', profileId);
 
     try {
@@ -157,6 +163,8 @@ window.openProfileModalAndMessage = async function(profileId) {
 
         modal.classList.add('active');
         document.body.style.overflow = 'hidden';
+
+        setModalView('message');
 
         const response = await fetch(`/api/profile/${profileId}`);
 
@@ -193,10 +201,6 @@ window.openProfileModalAndMessage = async function(profileId) {
             updateLikeButton();
         }
 
-        // Afficher directement la vue message
-        setTimeout(() => {
-            showMessageView();
-        }, 300);
 
     } catch (error) {
         console.error('Erreur:', error);
@@ -284,8 +288,26 @@ function populateModal(data) {
     // Mettre à jour les boutons
     updateLikeButton();
 
-    // Toujours afficher la vue profil au départ
-    showProfileView();
+    if (initialModalView === 'message') {
+        showMessageView();
+    } else {
+        showProfileView();
+    }
+}
+
+function setModalView(view) {
+    const profileView = document.getElementById('profileView');
+    const messageView = document.getElementById('messageView');
+
+    if (!profileView || !messageView) return;
+
+    if (view === 'message') {
+        profileView.style.display = 'none';
+        messageView.style.display = 'block';
+    } else {
+        profileView.style.display = 'block';
+        messageView.style.display = 'none';
+    }
 }
 
 function loadPhotos(photos) {
