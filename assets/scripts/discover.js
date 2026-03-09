@@ -115,7 +115,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // ===== GESTION DE LA MODALE DE PROFIL =====
 window.openProfileModal = async function(profileId) {
 
-initialModalView = 'profile';
+    initialModalView = 'profile';
 
     try {
         const modal = document.getElementById('profileModal');
@@ -181,25 +181,9 @@ window.openProfileModalAndMessage = async function(profileId) {
         // Peupler la modale d'abord
         populateModal(profileData);
 
-        // Si pas encore liké, liker automatiquement
-        if (!profileData.isLiked) {
-            console.log('Like automatique du profil...');
-
-            // Envoyer le like au serveur
-            const likeResponse = await fetch(`/interaction/${profileId}/like`, {
-                method: 'POST',
-                headers: { 'X-Requested-With': 'XMLHttpRequest' }
-            });
-
-            if (likeResponse.ok) {
-                isProfileLiked = true;
-                updateLikeButton();
-                console.log('Profil liké automatiquement !');
-            }
-        } else {
-            isProfileLiked = true;
-            updateLikeButton();
-        }
+        // le like sera déclenché à l'envoi du message
+        isProfileLiked = profileData.isLiked || false;
+        updateLikeButton();
 
 
     } catch (error) {
@@ -550,6 +534,24 @@ window.sendMessage = async function() {
     }
 
     try {
+        // Liker le profil au moment de l'envoi (si pas déjà liké)
+        if (!isProfileLiked) {
+            console.log('Like du profil au moment de l\'envoi du message...');
+            const likeResponse = await fetch(`/interaction/${currentProfileData.id}/like`, {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            });
+
+            if (likeResponse.ok) {
+                isProfileLiked = true;
+                updateLikeButton();
+                console.log('Profil liké !');
+            } else {
+                alert('Erreur lors du like, message non envoyé.');
+                return;
+            }
+        }
+
         const response = await fetch('/api/premier-message', {
             method: 'POST',
             headers: {
@@ -566,10 +568,10 @@ window.sendMessage = async function() {
         try { data = await response.json(); } catch (e) {}
 
         if (response.ok && data?.success) {
-          alert(data.message || 'Message envoyé !');
-          showProfileView();
+            alert(data.message || 'Message envoyé !');
+            showProfileView();
         } else {
-          alert(data?.error || `Erreur (HTTP ${response.status})`);
+            alert(data?.error || `Erreur (HTTP ${response.status})`);
         }
     } catch (error) {
         console.error('Erreur:', error);
