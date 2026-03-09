@@ -26,15 +26,39 @@
 
             <div id="empty-stack-message" class="empty-state"
                  style="display: {{ profiles is empty ? 'flex' : 'none' }}; flex-direction: column; align-items: center; justify-content: center; gap: 15px; padding: 40px; text-align: center;">
+                {% if hasMoreInDatabase %}
+                    <span style="font-size: 60px;">☕</span>
+                    <h3 style="margin: 0; color: #1a1a1a; font-size: 24px;">Beau travail !</h3>
+                    <p style="color: #666; margin: 0; max-width: 300px; line-height: 1.5;">
+                        Vous avez parcouru tous les profils de cette sélection. Prenez une pause ou découvrez une nouvelle liste.
+                    </p>
 
-                <span style="font-size: 50px;">🔍</span>
-                <h3 style="margin: 0; color: #333;">Plus personne autour de vous</h3>
-                <p style="color: #666; margin: 0;">Essayez d'élargir vos préférences ou de recharger la page.</p>
+                    <div style="display: flex; gap: 10px; margin-top: 10px;">
+                        <button onclick="window.location.reload()" class="btn btn-main">
+                            Recharger
+                        </button>
 
-                <div style="display: flex; gap: 10px; margin-top: 10px;">
-                    <a href="{{ path('app_preference') }}" class="btn btn-main">Mes préférences</a>
-                    <button onclick="window.location.reload()" class="btn">Recharger</button>
-                </div>
+                        {# Le lien secondaire pour les préférences #}
+                        <a href="{{ path('app_preference') }}" class="btn">
+                            Mes préférences
+                        </a>
+                    </div>
+                {% else %}
+                    {# CAS 2 : Base de données totalement vide pour ces critères #}
+                    <span style="font-size: 60px;">📡</span>
+                    <h3 style="margin: 0; color: #1a1a1a; font-size: 24px;">Plus personne autour...</h3>
+                    <p style="color: #666; margin: 0; max-width: 300px; line-height: 1.5;">
+                        Il n'y a plus de profils correspondant à vos critères actuels. Essayez d'élargir votre recherche.
+                    </p>
+
+                    <div style="display: flex; gap: 10px; margin-top: 10px;">
+                        {# Ici, le bouton principal devient les préférences #}
+                        <a href="{{ path('app_preference') }}" class="btn btn-main">
+                            Mes préférences
+                        </a>
+                    </div>
+                {% endif %}
+
             </div>
 
             <div class="card-stack">

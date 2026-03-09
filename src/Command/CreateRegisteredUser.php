@@ -34,7 +34,7 @@ class CreateRegisteredUser extends Command
 
     protected function configure(): void
     {
-        $this->addArgument('count', InputArgument::OPTIONAL, 'Nombre d\'utilisateurs à créer', 20);
+        $this->addArgument('count', InputArgument::OPTIONAL, 'Nombre d\'utilisateurs à créer', 30);
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int

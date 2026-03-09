@@ -35,24 +35,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- Vérifier la taille et charger en AJAX ---
     function checkStackSize() {
         const remainingCards = document.querySelectorAll('.profile-card').length;
-        const stack = document.querySelector('.card-stack');
-
-        if (remainingCards > 0 && remainingCards <= 3 && !isLoading) {
-            isLoading = true;
-
-            fetch('/discover/load-more')
-                .then(response => response.text())
-                .then(html => {
-                    if (html.trim() !== "") {
-                        stack.insertAdjacentHTML('beforeend', html);
-                    }
-                    isLoading = false;
-                })
-                .catch(error => {
-                    console.error("Erreur load-more:", error);
-                    isLoading = false;
-                });
-        }
 
         if (remainingCards === 0) {
             const emptyMsg = document.getElementById('empty-stack-message');

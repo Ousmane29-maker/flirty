@@ -19,26 +19,19 @@ final class DiscoverController extends AbstractController
         if (!$user instanceof RegisteredUser) {
             return $this->redirectToRoute('app_login');
         }
-        $profiles = $userRepository->findRecommendations($user);
+        $allProfilesFound = $userRepository->findRecommendations($user, 21);
+
+        // On ne donne que les 20 premiers à la vue pour la pile de cartes
+        $profiles = array_slice($allProfilesFound, 0, 20);
+
+        // est-ce qu'on en a trouvé un 21ème ?
+        $hasMoreInDatabase = count($allProfilesFound) > 20;
         return $this->render('discover/index.html.twig', [
             'user' => $user,
             'profiles' => $profiles,
             'controller_name' => 'DiscoverController',
+            'hasMoreInDatabase' => $hasMoreInDatabase,
         ]);
     }
 
-    #[Route('/discover/load-more', name: 'app_discover_load_more')]
-    public function loadMore(RegisteredUserRepository $userRepository): Response
-    {
-        /** @var RegisteredUser $user */
-        $user = $this->getUser();
-
-        // On récupère 20 nouveaux profils
-        $profiles = $userRepository->findRecommendations($user);
-
-        // On renvoie un morceau de Twig (uniquement les cartes)
-        return $this->render('discover/_cards.html.twig', [
-            'profiles' => $profiles,
-        ]);
-    }
 }
