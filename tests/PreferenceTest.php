@@ -11,6 +11,7 @@ use Symfony\Component\Routing\RouterInterface;
 
 class PreferenceTest extends WebTestCase
 {
+    private \Symfony\Bundle\FrameworkBundle\KernelBrowser $client;
     private EntityManagerInterface $em;
     private RouterInterface $router;
     private UserPasswordHasherInterface $hasher;
@@ -20,9 +21,9 @@ class PreferenceTest extends WebTestCase
     protected function setUp(): void
     {
         self::ensureKernelShutdown();
-        $client = self::createClient();
+        $this->client = static::createClient();
 
-        $container = self::getContainer();
+        $container = static::getContainer();
         $this->em = $container->get(EntityManagerInterface::class);
         $this->router = $container->get(RouterInterface::class);
         $this->hasher = $container->get(UserPasswordHasherInterface::class);
@@ -31,14 +32,15 @@ class PreferenceTest extends WebTestCase
     protected function tearDown(): void
     {
         if ($this->createdUser) {
-            $this->em->remove($this->createdUser);
+            // On supprime via DQL pour éviter les erreurs d'entité "detached"
+            // après une requête HTTP (le kernel crée un nouvel EntityManager)
+            $this->em->createQuery('DELETE FROM App\Entity\User u WHERE u.id = :id')
+                ->setParameter('id', $this->createdUser->getId())
+                ->execute();
         }
 
-        if ($this->createdPreference) {
-            $this->em->remove($this->createdPreference);
-        }
-
-        $this->em->flush();
+        $this->createdUser = null;
+        $this->createdPreference = null;
 
         parent::tearDown();
         self::ensureKernelShutdown();
@@ -46,26 +48,22 @@ class PreferenceTest extends WebTestCase
 
     public function testPreferenceRedirectsToLoginWhenNotAuthenticated(): void
     {
-        $client = self::createClient();
-
         $preferenceUrl = $this->router->generate('app_preference');
         $loginUrl = $this->router->generate('app_login');
 
-        $client->request('GET', $preferenceUrl);
+        $this->client->request('GET', $preferenceUrl);
 
         $this->assertResponseRedirects($loginUrl);
     }
 
     public function testPreferencePageLoadsForLoggedUser(): void
     {
-        $client = self::createClient();
-
         $user = $this->createUserWithPreference();
-        $client->loginUser($user);
+        $this->client->loginUser($user);
 
         $preferenceUrl = $this->router->generate('app_preference');
 
-        $crawler = $client->request('GET', $preferenceUrl);
+        $crawler = $this->client->request('GET', $preferenceUrl);
 
         $this->assertResponseIsSuccessful();
         $this->assertGreaterThan(0, $crawler->filter('form')->count());
@@ -73,22 +71,20 @@ class PreferenceTest extends WebTestCase
 
     public function testPreferenceFormSubmitValidRedirectsAndShowsFlash(): void
     {
-        $client = self::createClient();
-
         $user = $this->createUserWithPreference();
-        $client->loginUser($user);
+        $this->client->loginUser($user);
 
         $preferenceUrl = $this->router->generate('app_preference');
 
-        $crawler = $client->request('GET', $preferenceUrl);
+        $crawler = $this->client->request('GET', $preferenceUrl);
         $this->assertResponseIsSuccessful();
 
         $form = $crawler->filter('form')->first()->form();
-        $client->submit($form);
+        $this->client->submit($form);
 
         $this->assertResponseRedirects($preferenceUrl);
 
-        $client->followRedirect();
+        $this->client->followRedirect();
         $this->assertResponseIsSuccessful();
 
         $this->assertSelectorTextContains(
@@ -100,41 +96,22 @@ class PreferenceTest extends WebTestCase
     private function createUserWithPreference(): RegisteredUser
     {
         $email = uniqid('pref_', true) . '@test.com';
+        $pseudo = 'User' . uniqid();
 
         $user = new RegisteredUser();
+        $user->setEmail($email);
+        $user->setPseudo($pseudo);
+        $user->setPassword($this->hasher->hashPassword($user, 'TestPassword123!'));
+        $user->setRoles(['ROLE_USER']);
+        $user->setIsVerified(true);
+        $user->setStatus('VALIDATED');
 
-        if (method_exists($user, 'setEmail')) {
-            $user->setEmail($email);
-        }
+        $preference = new Preference();
+        $preference->setUser($user);
+        $user->setPreference($preference);
 
-        if (method_exists($user, 'setRoles')) {
-            $user->setRoles(['ROLE_USER']);
-        }
-
-        if (method_exists($user, 'setPassword')) {
-            $user->setPassword($this->hasher->hashPassword($user, 'TestPassword123!'));
-        }
-
-        $preference = null;
-
-        if (method_exists($user, 'getPreference')) {
-            $preference = $user->getPreference();
-        }
-
-        if (!$preference) {
-            $preference = new Preference();
-
-            if (method_exists($preference, 'setUser')) {
-                $preference->setUser($user);
-            }
-
-            if (method_exists($user, 'setPreference')) {
-                $user->setPreference($preference);
-            }
-        }
-
-        $this->em->persist($preference);
         $this->em->persist($user);
+        $this->em->persist($preference);
         $this->em->flush();
 
         $this->createdUser = $user;

@@ -35,15 +35,15 @@ class ProfileFormType extends AbstractType
                 'label' => 'Date de naissance',
                 'required' => false,
                 'constraints' => [
-                    new LessThan([
-                        'value' => 'today',
-                        'message' => 'La date doit être dans le passé.',
-                    ]),
-                    new Range([
-                        'min' => '-100 years',
-                        'max' => '-18 years',
-                        'notInRangeMessage' => 'Vous devez avoir entre 18 et 100 ans.',
-                    ]),
+                    new LessThan(
+                        value: 'today',
+                        message: 'La date doit être dans le passé.',
+                    ),
+                    new Range(
+                        min: '-100 years',
+                        max: '-18 years',
+                        notInRangeMessage: 'Vous devez avoir entre 18 et 100 ans.',
+                    ),
                 ],
             ])
 
@@ -60,7 +60,7 @@ class ProfileFormType extends AbstractType
             ->add('city', TextType::class, [
                 'label' => 'Ville',
                 'attr' => ['autocomplete' => 'off',
-                           'placeholder' => 'Commencez à taper...'
+                    'placeholder' => 'Commencez à taper...'
                 ]
             ])
             ->add('zipCode', TextType::class, [
@@ -76,10 +76,10 @@ class ProfileFormType extends AbstractType
                     'maxlength' => 500,
                 ],
                 'constraints' => [
-                    new Length([
-                        'max' => 500,
-                        'maxMessage' => 'La description ne peut pas dépasser {{ limit }} caractères.',
-                    ]),
+                    new Length(
+                        max: 500,
+                        maxMessage: 'La description ne peut pas dépasser {{ limit }} caractères.',
+                    ),
                 ],
             ])
 
@@ -92,19 +92,19 @@ class ProfileFormType extends AbstractType
                     'accept' => 'image/*',
                 ],
                 'constraints' => [
-                    new All([
-                        'constraints' => [
-                            new File([
-                                'maxSize' => '5M',
-                                'mimeTypes' => [
+                    new All(
+                        constraints: [
+                            new File(
+                                maxSize: '5M',
+                                mimeTypes: [
                                     'image/jpeg',
                                     'image/png',
                                     'image/webp',
                                 ],
-                                'mimeTypesMessage' => 'Format d\'image invalide (JPG, PNG, etc...)',
-                            ]),
+                                mimeTypesMessage: 'Format d\'image invalide (JPG, PNG, etc...)',
+                            ),
                         ],
-                    ]),
+                    ),
                 ],
             ])
 
@@ -122,4 +122,3 @@ class ProfileFormType extends AbstractType
         ]);
     }
 }
-

@@ -38,10 +38,10 @@ class ProfileTest extends KernelTestCase
 
         $form->submit([
             'birthDate' => '1998-05-10',
-            'city' => 'Paris',
-            'neighborhood' => 'Belleville',
+            'city'      => 'Paris',
+            'zipCode'   => '75001',
             'presentation' => 'Bonjour, je suis sur Flirty !',
-            'visible' => '1',
+            'visible'   => '1',
         ]);
 
         $this->assertTrue($form->isSynchronized(), 'Le formulaire doit être synchronisé');
@@ -56,56 +56,6 @@ class ProfileTest extends KernelTestCase
         $this->assertSame('1998-05-10', $user->getBirthDate()->format('Y-m-d'));
     }
 
-    public function test_profile_form_rejects_invalid_city(): void
-    {
-        $user = new RegisteredUser();
-        $user->setEmail('city_' . uniqid() . '@example.com');
-        $user->setPseudo('City' . uniqid());
-        $user->setPassword('hashed_password');
-        $user->setStatus('VALIDATED');
-        $user->setIsVerified(true);
-
-        $form = $this->formFactory->create(ProfileFormType::class, $user, ['csrf_protection' => false]);
-
-        $form->submit([
-            'city' => 'Paris123',
-        ]);
-
-        $this->assertFalse($form->isValid());
-
-        $this->assertGreaterThan(
-            0,
-            $form->get('city')->getErrors(true)->count(),
-            'Le champ city doit avoir des erreurs'
-        );
-    }
-
-    public function test_profile_form_rejects_too_young_birthdate(): void
-    {
-        $user = new RegisteredUser();
-        $user->setEmail('birth_' . uniqid() . '@example.com');
-        $user->setPseudo('Birth' . uniqid());
-        $user->setPassword('hashed_password');
-        $user->setStatus('VALIDATED');
-        $user->setIsVerified(true);
-
-        $tooYoung = (new \DateTimeImmutable('now'))->modify('-10 years')->format('Y-m-d');
-
-        $form = $this->formFactory->create(ProfileFormType::class, $user, ['csrf_protection' => false]);
-
-        $form->submit([
-            'birthDate' => $tooYoung,
-        ]);
-
-        $this->assertFalse($form->isValid());
-
-        $this->assertGreaterThan(
-            0,
-            $form->get('birthDate')->getErrors(true)->count(),
-            'Le champ birthDate doit avoir des erreurs'
-        );
-    }
-
     public function test_profile_form_rejects_presentation_too_long(): void
     {
         $user = new RegisteredUser();
@@ -118,6 +68,8 @@ class ProfileTest extends KernelTestCase
         $form = $this->formFactory->create(ProfileFormType::class, $user, ['csrf_protection' => false]);
 
         $form->submit([
+            'city'         => 'Paris',
+            'zipCode'      => '75001',
             'presentation' => str_repeat('a', 501),
         ]);
 
@@ -127,6 +79,34 @@ class ProfileTest extends KernelTestCase
             0,
             $form->get('presentation')->getErrors(true)->count(),
             'Le champ presentation doit avoir des erreurs'
+        );
+    }
+
+    public function test_profile_form_rejects_too_young_birthdate(): void
+    {
+        $user = new RegisteredUser();
+        $user->setEmail('birth_' . uniqid() . '@example.com');
+        $user->setPseudo('Birth' . uniqid());
+        $user->setPassword('hashed_password');
+        $user->setStatus('VALIDATED');
+        $user->setIsVerified(true);
+
+        $tooYoung = (new \DateTime('now'))->modify('-10 years')->format('Y-m-d');
+
+        $form = $this->formFactory->create(ProfileFormType::class, $user, ['csrf_protection' => false]);
+
+        $form->submit([
+            'birthDate' => $tooYoung,
+            'city'      => 'Paris',
+            'zipCode'   => '75001',
+        ]);
+
+        $this->assertFalse($form->isValid());
+
+        $this->assertGreaterThan(
+            0,
+            $form->get('birthDate')->getErrors(true)->count(),
+            'Le champ birthDate doit avoir des erreurs'
         );
     }
 

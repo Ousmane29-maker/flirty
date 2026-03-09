@@ -33,11 +33,11 @@ class PreferenceFormType extends AbstractType
                     'max' => 100,
                 ],
                 'constraints' => [
-                    new Range([
-                        'min' => 18,
-                        'max' => 100,
-                        'notInRangeMessage' => 'L’âge doit être entre {{ min }} et {{ max }} ans.',
-                    ])
+                    new Range(
+                        min: 18,
+                        max: 100,
+                        notInRangeMessage: 'L\'âge doit être entre {{ min }} et {{ max }} ans.',
+                    )
                 ],
             ])
 
@@ -49,11 +49,11 @@ class PreferenceFormType extends AbstractType
                     'max' => 100,
                 ],
                 'constraints' => [
-                    new Range([
-                        'min' => 18,
-                        'max' => 100,
-                        'notInRangeMessage' => 'L’âge doit être entre {{ min }} et {{ max }} ans.',
-                    ])
+                    new Range(
+                        min: 18,
+                        max: 100,
+                        notInRangeMessage: 'L\'âge doit être entre {{ min }} et {{ max }} ans.',
+                    )
                 ],
             ])
 
@@ -86,10 +86,10 @@ class PreferenceFormType extends AbstractType
                 if ($data->getAgeMin() !== null && $data->getAgeMax() !== null) {
                     if ($data->getAgeMin() > $data->getAgeMax()) {
                         $form->get('ageMin')->addError(
-                            new \Symfony\Component\Form\FormError('L’âge minimum doit être inférieur ou égal à l’âge maximum.')
+                            new \Symfony\Component\Form\FormError('L\'âge minimum doit être inférieur ou égal à l\'âge maximum.')
                         );
                         $form->get('ageMax')->addError(
-                            new \Symfony\Component\Form\FormError('L’âge maximum doit être supérieur ou égal à l’âge minimum.')
+                            new \Symfony\Component\Form\FormError('L\'âge maximum doit être supérieur ou égal à l\'âge minimum.')
                         );
                     }
                 }
