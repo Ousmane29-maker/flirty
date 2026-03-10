@@ -14,11 +14,11 @@ class Interaction
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\ManyToOne(inversedBy: 'interactions')]
+    #[ORM\ManyToOne(inversedBy: 'showInterests')]
     #[ORM\JoinColumn(nullable: false)]
     private ?RegisteredUser $fromUser = null;
 
-    #[ORM\ManyToOne(inversedBy: 'interactions')]
+    #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
     private ?RegisteredUser $toUser = null;
 
