@@ -63,6 +63,7 @@ class PreferenceFormType extends AbstractType
                 'choices' => [
                     'Homme' => Gender::MALE,
                     'Femme' => Gender::FEMALE,
+                    'Autres' => Gender::AUTRES,
                 ],
                 'placeholder' => 'Sélectionner',
             ])
