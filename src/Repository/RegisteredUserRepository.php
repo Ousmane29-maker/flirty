@@ -116,7 +116,7 @@ class RegisteredUserRepository extends ServiceEntityRepository
     /**
      * Haversine (Distance KM)
      */
-    private function getDistance($lat1, $lon1, $lat2, $lon2): float
+    public function getDistance($lat1, $lon1, $lat2, $lon2): float
     {
         $earthRadius = 6371;
         $dLat = deg2rad($lat2 - $lat1);
@@ -172,30 +172,5 @@ class RegisteredUserRepository extends ServiceEntityRepository
         }
     }
 
-
-    //    /**
-    //     * @return RegisteredUser[] Returns an array of RegisteredUser objects
-    //     */
-    //    public function findByExampleField($value): array
-    //    {
-    //        return $this->createQueryBuilder('u')
-    //            ->andWhere('u.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->orderBy('u.id', 'ASC')
-    //            ->setMaxResults(10)
-    //            ->getQuery()
-    //            ->getResult()
-    //        ;
-    //    }
-
-    //    public function findOneBySomeField($value): ?RegisteredUser
-    //    {
-    //        return $this->createQueryBuilder('u')
-    //            ->andWhere('u.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->getQuery()
-    //            ->getOneOrNullResult()
-    //        ;
-    //    }
 
 }

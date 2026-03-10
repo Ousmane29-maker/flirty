@@ -19,13 +19,14 @@ final class DiscoverController extends AbstractController
         if (!$user instanceof RegisteredUser) {
             return $this->redirectToRoute('app_login');
         }
-        $allProfilesFound = $userRepository->findRecommendations($user, 21);
+        $nbProfiles = 10 ;
+        $allProfilesFound = $userRepository->findRecommendations($user, $nbProfiles+1);
 
         // On ne donne que les 20 premiers à la vue pour la pile de cartes
-        $profiles = array_slice($allProfilesFound, 0, 20);
+        $profiles = array_slice($allProfilesFound, 0, $nbProfiles);
 
         // est-ce qu'on en a trouvé un 21ème ?
-        $hasMoreInDatabase = count($allProfilesFound) > 20;
+        $hasMoreInDatabase = count($allProfilesFound) > $nbProfiles;
         return $this->render('discover/index.html.twig', [
             'user' => $user,
             'profiles' => $profiles,

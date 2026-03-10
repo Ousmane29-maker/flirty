@@ -192,7 +192,7 @@ function populateModal(data) {
         if (data.city) {
             locationText = data.city;
             if (data.distance) {
-                locationText += ` • À ${data.distance}`;
+                locationText += ` • À ${data.distance.toFixed(1)} km`;
             }
         }
         modalLocation.textContent = locationText;
@@ -214,7 +214,7 @@ function populateModal(data) {
     // Distance et intérêts communs
     const modalDistance = document.getElementById('modalDistance');
     const modalCommonInterests = document.getElementById('modalCommonInterests');
-    if (modalDistance) modalDistance.textContent = data.distance || 'N/A';
+    if (modalDistance) modalDistance.textContent = `${data.distance.toFixed(1)} km` || 'N/A';
     if (modalCommonInterests) modalCommonInterests.textContent = data.commonInterestsCount || 0;
 
     // Centres d'intérêt

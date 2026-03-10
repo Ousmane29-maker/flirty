@@ -66,6 +66,9 @@ class ProfileViewController extends AbstractController
             $age = (new \DateTime())->diff($profile->getBirthDate())->y;
         }
 
+        $user = $this->getUser();
+        $distance = $userRepository->getDistance($user->getLatitude(), $user->getLongitude(), $profile->getLatitude(), $profile->getLongitude());
+
         // Construire la réponse
         $data = [
             'id' => $profile->getId(),
@@ -83,7 +86,7 @@ class ProfileViewController extends AbstractController
             }, $pictures),
             'interests' => $interestsData,
             'commonInterestsCount' => $commonInterestsCount,
-            'distance' => '5 km', // TODO: Calculer la vraie distance
+            'distance' => $distance,
         ];
 
         return new JsonResponse($data);
