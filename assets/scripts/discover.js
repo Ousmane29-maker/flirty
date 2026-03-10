@@ -44,11 +44,25 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function sendInteraction(id, type) {
-        fetch(`/interaction/${id}/${type}`, {
-            method: 'POST',
-            headers: { 'X-Requested-With': 'XMLHttpRequest' }
-        }).catch(error => console.error("Erreur interaction:", error));
+
+    async function sendInteraction(id, type) {
+
+        try {
+            const response = await fetch(`/interaction/${id}/${type}`, {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            });
+
+            const data = await response.json();
+
+            console.log("Réponse serveur :", data);
+
+            if (data.matched) {
+                alert("C'est un MATCH !");
+            }
+        } catch (error) {
+            console.error("Erreur interaction:", error);
+        }
     }
 
     // === DÉLÉGATION D'ÉVÉNEMENTS ===

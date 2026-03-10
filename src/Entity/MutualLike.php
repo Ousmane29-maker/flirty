@@ -17,13 +17,18 @@ class MutualLike
     #[ORM\Column(type: Types::DATE_MUTABLE)]
     private ?\DateTime $date = null;
 
-    #[ORM\ManyToOne(targetEntity: RegisteredUser::class, inversedBy: 'mutualLikes')]
+    #[ORM\ManyToOne(targetEntity: RegisteredUser::class)]
     #[ORM\JoinColumn(nullable: false)]
     private ?RegisteredUser $user1 = null;
 
-    #[ORM\ManyToOne(targetEntity: RegisteredUser::class, inversedBy: 'mutualLikes')]
+    #[ORM\ManyToOne(targetEntity: RegisteredUser::class)]
     #[ORM\JoinColumn(nullable: false)]
     private ?RegisteredUser $user2 = null;
+
+    public function __construct()
+    {
+        $this->date = new \DateTime();
+    }
 
     public function getId(): ?int
     {
