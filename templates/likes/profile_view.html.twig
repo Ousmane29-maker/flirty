@@ -1,0 +1,82 @@
+
+<div class="profile-modal-overlay" id="profileModal">
+    <div class="profile-modal">
+        <!-- HEADER -->
+        <div class="profile-modal-header">
+            <h2 id="modalProfileName"></h2>
+            <button class="profile-modal-close" onclick="closeProfileModal()">×</button>
+        </div>
+
+        <!-- VUE 1 : PROFIL -->
+        <div class="profile-modal-content" id="profileView">
+            <!-- CORPS (2 colonnes) -->
+            <div class="profile-modal-body">
+                <!-- COLONNE GAUCHE : Galerie photos -->
+                <div class="profile-modal-gallery-container">
+                    <div class="profile-modal-gallery">
+                        <img id="modalMainPhoto" src="" alt="Photo de profil">
+
+                        <div class="profile-modal-gallery-arrows">
+                            <button class="gallery-arrow" id="prevPhoto" onclick="changePhoto(-1)">‹</button>
+                            <button class="gallery-arrow" id="nextPhoto" onclick="changePhoto(1)">›</button>
+                        </div>
+
+                        <div class="profile-modal-gallery-nav" id="galleryDots"></div>
+                    </div>
+
+                    <!-- Miniatures -->
+                    <div class="profile-modal-thumbnails" id="modalThumbnails"></div>
+                </div>
+
+                <!-- COLONNE DROITE : Informations -->
+                <div class="profile-modal-info">
+                    <!-- Localisation -->
+                    <div class="profile-modal-location">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10zm0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6z"/>
+                        </svg>
+                        <span id="modalLocation"></span>
+                    </div>
+
+                    <!-- À propos -->
+                    <div class="profile-modal-section">
+                        <h3>À propos</h3>
+                        <p id="modalPresentation"></p>
+                    </div>
+
+                    <!-- Centres d'intérêt -->
+                    <div class="profile-modal-section">
+                        <h3>Centres d'intérêt</h3>
+                        <div class="profile-modal-interests" id="modalInterests"></div>
+                    </div>
+
+                    <!-- Pourquoi ce profil -->
+                    <div class="profile-modal-section">
+                        <h3>Pourquoi ce profil ?</h3>
+                        <div class="profile-match-info">
+                            <div class="profile-match-item">
+                                <span class="profile-match-label">Proximité géographique</span>
+                                <span class="profile-match-value" id="modalDistance"></span>
+                            </div>
+                            <div class="profile-match-item">
+                                <span class="profile-match-label">Centres d'intérêt communs</span>
+                                <span class="profile-match-value" id="modalCommonInterests"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FOOTER : Actions en bas, centrées -->
+            <div class="profile-modal-actions">
+
+                <!-- Bouton ne plus Liker -->
+                <button class="profile-modal-btn btn-like" id="btnLikeProfile" onclick="likeProfileFromModal()">
+                    <span id="btnLikeText">💔 Ne plus aimer</span>
+                </button>
+
+            </div>
+        </div>
+
+    </div>
+</div>

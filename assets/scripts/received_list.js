@@ -67,9 +67,28 @@ document.addEventListener('DOMContentLoaded', () => {
         return {};
     }
 
+    // Supprime une carte du DOM et du tableau, puis re-render
+    function removeCard(card) {
+        const pos = cards.indexOf(card);
+        if (pos !== -1) {
+            cards.splice(pos, 1);
+        }
+        card.remove();
+
+        if (index >= cards.length) {
+            index = Math.max(0, cards.length - 1);
+        }
+
+        render();
+    }
+
+    // Like en retour via bouton directement sur la carte
     document.addEventListener('click', async (e) => {
         const btn = e.target.closest('[data-action="like"]');
         if (!btn) return;
+
+        // Ignorer si c'est le bouton de la modale (géré séparément ci-dessous)
+        if (btn.id === 'btnLikeProfile') return;
 
         e.preventDefault();
 
@@ -85,25 +104,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 alert("C'est un MATCH !");
             }
 
-            const pos = cards.indexOf(card);
-            if (pos !== -1) {
-                cards.splice(pos, 1);
-            }
-
-            card.remove();
-
-            if (index >= cards.length) {
-                index = Math.max(0, cards.length - 1);
-            }
-
-            render();
+            removeCard(card);
         } catch (error) {
             console.error(error);
             alert("Erreur lors de l'action");
         }
     });
 
-    document.addEventListener('click', function (e) {
+    // Ouverture de la modale via .js-open-profile-modal
+    document.addEventListener('click', function(e) {
         const infoButton = e.target.closest('.js-open-profile-modal');
         if (!infoButton) return;
 
@@ -112,6 +121,53 @@ document.addEventListener('DOMContentLoaded', () => {
         const profileId = infoButton.dataset.profileId;
         if (profileId && typeof window.openProfileModal === 'function') {
             window.openProfileModal(profileId);
+        }
+
+        // Adapter les boutons de la modale pour le contexte "received"
+        setTimeout(() => {
+            const btnLike = document.getElementById('btnLikeProfile');
+            const btnLikeText = document.getElementById('btnLikeText');
+            const btnPass = document.getElementById('btnPassProfile');
+            const btnMessage = document.getElementById('btnSendMessage');
+
+            if (btnLikeText) btnLikeText.textContent = '❤️ Aimer en retour';
+            if (btnLike) {
+                btnLike.classList.remove('already-liked');
+                btnLike.setAttribute('data-action', 'like');
+            }
+            if (btnPass) btnPass.style.display = 'none';
+            if (btnMessage) btnMessage.style.display = 'none';
+        }, 300);
+    });
+
+    // Like en retour via le bouton de la modale
+    document.addEventListener('click', async (e) => {
+        const modalLikeBtn = e.target.closest('#btnLikeProfile');
+        if (!modalLikeBtn) return;
+
+        e.preventDefault();
+
+        const activeCard = cards[index];
+        const userId = activeCard?.dataset?.userId;
+
+        if (!activeCard || !userId) return;
+
+        try {
+            const data = await postInteraction(userId, 'like');
+
+            if (data.matched) {
+                alert("C'est un MATCH !");
+            }
+
+            // Fermer la modale
+            const modal = document.getElementById('profileModal');
+            if (modal) modal.classList.remove('active');
+            document.body.style.overflow = '';
+
+            removeCard(activeCard);
+        } catch (err) {
+            console.error(err);
+            alert("Erreur lors de l'action");
         }
     });
 

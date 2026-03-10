@@ -67,9 +67,28 @@ document.addEventListener('DOMContentLoaded', () => {
         return {};
     }
 
+    // Supprime une carte du DOM et du tableau, puis re-render
+    function removeCard(card) {
+        const pos = cards.indexOf(card);
+        if (pos !== -1) {
+            cards.splice(pos, 1);
+        }
+        card.remove();
+
+        if (index >= cards.length) {
+            index = Math.max(0, cards.length - 1);
+        }
+
+        render();
+    }
+
+    // Unlike via bouton 💔 directement sur la carte
     document.addEventListener('click', async (e) => {
         const btn = e.target.closest('[data-action="unlike"]');
         if (!btn) return;
+
+        // Ignorer si c'est le bouton de la modale (géré séparément ci-dessous)
+        if (btn.id === 'btnLikeProfile') return;
 
         e.preventDefault();
 
@@ -80,26 +99,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             await postInteraction(userId, 'unlike');
-
-            const pos = cards.indexOf(card);
-            if (pos !== -1) {
-                cards.splice(pos, 1);
-            }
-
-            card.remove();
-
-            if (index >= cards.length) {
-                index = Math.max(0, cards.length - 1);
-            }
-
-            render();
+            removeCard(card);
         } catch (error) {
             console.error(error);
             alert("Erreur lors de l'action");
         }
     });
 
-    document.addEventListener('click', function (e) {
+    // Ouverture de la modale via .js-open-profile-modal
+    document.addEventListener('click', function(e) {
         const infoButton = e.target.closest('.js-open-profile-modal');
         if (!infoButton) return;
 
@@ -109,73 +117,43 @@ document.addEventListener('DOMContentLoaded', () => {
         if (profileId && typeof window.openProfileModal === 'function') {
             window.openProfileModal(profileId);
         }
-    });
 
-    document.addEventListener('click', (e) => {
-        const infoBtn = e.target.closest('.btn-info');
-        if (!infoBtn) return;
-
-        const page = document.querySelector('[data-likes-page="given"]');
-        if (!page) return;
-
-
+        // Adapter les boutons de la modale pour le contexte "likes"
         setTimeout(() => {
             const btnLike = document.getElementById('btnLikeProfile');
             const btnLikeText = document.getElementById('btnLikeText');
             const btnPass = document.getElementById('btnPassProfile');
             const btnMessage = document.getElementById('btnSendMessage');
 
-            if (btnLike) {
-                btnLike.classList.add('already-liked');
-                btnLike.setAttribute('data-action', 'unlike');
-                btnLike.setAttribute('title', 'Ne plus aimer ce profil');
-            }
-
-            if (btnLikeText) {
-                btnLikeText.textContent = 'Ne plus aimer';
-            }
-
-            if (btnPass) {
-                btnPass.style.display = 'none';
-            }
-
-            if (btnMessage) {
-                btnMessage.style.display = 'flex';
-            }
-        }, 200);
+            if (btnLikeText) btnLikeText.textContent = '💔 Ne plus aimer';
+            if (btnLike) btnLike.classList.remove('already-liked');
+            if (btnPass) btnPass.style.display = 'none';
+            if (btnMessage) btnMessage.style.display = 'none';
+        }, 300);
     });
 
-    // Bouton principal de la modale sur la page liked
+    // Unlike via le bouton de la modale (page likes uniquement)
     document.addEventListener('click', async (e) => {
         const modalLikeBtn = e.target.closest('#btnLikeProfile');
         if (!modalLikeBtn) return;
 
-        const page = document.querySelector('[data-likes-page="given"]');
-        if (!page) return;
-
         e.preventDefault();
 
-        const activeCard = document.querySelector('.profile-card:not(.is-hidden)');
+        // Récupérer la carte active (visible)
+        const activeCard = cards[index];
         const userId = activeCard?.dataset?.userId;
 
-        if (!userId) return;
+        if (!activeCard || !userId) return;
 
         try {
             await postInteraction(userId, 'unlike');
 
-            const pos = cards.indexOf(activeCard);
-            if (pos !== -1) cards.splice(pos, 1);
-            activeCard.remove();
-
+            // Fermer la modale
             const modal = document.getElementById('profileModal');
-            if (modal) {
-                modal.classList.remove('active');
-            }
+            if (modal) modal.classList.remove('active');
             document.body.style.overflow = '';
 
-            if (index >= cards.length) index = Math.max(0, cards.length - 1);
-
-            render();
+            removeCard(activeCard);
         } catch (err) {
             console.error(err);
             alert("Erreur lors de l'action");
