@@ -1,0 +1,95 @@
+.likes-title {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: #333;
+}
+
+.likes-nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 200;
+    padding: 10px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(0,0,0,0.12);
+    background: white;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.likes-nav-btn:hover {
+    transform: translateY(-50%) scale(1.03);
+}
+
+#btnPrev {
+    left: -120px;
+}
+
+#btnNext {
+    right: -120px;
+}
+
+@media (max-width: 700px) {
+    #btnPrev {
+        left: 8px;
+    }
+
+    #btnNext {
+        right: 8px;
+    }
+}
+
+.profile-card.is-hidden {
+    display: none !important;
+}
+
+.btn-like-filled {
+    background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%) !important;
+    color: white !important;
+    box-shadow: 0 4px 10px rgba(255, 107, 107, 0.25);
+}
+
+.btn-like-outline {
+    background: white !important;
+    color: #FF6B6B !important;
+    border: 2px solid #FF6B6B !important;
+}
+
+.btn-like-outline:hover {
+    background: #fff5f5 !important;
+    transform: scale(1.08);
+
+}
+
+.btn-like-filled:hover {
+    transform: scale(1.08);
+}
+
+.btn-unlike-filled {
+    background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%) !important;
+    color: white !important;
+    box-shadow: 0 4px 10px rgba(255, 107, 107, 0.25);
+    font-size: 1.6rem;
+}
+
+.btn-unlike-filled:hover {
+    transform: scale(1.08);
+}
+
+#btnLikeProfile.already-liked {
+    background: white !important;
+    color: #ff6b6b !important;
+    border: 2px solid #ff6b6b !important;
+    cursor: pointer !important;
+    pointer-events: auto !important;
+}
+
+#btnLikeProfile.already-liked:hover {
+    background: #fff5f5 !important;
+}

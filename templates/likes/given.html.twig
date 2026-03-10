@@ -1,0 +1,108 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Profils likés{% endblock %}
+
+{% block stylesheets %}
+  <link rel="stylesheet" href="{{ asset('../assets/styles/discover.css') }}">
+  <link rel="stylesheet" href="{{ asset('../assets/styles/profile_view.css') }}">
+  <link rel="stylesheet" href="{{ asset('../assets/styles/likes.css') }}">
+{% endblock %}
+
+{% block javascripts %}
+  {{ parent() }}
+  <script src="{{ asset('../assets/scripts/like_list.js') }}" defer></script>
+  <script src="{{ asset('../assets/scripts/discover.js') }}" defer></script>
+
+{% endblock %}
+
+{% block body %}
+<div class="discover-container" data-likes-page="given">
+
+  <div class="likes-title">Profils que vous avez likés</div>
+
+  <div class="stack-wrapper">
+
+    <button id="btnPrev" class="likes-nav-btn" type="button">Précédent</button>
+    <button id="btnNext" class="likes-nav-btn" type="button">Suivant</button>
+
+    <div id="empty-stack-message" class="empty-state"
+         style="display: {{ profiles is empty ? 'flex' : 'none' }};
+                flex-direction: column; align-items: center; justify-content: center;
+                gap: 15px; padding: 40px; text-align: center;">
+      <span style="font-size: 50px;">💔</span>
+      <h3 style="margin: 0; color: #333;">Vous n'avez liké personne</h3>
+      <p style="color: #666; margin: 0;">Retournez dans Découvrir pour liker des profils.</p>
+    </div>
+
+    <div class="card-stack">
+      {% if profiles is not empty %}
+        {% for i in profiles %}
+          {% set profile = i.toUser %}
+
+          <div class="profile-card {{ loop.first ? '' : 'is-hidden' }}"
+               data-user-id="{{ profile.id }}"
+               style="z-index: {{ profiles|length - loop.index0 }};">
+
+            <div class="image-container">
+              {% set profilePhoto = null %}
+              {% for picture in profile.pictures %}
+                {% if picture.isProfilePicture %}
+                  {% set profilePhoto = picture.path %}
+                {% endif %}
+              {% endfor %}
+
+              {% if profilePhoto is null and profile.pictures|length > 0 %}
+                {% set profilePhoto = profile.pictures[0].path %}
+              {% endif %}
+
+              {% if profilePhoto %}
+                <img src="{{ path('view_profile_photo', { filename: profilePhoto }) }}" alt="Photo de {{ profile.pseudo }}">
+              {% else %}
+                <img src="{{ asset('images/default-avatar.jpg') }}" alt="Photo par défaut">
+              {% endif %}
+
+              <div class="profile-overlay">
+                <div class="profile-header">
+                  <h2>
+                    {{ profile.pseudo }}
+                    <span style="opacity:0.85;font-weight:400;">, {{ date().diff(profile.birthDate).y }}</span>
+                  </h2>
+
+                  <a href="#"
+                     class="btn-info js-open-profile-modal"
+                     data-profile-id="{{ profile.id }}"
+                     title="Voir le profil complet">
+                    {{ include('partials/icons/_info.html.twig') }}
+                  </a>
+                </div>
+
+                <p class="location">📍 {{ profile.city }} • X km</p>
+
+                {% if profile.presentation %}
+                  <p class="mini-bio">{{ profile.presentation|slice(0, 80) }}...</p>
+                {% endif %}
+
+                <div class="mini-interests">
+                  {% for interest in profile.centerOfInterests|slice(0, 3) %}
+                    <span class="interest-tag">{{ interest.name }}</span>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button class="btn-round unlike btn-unlike-filled"
+                      data-action="unlike"
+                      title="Ne plus aimer ce profil">
+                💔
+              </button>
+            </div>
+          </div>
+        {% endfor %}
+
+        {% include 'discover/profile_view.html.twig' %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
