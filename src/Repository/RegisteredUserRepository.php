@@ -28,23 +28,22 @@ class RegisteredUserRepository extends ServiceEntityRepository
         $qb = $this->createQueryBuilder('ru');
 
         $this->excludeInteracted($qb, $user);
-
         $this->filterByDistanceOnly($qb, $user);
+        $this->applyPreferences($qb, $user);
 
-        // On s'exclut soi-même et on ne prend que les profils visibles
         $qb->andWhere('ru.id != :me')->setParameter('me', $user->getId());
         $qb->andWhere('ru.visible = true');
 
         $results = $qb->getQuery()->getResult();
 
-        // par "Score d'affinité" (Intérêts + Distance réelle)
+        // Tri par affinité (Logique métier)
         usort($results, function($a, $b) use ($user) {
             $scoreA = $this->calculateMatchScore($user, $a);
             $scoreB = $this->calculateMatchScore($user, $b);
-
-            return $scoreB <=> $scoreA; // Les meilleurs scores en premier
+            return $scoreB <=> $scoreA;
         });
 
+        // Formatage des résultats
         $finalResults = [];
         foreach ($results as $profile) {
             $finalResults[] = [
@@ -142,6 +141,35 @@ class RegisteredUserRepository extends ServiceEntityRepository
 
         $qb->andWhere($qb->expr()->notIn('ru.id', $subQuery))
             ->setParameter('me', $user->getId());
+    }
+
+    private function applyPreferences(QueryBuilder $qb, RegisteredUser $user): void
+    {
+        $pref = $user->getPreference();
+        if (!$pref) {
+            return;
+        }
+
+        //  Filtrage par Genre
+        if ($pref->getGenderType()) {
+            $qb->andWhere('ru.gender = :targetGender')
+                ->setParameter('targetGender', $pref->getGenderType());
+        }
+
+        // Filtrage par Âge
+        $now = new \DateTimeImmutable();
+
+        if ($pref->getAgeMin()) {
+            $maxBirthDate = $now->modify("-" . $pref->getAgeMin() . " years");
+            $qb->andWhere('ru.birth_date <= :maxBirthDate')
+                ->setParameter('maxBirthDate', $maxBirthDate);
+        }
+
+        if ($pref->getAgeMax()) {
+            $minBirthDate = $now->modify("-" . ($pref->getAgeMax() + 1) . " years + 1 day");
+            $qb->andWhere('ru.birth_date >= :minBirthDate')
+                ->setParameter('minBirthDate', $minBirthDate);
+        }
     }
 
 

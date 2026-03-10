@@ -20,17 +20,22 @@ final class InteractionController extends AbstractController {
         $preference = $toUser->getPreference();
 
         if ($preference !== null && $preference->isMailNotification()) {
-            $email = (new TemplatedEmail())
-                ->from(new Address('no-reply@appdating.com', 'AppDating'))
-                ->to($toUser->getEmail())
-                ->subject('Nouveau message reçu')
-                ->htmlTemplate('mail/new_like.html.twig')
-                ->context([
-                    'sender' => $fromUser,
-                    'recipient' => $toUser,
-                ]);
+            try{
+                $email = (new TemplatedEmail())
+                    ->from(new Address('no-reply@appdating.com', 'AppDating'))
+                    ->to($toUser->getEmail())
+                    ->subject('Nouveau message reçu')
+                    ->htmlTemplate('mail/new_like.html.twig')
+                    ->context([
+                        'sender' => $fromUser,
+                        'recipient' => $toUser,
+                    ]);
 
-            $mailer->send($email);
+                $mailer->send($email);
+            }catch (\Exception $e) {
+
+            }
+
         }
     }
 
@@ -53,13 +58,16 @@ final class InteractionController extends AbstractController {
             $interaction->setType(InteractionType::PASS);
         } elseif ($type === 'like') {
             $interaction->setType(InteractionType::LIKE);
-            $this->sendLikeEmail($fromUser, $toUser, $mailer);
         } else {
             return new JsonResponse(['error' => 'Type invalide'], 400);
         }
 
         $entityManager->persist($interaction);
         $entityManager->flush();
+
+        if ($type === 'like') {
+            $this->sendLikeEmail($fromUser, $toUser, $mailer);
+        }
 
         return new JsonResponse(
             ['status' => 'success',
