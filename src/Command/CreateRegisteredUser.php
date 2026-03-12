@@ -146,7 +146,7 @@ class CreateRegisteredUser extends Command
             $preference->setDistanceMax(rand(2, 20) * 5); // Multiple de 5
 
             //pour tester envoyer le email
-            $preference->setMailNotification((bool) random_int(0, 1));
+            $preference->setMailNotification(false);
 
             // Associer la préférence à l'utilisateur
             $user->setPreference($preference);
