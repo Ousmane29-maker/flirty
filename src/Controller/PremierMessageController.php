@@ -82,21 +82,16 @@ class PremierMessageController extends AbstractController
         }
 
 
-        // Vérifier mutual like
-        $isMutual = false;
+        $isMutual = $mutualLikeRepo->findMatchBetween($sender, $recipient) !== null;
 
-        // Conversation existante ?
-   $conversation = $conversationRepo->findOneBy(['user1' => $sender, 'user2' => $recipient]);
-   if (!$conversation) {
-       $conversation = $conversationRepo->findOneBy(['user1' => $recipient, 'user2' => $sender]);
-   }
+        $conversation = $conversationRepo->findBetween($sender, $recipient);
 
-   if (!$conversation) {
-       $conversation = new Conversation();
-       $conversation->setUser1($sender);
-       $conversation->setUser2($recipient);
-       $em->persist($conversation);
-   }
+       if (!$conversation) {
+           $conversation = new Conversation();
+           $conversation->setUser1($sender);
+           $conversation->setUser2($recipient);
+           $em->persist($conversation);
+       }
 
         // Règle : un seul message avant match
         if (!$isMutual) {
