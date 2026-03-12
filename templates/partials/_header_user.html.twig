@@ -1,7 +1,7 @@
 <header class="app-header">
     <div class="container-fluid">
         <div class="header-left">
-            <a href="{{ path('app_discover') }}" class="logo">Flirty<span class = "text-primary">.</span></a>
+            <a href="{{ path('app_discover') }}" class="logo">Flirty<span class="text-primary">.</span></a>
         </div>
 
         <nav class="header-nav">
@@ -15,22 +15,19 @@
 
                 <li class="{{ app.request.get('_route') in ['app_likes', 'app_likes_received', 'app_likes_given', 'app_likes_passed'] ? 'active' : '' }}">
                     <div class="profile-dropdown">
-                        <div class="profile-trigger nav-trigger">  {# ← même style que les <a> voisins #}
+                        <div class="profile-trigger nav-trigger">
                             {{ include('partials/icons/_like.html.twig') }}
                             <span>Likes</span>
                         </div>
-
                         <div class="dropdown-content">
                             <a href="{{ path('app_likes_given') }}" class="{{ app.request.get('_route') == 'app_likes_given' ? 'active' : '' }}">
                                 {{ include('partials/icons/_like.html.twig') }}
                                 <span>Profils likés</span>
                             </a>
-
                             <a href="{{ path('app_likes_received') }}" class="{{ app.request.get('_route') == 'app_likes_received' ? 'active' : '' }}">
                                 {{ include('partials/icons/_like.html.twig') }}
                                 <span>Sont intéressés</span>
                             </a>
-
                         </div>
                     </div>
                 </li>
@@ -43,9 +40,23 @@
                 </li>
 
                 <li class="{{ app.request.get('_route') == 'app_notifications' ? 'active' : '' }}">
-                    <a href="{{ path('app_notifications') }}">
+                    <a href="{{ path('app_notifications') }}" class="notif-nav-link" style="position:relative;">
                         {{ include('partials/icons/_notifications.html.twig') }}
                         <span>Notifications</span>
+                        <span id="notif-badge" style="
+                            display: none;
+                            position: absolute;
+                            top: -4px; right: -6px;
+                            background: #ef4444;
+                            color: #fff;
+                            font-size: .65rem;
+                            font-weight: 700;
+                            min-width: 18px; height: 18px;
+                            border-radius: 9px;
+                            padding: 0 4px;
+                            line-height: 18px;
+                            text-align: center;
+                        "></span>
                     </a>
                 </li>
             </ul>
@@ -54,34 +65,54 @@
         <div class="header-right">
             <div class="user-profile-menu">
                 <div class="profile-dropdown">
-                {# Le déclencheur (Pseudo + Avatar) #}
                     <div class="profile-trigger">
-                        <span class="username">{{user.pseudo}}</span>
+                        <span class="username">{{ user.pseudo }}</span>
                         <div class="avatar-mini">
-                            <img src="https://ui-avatars.com/api/?name={{user.pseudo|url_encode}}&background=718096" alt="Avatar">
+                            <img src="https://ui-avatars.com/api/?name={{ user.pseudo|url_encode }}&background=718096" alt="Avatar">
                         </div>
                     </div>
-
-                {# Le menu caché (qui s'affiche au survol ou au clic) #}
                     <div class="dropdown-content">
                         <a href="{{ path('app_profile') }}">
                             {{ include('partials/icons/_user.html.twig') }}
                             <span>Mon profil</span>
                         </a>
-
                         <a href="{{ path('app_preference') }}">
                             {{ include('partials/icons/_preferences.html.twig') }}
                             <span>Mes Préférences</span>
                         </a>
-
                         <hr>
-
                         <a href="{{ path('app_logout') }}">
                             {{ include('partials/icons/_logout.html.twig') }}
                             <span>Déconnexion</span>
                         </a>
                     </div>
+                </div>
             </div>
         </div>
     </div>
 </header>
+
+<script>
+(function () {
+    const badge = document.getElementById('notif-badge');
+    if (!badge) return;
+
+    async function refreshBadge() {
+        try {
+            const res  = await fetch('{{ path('api_notifications_unread_count') }}');
+            const data = await res.json();
+            const count = data.count || 0;
+            if (count > 0) {
+                badge.textContent = count > 99 ? '99+' : count;
+                badge.style.display = 'inline-block';
+            } else {
+                badge.style.display = 'none';
+            }
+        } catch (_) {}
+    }
+
+    refreshBadge();
+    // Rafraîchir toutes les 30 secondes
+    setInterval(refreshBadge, 30_000);
+})();
+</script>

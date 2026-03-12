@@ -1,20 +1,152 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Hello NotificationController!{% endblock %}
+{% block title %}Notifications — Flirty{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+:root {
+    --accent:       #7c3aed;
+    --accent-light: #ede9fe;
+    --text-main:    #18181b;
+    --text-muted:   #71717a;
+    --border:       #f0f0f3;
+    --bg-unread:    #faf8ff;
+}
+
+.notif-page {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 4rem;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+}
+
+.notif-header h1 {
+    font-size: 1.85rem;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    color: var(--text-main);
+    margin: 0 0 1.75rem;
+}
+
+.notif-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.notif-item {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+    padding: .9rem 1rem;
+    border-radius: 14px;
+    text-decoration: none;
+    color: inherit;
+    transition: background .15s;
+    background: transparent;
+}
+.notif-item:hover { background: var(--accent-light); }
+.notif-item.unread { background: var(--bg-unread); }
+.notif-item.unread:hover { background: var(--accent-light); }
+
+.notif-icon {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: var(--accent-light);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+.notif-icon.like    { background: #fce7f3; }
+.notif-icon.match   { background: #fef3c7; }
+.notif-icon.message { background: #dbeafe; }
+
+.notif-body { flex: 1; min-width: 0; }
+.notif-message {
+    font-size: .9rem;
+    color: var(--text-main);
+    line-height: 1.4;
+    font-weight: 400;
+}
+.notif-item.unread .notif-message { font-weight: 600; }
+
+.notif-time {
+    font-size: .75rem;
+    color: var(--text-muted);
+    margin-top: .15rem;
+}
+
+.notif-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+}
+
+.notif-empty {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text-muted);
+}
+.notif-empty-emoji { font-size: 2.5rem; margin-bottom: .75rem; }
+</style>
+{% endblock %}
 
 {% block body %}
-<style>
-    .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
-    .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
-</style>
+<div class="notif-page">
+    <div class="notif-header">
+        <h1>Notifications</h1>
+    </div>
 
-<div class="example-wrapper">
-    <h1>Hello {{ controller_name }}! ✅</h1>
+    {% if notifications is empty %}
+        <div class="notif-empty">
+            <div class="notif-empty-emoji">🔔</div>
+            <p>Aucune notification pour le moment.</p>
+        </div>
+    {% else %}
+        <ul class="notif-list">
+            {% for notif in notifications %}
+                <li>
+                    <a class="notif-item {{ not notif.isRead ? 'unread' : '' }}"
+                       href="{{ notif.link ?? '#' }}">
 
-    This friendly message is coming from:
-    <ul>
-        <li>Your controller at <code>/Applications/XAMPP/xamppfiles/htdocs/semestre_6/appdating/src/Controller/NotificationsController.php</code></li>
-        <li>Your template at <code>/Applications/XAMPP/xamppfiles/htdocs/semestre_6/appdating/templates/notifications/index.html.twig</code></li>
-    </ul>
+                        <div class="notif-icon {{ notif.type }}">
+                            {% if notif.type == 'like' %}❤️
+                            {% elseif notif.type == 'match' %}🎉
+                            {% else %}💬
+                            {% endif %}
+                        </div>
+
+                        <div class="notif-body">
+                            <div class="notif-message">{{ notif.message }}</div>
+                            <div class="notif-time">
+                                {% set now  = date() %}
+                                {% set diff = now|date('U') - notif.createdAt|date('U') %}
+                                {% if diff < 60 %}
+                                    À l'instant
+                                {% elseif diff < 3600 %}
+                                    Il y a {{ (diff / 60)|round }} min
+                                {% elseif diff < 86400 %}
+                                    Il y a {{ (diff / 3600)|round }} h
+                                {% elseif diff < 604800 %}
+                                    Il y a {{ (diff / 86400)|round }} j
+                                {% else %}
+                                    {{ notif.createdAt|date('d/m/Y') }}
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        {% if not notif.isRead %}
+                            <span class="notif-dot"></span>
+                        {% endif %}
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
 </div>
 {% endblock %}

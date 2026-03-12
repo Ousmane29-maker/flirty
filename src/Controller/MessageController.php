@@ -7,15 +7,45 @@ use App\Entity\Message;
 use App\Entity\RegisteredUser;
 use App\Repository\ConversationRepository;
 use App\Repository\MutualLikeRepository;
+use App\Service\NotificationService;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mime\Address;
 use Symfony\Component\Routing\Attribute\Route;
 
 final class MessageController extends AbstractController
 {
+
+    private function sendMessageEmail(RegisteredUser $fromUser, RegisteredUser $toUser, String $content, MailerInterface $mailer): void
+    {
+        $preference = $toUser->getPreference();
+
+        if ($preference !== null && $preference->isMailNotification()) {
+            try {
+                $email = (new TemplatedEmail())
+                    ->from(new Address('no-reply@appdating.com', 'Flirty'))
+                    ->to($recipient->getEmail())
+                    ->subject('Nouveau message reçu')
+                    ->htmlTemplate('mail/new_message.html.twig')
+                    ->context([
+                        'sender' => $sender,
+                        'recipient' => $recipient,
+                        'content' => $content,
+                    ]);
+
+                $mailer->send($email);
+            } catch (\Exception $e) {
+                // Erreur d'envoi mail non bloquante
+            }
+        }
+    }
+
+
     /**
      * Affiche la conversation avec un utilisateur donné.
      * Crée la conversation si elle n'existe pas encore.
@@ -91,7 +121,9 @@ final class MessageController extends AbstractController
         Request $request,
         ConversationRepository $conversationRepo,
         MutualLikeRepository $mutualLikeRepo,
-        EntityManagerInterface $em
+        EntityManagerInterface $em,
+        MailerInterface $mailer,
+        NotificationService $notificationService
     ): JsonResponse {
         /** @var RegisteredUser $me */
         $me = $this->getUser();
@@ -159,6 +191,10 @@ final class MessageController extends AbstractController
 
         $em->persist($message);
         $em->flush();
+
+        // Notification message
+        $notificationService->notifyMessage($me, $other);
+        $this->sendMessageEmail($me, $other, $content, $mailer);
 
         return $this->json([
             'success'    => true,
