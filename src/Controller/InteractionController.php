@@ -1,10 +1,12 @@
 <?php
 namespace App\Controller;
 
+use App\Entity\Conversation;
 use App\Entity\Interaction;
 use App\Entity\MutualLike;
 use App\Entity\RegisteredUser;
 use App\Enum\InteractionType;
+use App\Repository\ConversationRepository;
 use App\Repository\InteractionRepository;
 use App\Repository\RegisteredUserRepository;
 use App\Repository\MutualLikeRepository;
@@ -16,9 +18,8 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Routing\Attribute\Route;
 
-final class InteractionController extends AbstractController {
-
-    // Méthode privée extraite (v2) avec try/catch pour éviter les erreurs silencieuses
+final class InteractionController extends AbstractController
+{
     private function sendLikeEmail(RegisteredUser $fromUser, RegisteredUser $toUser, MailerInterface $mailer): void
     {
         $preference = $toUser->getPreference();
@@ -50,7 +51,8 @@ final class InteractionController extends AbstractController {
         EntityManagerInterface $entityManager,
         MailerInterface $mailer,
         InteractionRepository $interactionRepository,
-        MutualLikeRepository $mutualLikeRepository
+        MutualLikeRepository $mutualLikeRepository,
+        ConversationRepository $conversationRepository
     ): JsonResponse {
         /** @var RegisteredUser $fromUser */
         $fromUser = $this->getUser();
@@ -66,7 +68,6 @@ final class InteractionController extends AbstractController {
             return new JsonResponse(['error' => 'Utilisateur non trouvé'], 404);
         }
 
-        // Interdire self-like (v1)
         if ($fromUser->getId() === $toUser->getId()) {
             return new JsonResponse(['error' => 'Action interdite'], 400);
         }
@@ -75,7 +76,6 @@ final class InteractionController extends AbstractController {
             return new JsonResponse(['error' => 'Type invalide'], 400);
         }
 
-        // Gestion unlike (v1)
         if ($type === 'unlike') {
             $like = $interactionRepository->findExisting($fromUser, $toUser, InteractionType::LIKE);
             if ($like) {
@@ -99,10 +99,8 @@ final class InteractionController extends AbstractController {
 
         $interactionType = ($type === 'like') ? InteractionType::LIKE : InteractionType::PASS;
 
-        // Si un match existe déjà, on le renvoie dans la réponse
         $existingMatch = $mutualLikeRepository->findMatchBetween($fromUser, $toUser);
 
-        // Éviter les doublons
         $already = $interactionRepository->findExisting($fromUser, $toUser, $interactionType);
         if ($already) {
             return new JsonResponse([
@@ -113,7 +111,6 @@ final class InteractionController extends AbstractController {
             ]);
         }
 
-        // Si on like, supprimer un éventuel pass existant
         if ($interactionType === InteractionType::LIKE) {
             $oldPass = $interactionRepository->findExisting($fromUser, $toUser, InteractionType::PASS);
             if ($oldPass) {
@@ -121,14 +118,12 @@ final class InteractionController extends AbstractController {
             }
         }
 
-        // Création de l'interaction
         $interaction = new Interaction();
         $interaction->setFromUser($fromUser);
         $interaction->setToUser($toUser);
         $interaction->setType($interactionType);
         $entityManager->persist($interaction);
 
-        // Gestion MutualLike en cas de like réciproque
         if ($interactionType === InteractionType::LIKE) {
             $reverseLike = $interactionRepository->findReverseLike($toUser, $fromUser);
 
@@ -142,22 +137,41 @@ final class InteractionController extends AbstractController {
                     $match->setDate(new \DateTime());
 
                     $entityManager->persist($match);
+
+                    $existingConversation = $conversationRepository->findBetween($fromUser, $toUser);
+
+                    if (!$existingConversation) {
+                        $userA = $fromUser;
+                        $userB = $toUser;
+
+                        if ($userA->getId() > $userB->getId()) {
+                            [$userA, $userB] = [$userB, $userA];
+                        }
+
+                        $conversation = new Conversation();
+                        $conversation->setUser1($userA);
+                        $conversation->setUser2($userB);
+
+                        $entityManager->persist($conversation);
+                    }
                 }
             }
 
-            // Envoi de l'email
             $this->sendLikeEmail($fromUser, $toUser, $mailer);
         }
 
         $entityManager->flush();
 
         $matchNow = $mutualLikeRepository->findMatchBetween($fromUser, $toUser);
+        $conversationNow = $conversationRepository->findBetween($fromUser, $toUser);
 
         return new JsonResponse([
             'status' => 'success',
             'message' => 'Interaction enregistrée',
             'type' => $type,
             'matched' => $matchNow !== null,
+            'conversationCreated' => $conversationNow !== null,
+            'conversationId' => $conversationNow?->getId(),
         ]);
     }
 }

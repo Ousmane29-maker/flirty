@@ -43,8 +43,15 @@ class InteractionRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('i')
             ->innerJoin('i.toUser', 'u')
             ->addSelect('u')
+            ->leftJoin(
+                'App\Entity\MutualLike',
+                'm',
+                'WITH',
+                '(m.user1 = i.fromUser AND m.user2 = i.toUser) OR (m.user1 = i.toUser AND m.user2 = i.fromUser)'
+            )
             ->andWhere('i.fromUser = :me')
             ->andWhere('i.type = :type')
+            ->andWhere('m.id IS NULL')
             ->setParameter('me', $user)
             ->setParameter('type', InteractionType::LIKE)
             ->orderBy('i.createdAt', 'DESC')
@@ -57,8 +64,15 @@ class InteractionRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('i')
             ->innerJoin('i.fromUser', 'u')
             ->addSelect('u')
+            ->leftJoin(
+                'App\Entity\MutualLike',
+                'm',
+                'WITH',
+                '(m.user1 = i.fromUser AND m.user2 = i.toUser) OR (m.user1 = i.toUser AND m.user2 = i.fromUser)'
+            )
             ->andWhere('i.toUser = :me')
             ->andWhere('i.type = :type')
+            ->andWhere('m.id IS NULL')
             ->setParameter('me', $user)
             ->setParameter('type', InteractionType::LIKE)
             ->orderBy('i.createdAt', 'DESC')
