@@ -29,12 +29,12 @@ final class MessageController extends AbstractController
             try {
                 $email = (new TemplatedEmail())
                     ->from(new Address('no-reply@appdating.com', 'Flirty'))
-                    ->to($recipient->getEmail())
+                    ->to($toUser->getEmail())
                     ->subject('Nouveau message reçu')
                     ->htmlTemplate('mail/new_message.html.twig')
                     ->context([
-                        'sender' => $sender,
-                        'recipient' => $recipient,
+                        'sender' => $fromUser,
+                        'recipient' => $toUser,
                         'content' => $content,
                     ]);
 
