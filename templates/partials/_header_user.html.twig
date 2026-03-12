@@ -41,8 +41,8 @@
                     </div>
                 </li>
 
-                <li class="{{ app.request.get('_route') == 'app_messages' ? 'active' : '' }}">
-                    <a href="{{ path('app_messages') }}">
+                <li class="{{ app.request.get('_route') == 'app_conversations' ? 'active' : '' }}">
+                    <a href="{{ path('app_conversations') }}">
                         {{ include('partials/icons/_messages.html.twig') }}
                         <span>Messages</span>
                     </a>

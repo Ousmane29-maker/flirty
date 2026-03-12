@@ -1,0 +1,404 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Messages — Flirty{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        :root {
+            --accent: #7c3aed;
+            --accent-light: #ede9fe;
+            --text-main: #18181b;
+            --text-muted: #71717a;
+            --text-pending: #7c3aed;
+            --bg: #f9f9fb;
+            --card-bg: #ffffff;
+            --border: #f0f0f3;
+            --unread-dot: #7c3aed;
+            --radius: 16px;
+            --avatar-size: 52px;
+        }
+
+        .conv-page {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 2rem 1.25rem 4rem;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        /* ── Header ── */
+        .conv-header {
+            margin-bottom: 1.75rem;
+        }
+        .conv-header h1 {
+            font-size: 1.85rem;
+            font-weight: 700;
+            color: var(--text-main);
+            letter-spacing: -0.02em;
+            margin: 0 0 .2rem;
+        }
+        .conv-header .conv-subtitle {
+            font-size: .875rem;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        /* ── Search ── */
+        .conv-search {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+        .conv-search input {
+            width: 100%;
+            padding: .75rem 1rem .75rem 2.75rem;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            background: var(--card-bg);
+            font-size: .9rem;
+            color: var(--text-main);
+            outline: none;
+            transition: border-color .2s;
+            box-sizing: border-box;
+        }
+        .conv-search input:focus {
+            border-color: var(--accent);
+        }
+        .conv-search .search-icon {
+            position: absolute;
+            left: .9rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            width: 16px;
+            height: 16px;
+        }
+
+        /* ── Section title ── */
+        .conv-section-title {
+            font-size: .75rem;
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin: 0 0 .75rem;
+        }
+
+        /* ── Conversation card ── */
+        .conv-list {
+            list-style: none;
+            margin: 0 0 2rem;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .conv-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: .9rem 1rem;
+            border-radius: var(--radius);
+            background: var(--card-bg);
+            cursor: pointer;
+            transition: background .15s;
+            text-decoration: none;
+            color: inherit;
+            position: relative;
+        }
+        .conv-item:hover {
+            background: var(--accent-light);
+        }
+
+        /* Avatar */
+        .conv-avatar {
+            width: var(--avatar-size);
+            height: var(--avatar-size);
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+            background: var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .conv-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .conv-avatar-placeholder {
+            width: var(--avatar-size);
+            height: var(--avatar-size);
+            border-radius: 50%;
+            background: var(--border);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+        }
+
+        /* Info */
+        .conv-info {
+            flex: 1;
+            min-width: 0;
+        }
+        .conv-name-row {
+            display: flex;
+            align-items: baseline;
+            gap: .4rem;
+            margin-bottom: .2rem;
+        }
+        .conv-name {
+            font-weight: 600;
+            font-size: .975rem;
+            color: var(--text-main);
+        }
+        .conv-age {
+            font-size: .825rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+        .conv-preview {
+            font-size: .85rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .conv-preview.pending-label {
+            color: var(--text-pending);
+            font-style: italic;
+        }
+
+        /* Meta (time + dot) */
+        .conv-meta {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: .4rem;
+            flex-shrink: 0;
+        }
+        .conv-time {
+            font-size: .78rem;
+            color: var(--text-muted);
+        }
+        .conv-unread-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--unread-dot);
+        }
+
+        /* ── Empty state ── */
+        .conv-empty {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: var(--text-muted);
+            font-size: .9rem;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="conv-page">
+
+    {# Header #}
+    <div class="conv-header">
+        <h1>Messages</h1>
+        <p class="conv-subtitle">
+            {% set totalMatches = matches|length %}
+            {% set totalPending = pending|length %}
+            {% if totalMatches > 0 or totalPending > 0 %}
+                {{ totalMatches }} match{{ totalMatches > 1 ? 's' : '' }}
+                {%- if totalPending > 0 %}, {{ totalPending }} message{{ totalPending > 1 ? 's' : '' }} en attente{% endif %}
+            {% else %}
+                Aucune conversation pour le moment
+            {% endif %}
+        </p>
+    </div>
+
+    {# Search #}
+    <div class="conv-search">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+        <input type="text" id="conv-search-input" placeholder="Rechercher une conversation…">
+    </div>
+
+    {# Matches #}
+    {% if matches is not empty %}
+        <p class="conv-section-title">Matches</p>
+        <ul class="conv-list" id="list-matches">
+            {% for entry in matches %}
+                {% set other = entry.other %}
+                {% set msg   = entry.lastMessage %}
+                <li>
+                    <a class="conv-item conv-searchable"
+                       href="#"
+                       data-name="{{ other.pseudo|lower }}">
+
+                        {# Avatar #}
+                        {% set photo = null %}
+                        {% for pic in other.pictures %}
+                            {% if pic.isProfilePicture %}{% set photo = pic.path %}{% endif %}
+                        {% endfor %}
+                        {% if photo is null and other.pictures|length > 0 %}
+                            {% set photo = other.pictures[0].path %}
+                        {% endif %}
+
+                        {% if photo %}
+                            <div class="conv-avatar">
+                                <img src="{{ path('view_profile_photo', {filename: photo}) }}"
+                                     alt="{{ other.pseudo }}">
+                            </div>
+                        {% else %}
+                            <div class="conv-avatar-placeholder">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="12" cy="7" r="4"/>
+                                </svg>
+                            </div>
+                        {% endif %}
+
+                        {# Info #}
+                        <div class="conv-info">
+                            <div class="conv-name-row">
+                                <span class="conv-name">{{ other.pseudo }}</span>
+                                {% if other.birthDate %}
+                                    <span class="conv-age">{{ date().diff(other.birthDate).y }} ans</span>
+                                {% endif %}
+                            </div>
+                            <div class="conv-preview">
+                                {% if msg %}
+                                    {% if entry.isAuthor %}Vous : {% endif %}
+                                    {{ msg.contenu|slice(0, 60) }}{% if msg.contenu|length > 60 %}…{% endif %}
+                                {% else %}
+                                    Démarrez la conversation !
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        {# Meta #}
+                        <div class="conv-meta">
+                            {% if msg %}
+                                <span class="conv-time">
+                                    {% set now  = date() %}
+                                    {% set sent = msg.sendingDate %}
+                                    {% if now|date('Y-m-d') == sent|date('Y-m-d') %}
+                                        {{ sent|date('H:i') }}
+                                    {% elseif now|date('N') - sent|date('N') == 1 %}
+                                        Hier
+                                    {% else %}
+                                        {{ sent|date('d/m') }}
+                                    {% endif %}
+                                </span>
+                            {% endif %}
+                            {# Dot si le dernier message n'est pas de moi #}
+                            {% if msg and not entry.isAuthor %}
+                                <span class="conv-unread-dot"></span>
+                            {% endif %}
+                        </div>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    {# Messages en attente #}
+    {% if pending is not empty %}
+        <p class="conv-section-title">Messages envoyés</p>
+        <ul class="conv-list" id="list-pending">
+            {% for entry in pending %}
+                {% set other = entry.other %}
+                {% set msg   = entry.lastMessage %}
+                <li>
+                    <a class="conv-item conv-searchable"
+                       href="#"
+                       data-name="{{ other.pseudo|lower }}">
+
+                        {% set photo = null %}
+                        {% for pic in other.pictures %}
+                            {% if pic.isProfilePicture %}{% set photo = pic.path %}{% endif %}
+                        {% endfor %}
+                        {% if photo is null and other.pictures|length > 0 %}
+                            {% set photo = other.pictures[0].path %}
+                        {% endif %}
+
+                        {% if photo %}
+                            <div class="conv-avatar" style="opacity:.7;">
+                                <img src="{{ path('view_profile_photo', {filename: photo}) }}"
+                                     alt="{{ other.pseudo }}">
+                            </div>
+                        {% else %}
+                            <div class="conv-avatar-placeholder" style="opacity:.7;">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="12" cy="7" r="4"/>
+                                </svg>
+                            </div>
+                        {% endif %}
+
+                        <div class="conv-info">
+                            <div class="conv-name-row">
+                                <span class="conv-name" style="color: var(--text-muted); font-weight:500;">{{ other.pseudo }}</span>
+                                {% if other.birthDate %}
+                                    <span class="conv-age">{{ date().diff(other.birthDate).y }} ans</span>
+                                {% endif %}
+                            </div>
+                            <div class="conv-preview">
+                                {% if msg %}
+                                    {{ msg.contenu|slice(0, 60) }}{% if msg.contenu|length > 60 %}…{% endif %}
+                                {% endif %}
+                            </div>
+                            <div class="conv-preview pending-label" style="font-size:.78rem; margin-top:.15rem;">
+                                En attente de match
+                            </div>
+                        </div>
+
+                        <div class="conv-meta">
+                            {% if msg %}
+                                <span class="conv-time">
+                                    {% set now  = date() %}
+                                    {% set sent = msg.sendingDate %}
+                                    {% if now|date('Y-m-d') == sent|date('Y-m-d') %}
+                                        {{ sent|date('H:i') }}
+                                    {% elseif now|date('N') - sent|date('N') == 1 %}
+                                        Hier
+                                    {% else %}
+                                        {% set diff = now|date('U') - sent|date('U') %}
+                                        {% if diff < 604800 %}
+                                            {{ (diff / 86400)|round(0, 'ceil') }} jours
+                                        {% else %}
+                                            {{ sent|date('d/m') }}
+                                        {% endif %}
+                                    {% endif %}
+                                </span>
+                            {% endif %}
+                        </div>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    {% if matches is empty and pending is empty %}
+        <div class="conv-empty">
+            <p>Aucune conversation pour le moment.<br>Likez des profils pour commencer !</p>
+        </div>
+    {% endif %}
+
+</div>
+
+<script>
+document.getElementById('conv-search-input').addEventListener('input', function () {
+    const q = this.value.toLowerCase().trim();
+    document.querySelectorAll('.conv-searchable').forEach(function (item) {
+        const name = item.dataset.name || '';
+        item.closest('li').style.display = name.includes(q) ? '' : 'none';
+    });
+});
+</script>
+{% endblock %}
