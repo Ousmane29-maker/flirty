@@ -4,9 +4,8 @@ namespace App\Controller;
 
 use App\Entity\RegisteredUser;
 use App\Repository\ConversationRepository;
-use App\Repository\InteractionRepository;
+use App\Repository\MutualLikeRepository;
 use App\Enum\InteractionType;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -16,8 +15,7 @@ final class ConversationController extends AbstractController
     #[Route('/conversations', name: 'app_conversations')]
     public function index(
         ConversationRepository $conversationRepo,
-        InteractionRepository $interactionRepo,
-        EntityManagerInterface $em
+        MutualLikeRepository   $mutualLikeRepo
     ): Response {
         /** @var RegisteredUser $user */
         $user = $this->getUser();
@@ -25,41 +23,35 @@ final class ConversationController extends AbstractController
             return $this->redirectToRoute('app_login');
         }
 
-        // Toutes les conversations où je suis user1 ou user2
+        // Tous mes MutualLikes (dans les deux sens)
+        $mutualLikes = $mutualLikeRepo->createQueryBuilder('ml')
+            ->where('ml.user1 = :me OR ml.user2 = :me')
+            ->setParameter('me', $user)
+            ->getQuery()
+            ->getResult();
+
+        // Construire un Set des IDs matchés
+        $matchedIds = [];
+        foreach ($mutualLikes as $ml) {
+            $matchedIds[] = ($ml->getUser1() === $user ? $ml->getUser2() : $ml->getUser1())->getId();
+        }
+
+        // Toutes mes conversations avec leurs messages
         $allConversations = $conversationRepo->createQueryBuilder('c')
             ->leftJoin('c.messages', 'm')
             ->addSelect('m')
-            ->where('c.user1 = :user OR c.user2 = :user')
-            ->setParameter('user', $user)
+            ->where('c.user1 = :me OR c.user2 = :me')
+            ->setParameter('me', $user)
             ->orderBy('m.sendingDate', 'DESC')
             ->getQuery()
             ->getResult();
 
-        // IDs des users que j'ai likés
-        $myLikes = $interactionRepo->createQueryBuilder('i')
-            ->select('IDENTITY(i.toUser)')
-            ->where('i.fromUser = :user AND i.type = :like')
-            ->setParameter('user', $user)
-            ->setParameter('like', InteractionType::LIKE)
-            ->getQuery()
-            ->getSingleColumnResult();
-
-        // IDs des users qui m'ont liké
-        $likedMe = $interactionRepo->createQueryBuilder('i')
-            ->select('IDENTITY(i.fromUser)')
-            ->where('i.toUser = :user AND i.type = :like')
-            ->setParameter('user', $user)
-            ->setParameter('like', InteractionType::LIKE)
-            ->getQuery()
-            ->getSingleColumnResult();
-
-        $matches  = [];
-        $pending  = [];
+        $matches = [];
+        $pending = [];
 
         foreach ($allConversations as $conv) {
             $other       = $conv->getUser1() === $user ? $conv->getUser2() : $conv->getUser1();
-            $otherId     = $other->getId();
-            $isMutual    = in_array($otherId, $myLikes) && in_array($otherId, $likedMe);
+            $isMutual    = in_array($other->getId(), $matchedIds);
             $lastMessage = $conv->getMessages()->last() ?: null;
 
             $entry = [

@@ -237,7 +237,7 @@
                 {% set msg   = entry.lastMessage %}
                 <li>
                     <a class="conv-item conv-searchable"
-                       href="#"
+                       href="{{ path('app_conversation_show', {id: other.id}) }}"
                        data-name="{{ other.pseudo|lower }}">
 
                         {# Avatar #}
@@ -316,7 +316,7 @@
                 {% set msg   = entry.lastMessage %}
                 <li>
                     <a class="conv-item conv-searchable"
-                       href="#"
+                       href="{{ path('app_conversation_show', {id: other.id}) }}"
                        data-name="{{ other.pseudo|lower }}">
 
                         {% set photo = null %}
