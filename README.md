@@ -1,6 +1,6 @@
 # Flirty - Web Dating Application
 
-**link** : [https://fliirty.alwaysdata.net](https://flirty.alwaysdata.net) 
+**link** : [https://fliirty.alwaysdata.net](https://fliirty.alwaysdata.net) 
 
 This project is a modern web dating application built with Symfony. It focuses on authentic connections through a clean, minimalist, and high-performance user interface.
 
