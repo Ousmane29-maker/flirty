@@ -1,0 +1,204 @@
+:root {
+    --accent:        #7c3aed;
+    --accent-light:  #ede9fe;
+    --text-main:     #18181b;
+    --text-muted:    #71717a;
+    --border:        #e4e4e7;
+    --bg:            #f9f9fb;
+    --bg-unread:     #faf8ff;
+    --unread-bar:    #7c3aed;
+}
+
+* { box-sizing: border-box; }
+
+.notif-page {
+    min-height: calc(100vh - 70px);
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 4rem;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* ── Header ── */
+.notif-header {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.25rem;
+}
+.notif-header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: .75rem;
+}
+.notif-header h1 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin: 0;
+}
+.notif-count-label {
+    font-size: .82rem;
+    color: var(--accent);
+    font-weight: 500;
+    margin: .1rem 0 .75rem;
+}
+.notif-header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+/* Tabs */
+.notif-tabs {
+    display: flex;
+    gap: .5rem;
+}
+.notif-tab {
+    padding: .45rem 1.1rem;
+    border-radius: 20px;
+    font-size: .85rem;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    color: var(--text-muted);
+    transition: all .15s;
+    user-select: none;
+}
+.notif-tab.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+}
+.notif-tab:not(.active):hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+/* Mark all read */
+.notif-mark-all {
+    font-size: .82rem;
+    color: var(--accent);
+    cursor: pointer;
+    background: none;
+    border: none;
+    font-weight: 500;
+    padding: 0;
+    text-decoration: none;
+}
+.notif-mark-all:hover { text-decoration: underline; }
+
+/* ── List ── */
+.notif-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.notif-item-wrap {
+    position: relative;
+}
+
+.notif-item {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+    padding: 1rem 1.1rem;
+    border-radius: 14px;
+    background: #fff;
+    border: 1px solid var(--border);
+    text-decoration: none;
+    color: inherit;
+    transition: background .15s, border-color .15s;
+    position: relative;
+    overflow: hidden;
+    padding-right: 3.5rem; /* space for × */
+}
+.notif-item:hover { background: var(--accent-light); border-color: #c4b5fd; }
+.notif-item.unread {
+    background: var(--bg-unread);
+    border-color: #c4b5fd;
+}
+.notif-item.unread::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: var(--unread-bar);
+    border-radius: 14px 0 0 14px;
+}
+.notif-item.unread:hover { background: var(--accent-light); }
+
+/* Icon */
+.notif-icon {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+.notif-icon.like    { background: #fce7f3; }
+.notif-icon.match   { background: #fef3c7; }
+.notif-icon.message { background: #dbeafe; }
+
+/* Body */
+.notif-body { flex: 1; min-width: 0; }
+.notif-message {
+    font-size: .9rem;
+    color: var(--text-main);
+    line-height: 1.4;
+    font-weight: 400;
+}
+.notif-item.unread .notif-message { font-weight: 600; }
+.notif-time {
+    font-size: .75rem;
+    color: var(--text-muted);
+    margin-top: .2rem;
+}
+
+/* Unread dot */
+.notif-dot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+    margin-right: .25rem;
+}
+
+/* Delete button */
+.notif-delete {
+    position: absolute;
+    right: .9rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .15s, color .15s;
+    z-index: 2;
+    line-height: 1;
+}
+.notif-delete:hover { background: #fee2e2; color: #ef4444; }
+
+/* Empty */
+.notif-empty {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text-muted);
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+}
+.notif-empty-emoji { font-size: 2.5rem; margin-bottom: .75rem; }

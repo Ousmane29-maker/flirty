@@ -3,114 +3,59 @@
 {% block title %}Notifications — Flirty{% endblock %}
 
 {% block stylesheets %}
-{{ parent() }}
-<style>
-:root {
-    --accent:       #7c3aed;
-    --accent-light: #ede9fe;
-    --text-main:    #18181b;
-    --text-muted:   #71717a;
-    --border:       #f0f0f3;
-    --bg-unread:    #faf8ff;
-}
-
-.notif-page {
-    max-width: 680px;
-    margin: 0 auto;
-    padding: 2rem 1.25rem 4rem;
-    font-family: 'Helvetica Neue', Arial, sans-serif;
-}
-
-.notif-header h1 {
-    font-size: 1.85rem;
-    font-weight: 700;
-    letter-spacing: -.02em;
-    color: var(--text-main);
-    margin: 0 0 1.75rem;
-}
-
-.notif-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.notif-item {
-    display: flex;
-    align-items: center;
-    gap: .9rem;
-    padding: .9rem 1rem;
-    border-radius: 14px;
-    text-decoration: none;
-    color: inherit;
-    transition: background .15s;
-    background: transparent;
-}
-.notif-item:hover { background: var(--accent-light); }
-.notif-item.unread { background: var(--bg-unread); }
-.notif-item.unread:hover { background: var(--accent-light); }
-
-.notif-icon {
-    width: 42px; height: 42px;
-    border-radius: 50%;
-    background: var(--accent-light);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 1.2rem;
-    flex-shrink: 0;
-}
-.notif-icon.like    { background: #fce7f3; }
-.notif-icon.match   { background: #fef3c7; }
-.notif-icon.message { background: #dbeafe; }
-
-.notif-body { flex: 1; min-width: 0; }
-.notif-message {
-    font-size: .9rem;
-    color: var(--text-main);
-    line-height: 1.4;
-    font-weight: 400;
-}
-.notif-item.unread .notif-message { font-weight: 600; }
-
-.notif-time {
-    font-size: .75rem;
-    color: var(--text-muted);
-    margin-top: .15rem;
-}
-
-.notif-dot {
-    width: 8px; height: 8px;
-    border-radius: 50%;
-    background: var(--accent);
-    flex-shrink: 0;
-}
-
-.notif-empty {
-    text-align: center;
-    padding: 3rem 1rem;
-    color: var(--text-muted);
-}
-.notif-empty-emoji { font-size: 2.5rem; margin-bottom: .75rem; }
-</style>
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('../assets/styles/notification.css') }}">
 {% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('../assets/scripts/notification.js') }}" defer></script>
+{% endblock %}
+
 
 {% block body %}
 <div class="notif-page">
+    {# ── Header ── #}
     <div class="notif-header">
-        <h1>Notifications</h1>
+        <div class="notif-header-top">
+            <h1>Notifications</h1>
+            <a href="{{ path('app_notification_settings') }}" title="Paramètres des notifications"
+               style="color:var(--text-muted); display:flex; align-items:center; padding:.35rem; border-radius:8px; transition:color .15s, background .15s; text-decoration:none;"
+               onmouseover="this.style.color='var(--accent)';this.style.background='var(--accent-light)'"
+               onmouseout="this.style.color='var(--text-muted)';this.style.background='transparent'">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                </svg>
+            </a>
+        </div>
+        {% set unreadCount = notifications|filter(n => not n.isRead)|length %}
+        {% if unreadCount > 0 %}
+            <p class="notif-count-label">{{ unreadCount }} nouvelle{{ unreadCount > 1 ? 's' : '' }} notification{{ unreadCount > 1 ? 's' : '' }}</p>
+        {% endif %}
+        <div class="notif-header-actions">
+            <div class="notif-tabs">
+                <span class="notif-tab active" data-filter="all">Toutes</span>
+                <span class="notif-tab" data-filter="unread">
+                    Non lues{% if unreadCount > 0 %} ({{ unreadCount }}){% endif %}
+                </span>
+            </div>
+            {% if unreadCount > 0 %}
+                <button class="notif-mark-all" id="mark-all-btn">Tout marquer comme lu</button>
+            {% endif %}
+        </div>
     </div>
 
+    {# ── List ── #}
     {% if notifications is empty %}
         <div class="notif-empty">
             <div class="notif-empty-emoji">🔔</div>
             <p>Aucune notification pour le moment.</p>
         </div>
     {% else %}
-        <ul class="notif-list">
+        <ul class="notif-list" id="notif-list">
             {% for notif in notifications %}
-                <li>
+                <li class="notif-item-wrap" data-id="{{ notif.id }}" data-read="{{ notif.isRead ? '1' : '0' }}">
                     <a class="notif-item {{ not notif.isRead ? 'unread' : '' }}"
                        href="{{ notif.link ?? '#' }}">
 
@@ -144,6 +89,8 @@
                             <span class="notif-dot"></span>
                         {% endif %}
                     </a>
+
+                    <button class="notif-delete" title="Supprimer" data-id="{{ notif.id }}">×</button>
                 </li>
             {% endfor %}
         </ul>

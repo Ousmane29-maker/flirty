@@ -1,0 +1,67 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Paramètres de notifications — Flirty{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('../assets/styles/notificationSettings.css') }}">
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('../assets/scripts/notificationSettings.js') }}" defer></script>
+{% endblock %}
+
+{% block body %}
+<div class="settings-page">
+
+    <a class="settings-back" href="{{ path('app_notifications') }}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M15 18l-6-6 6-6"/>
+        </svg>
+        Retour aux notifications
+    </a>
+
+    <h1>Paramètres de notifications</h1>
+
+    <div class="notif-section">
+        <div class="notif-section-header">
+            <div class="notif-section-icon">🔔</div>
+            <div>
+                <p class="notif-section-title">Notifications à afficher</p>
+                <p class="notif-section-sub">Choisissez les types de notifications à afficher</p>
+            </div>
+        </div>
+
+        <div class="notif-row">
+            <div class="notif-row-label">🎉 Nouveaux matchs</div>
+            <label class="toggle">
+                <input type="checkbox" id="notifMatch" {% if pref.isNotifMatch %}checked{% endif %}>
+                <span class="toggle-track"></span>
+            </label>
+        </div>
+
+        <div class="notif-row">
+            <div class="notif-row-label">💬 Nouveaux messages</div>
+            <label class="toggle">
+                <input type="checkbox" id="notifMessage" {% if pref.isNotifMessage %}checked{% endif %}>
+                <span class="toggle-track"></span>
+            </label>
+        </div>
+
+        <div class="notif-row">
+            <div class="notif-row-label">❤️ Likes reçus</div>
+            <label class="toggle">
+                <input type="checkbox" id="notifLike" {% if pref.isNotifLike %}checked{% endif %}>
+                <span class="toggle-track"></span>
+            </label>
+        </div>
+    </div>
+
+    <div class="save-bar">
+        <span class="save-toast" id="save-toast">✓ Enregistré</span>
+        <button class="save-btn" id="save-btn">Enregistrer</button>
+    </div>
+</div>
+
+{% endblock %}
