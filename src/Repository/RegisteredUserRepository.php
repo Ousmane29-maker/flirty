@@ -118,11 +118,19 @@ class RegisteredUserRepository extends ServiceEntityRepository
      */
     public function getDistance($lat1, $lon1, $lat2, $lon2): float
     {
+        $l1 = (float)$lat1; $ln1 = (float)$lon1;
+        $l2 = (float)$lat2; $ln2 = (float)$lon2;
+
+        if ($l1 === 0.0 || $l2 === 0.0) return 0.0;
+
         $earthRadius = 6371;
-        $dLat = deg2rad($lat2 - $lat1);
-        $dLon = deg2rad($lon2 - $lon1);
-        $a = sin($dLat/2) * sin($dLat/2) + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($dLon/2) * sin($dLon/2);
+        $dLat = deg2rad($l2 - $l1);
+        $dLon = deg2rad($ln2 - $ln1);
+
+        $a = sin($dLat/2) * sin($dLat/2) +
+            cos(deg2rad($l1)) * cos(deg2rad($l2)) * sin($dLon/2) * sin($dLon/2);
         $c = 2 * atan2(sqrt($a), sqrt(1-$a));
+
         return $earthRadius * $c;
     }
 
