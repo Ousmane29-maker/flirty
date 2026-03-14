@@ -5,7 +5,6 @@ namespace App\Controller;
 use App\Entity\RegisteredUser;
 use App\Repository\ConversationRepository;
 use App\Repository\MutualLikeRepository;
-use App\Enum\InteractionType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -23,20 +22,38 @@ final class ConversationController extends AbstractController
             return $this->redirectToRoute('app_login');
         }
 
-        // Tous mes MutualLikes (dans les deux sens)
+        [$matches, $pending] = self::buildConversationLists($user, $conversationRepo, $mutualLikeRepo);
+
+        return $this->render('conversations/index.html.twig', [
+            'user'    => $user,
+            'matches' => $matches,
+            'pending' => $pending,
+        ]);
+    }
+
+    /**
+     * Construit les listes matches/pending pour un utilisateur donné.
+     * Utilisable depuis n'importe quel controller.
+     * @return array{0: array, 1: array}  [$matches, $pending]
+     */
+    public static function buildConversationLists(
+        RegisteredUser         $user,
+        ConversationRepository $conversationRepo,
+        MutualLikeRepository   $mutualLikeRepo
+    ): array {
+        // Tous les MutualLikes de l'utilisateur
         $mutualLikes = $mutualLikeRepo->createQueryBuilder('ml')
             ->where('ml.user1 = :me OR ml.user2 = :me')
             ->setParameter('me', $user)
             ->getQuery()
             ->getResult();
 
-        // Construire un Set des IDs matchés
         $matchedIds = [];
         foreach ($mutualLikes as $ml) {
             $matchedIds[] = ($ml->getUser1() === $user ? $ml->getUser2() : $ml->getUser1())->getId();
         }
 
-        // Toutes mes conversations avec leurs messages
+        // Toutes les conversations avec leurs messages
         $allConversations = $conversationRepo->createQueryBuilder('c')
             ->leftJoin('c.messages', 'm')
             ->addSelect('m')
@@ -69,10 +86,6 @@ final class ConversationController extends AbstractController
             }
         }
 
-        return $this->render('conversations/index.html.twig', [
-            'user' => $user,
-            'matches' => $matches,
-            'pending' => $pending,
-        ]);
+        return [$matches, $pending];
     }
 }

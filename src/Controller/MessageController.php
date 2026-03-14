@@ -24,7 +24,7 @@ final class MessageController extends AbstractController
     public function show(
         int $id,
         ConversationRepository $conversationRepo,
-        MutualLikeRepository $mutualLikeRepo,
+        MutualLikeRepository   $mutualLikeRepo,
         EntityManagerInterface $em
     ): Response {
         /** @var RegisteredUser $user */
@@ -39,22 +39,22 @@ final class MessageController extends AbstractController
         }
 
         // Chercher une conversation existante
-        $conversation = $conversationRepo->findOneBy(['user1' => $user,    'user2' => $other])
+        $conversation = $conversationRepo->findOneBy(['user1' => $user,  'user2' => $other])
             ?? $conversationRepo->findOneBy(['user1' => $other, 'user2' => $user]);
 
-        // Vérifier si c'est un match
+        // Vérifier si c'est un match mutuel
         $isMutual = (bool)(
-            $mutualLikeRepo->findOneBy(['user1' => $user,    'user2' => $other]) ||
+            $mutualLikeRepo->findOneBy(['user1' => $user,  'user2' => $other]) ||
             $mutualLikeRepo->findOneBy(['user1' => $other, 'user2' => $user])
         );
 
-        // Pas de conversation existante ET pas de match, accès interdit
+        // Pas de conversation ET pas de match → accès interdit
         if (!$conversation && !$isMutual) {
             $this->addFlash('danger', 'Vous devez matcher pour démarrer une conversation.');
             return $this->redirectToRoute('app_conversations');
         }
 
-        // Créer la conversation seulement si match mutuel confirmé
+        // Créer la conversation si match mutuel confirmé
         if (!$conversation) {
             $conversation = new Conversation();
             $conversation->setUser1($user);
@@ -63,7 +63,7 @@ final class MessageController extends AbstractController
             $em->flush();
         }
 
-        // Charger les messages triés par date
+        // Messages triés par date
         $messages = $em->createQueryBuilder()
             ->select('m')
             ->from(Message::class, 'm')
@@ -73,12 +73,21 @@ final class MessageController extends AbstractController
             ->getQuery()
             ->getResult();
 
+        // ── Sidebar : toutes les conversations de l'utilisateur ──
+        [$matches, $pending] = ConversationController::buildConversationLists(
+            $user,
+            $conversationRepo,
+            $mutualLikeRepo
+        );
+
         return $this->render('messages/show.html.twig', [
+            'user'         => $user,
             'other'        => $other,
             'conversation' => $conversation,
             'messages'     => $messages,
             'isMutual'     => $isMutual,
-            'user'           => $user,
+            'matches'      => $matches,
+            'pending'      => $pending,
         ]);
     }
 
@@ -90,7 +99,7 @@ final class MessageController extends AbstractController
         int $id,
         Request $request,
         ConversationRepository $conversationRepo,
-        MutualLikeRepository $mutualLikeRepo,
+        MutualLikeRepository   $mutualLikeRepo,
         EntityManagerInterface $em
     ): JsonResponse {
         /** @var RegisteredUser $me */
@@ -119,15 +128,12 @@ final class MessageController extends AbstractController
             return $this->json(['error' => 'Les liens ne sont pas autorisés'], 400);
         }
 
-        // Vérifier le match mutuel (seuls les matchs peuvent s'écrire librement)
         $isMutual = $mutualLikeRepo->findOneBy(['user1' => $me,    'user2' => $other])
             || $mutualLikeRepo->findOneBy(['user1' => $other, 'user2' => $me]);
 
-        // Trouver la conversation
         $conversation = $conversationRepo->findOneBy(['user1' => $me,    'user2' => $other])
             ?? $conversationRepo->findOneBy(['user1' => $other, 'user2' => $me]);
 
-        // Pas de conversation ET pas de match, refus
         if (!$conversation && !$isMutual) {
             return $this->json(['error' => 'Accès non autorisé'], 403);
         }
@@ -161,11 +167,11 @@ final class MessageController extends AbstractController
         $em->flush();
 
         return $this->json([
-            'success'    => true,
-            'id'         => $message->getId(),
-            'content'    => $content,
-            'sendingDate'=> $message->getSendingDate()->format('H:i'),
-            'authorId'   => $me->getId(),
+            'success'     => true,
+            'id'          => $message->getId(),
+            'content'     => $content,
+            'sendingDate' => $message->getSendingDate()->format('H:i'),
+            'authorId'    => $me->getId(),
         ]);
     }
 }
