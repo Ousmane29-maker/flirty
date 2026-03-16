@@ -44,6 +44,27 @@ function initChat() {
                 input.style.height = 'auto';
                 appendBubble(data.content, data.sendingDate, true);
                 messagesEl.scrollTop = messagesEl.scrollHeight;
+                // ── Mettre à jour la preview dans la sidebar ──
+                const activeItem = document.querySelector('.conv-item.active');
+                if (activeItem) {
+                    const preview = activeItem.querySelector('.conv-preview');
+                    if (preview) {
+                        const text = data.content.length > 45
+                            ? data.content.slice(0, 45) + '…'
+                            : data.content;
+                        preview.textContent = 'Vous : ' + text;
+                    }
+
+                    // Mettre à jour le timestamp
+                    const timestamp = activeItem.querySelector('.conv-timestamp');
+                    if (timestamp) {
+                        timestamp.textContent = data.sendingDate;
+                    }
+
+                    // Retirer le unread dot si présent
+                    const dot = activeItem.querySelector('.unread-dot');
+                    if (dot) dot.remove();
+                }
             } else {
                 alert(data.error || 'Erreur lors de l\'envoi');
             }

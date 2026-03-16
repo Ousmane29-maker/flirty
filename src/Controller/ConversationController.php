@@ -178,11 +178,7 @@ final class ConversationController extends AbstractController
     }
 
     // ── Méthode privée partagée ──────────────────────────────────────
-    private function buildLists(
-        RegisteredUser         $user,
-        ConversationRepository $conversationRepo,
-        MutualLikeRepository   $mutualLikeRepo
-    ): array {
+    private function buildLists(RegisteredUser $user, ConversationRepository $conversationRepo, MutualLikeRepository   $mutualLikeRepo): array {
         $mutualLikes = $mutualLikeRepo->createQueryBuilder('ml')
             ->where('ml.user1 = :me OR ml.user2 = :me')
             ->setParameter('me', $user)
@@ -199,7 +195,7 @@ final class ConversationController extends AbstractController
             ->addSelect('m')
             ->where('c.user1 = :me OR c.user2 = :me')
             ->setParameter('me', $user)
-            ->orderBy('m.sendingDate', 'DESC')
+            ->orderBy('m.sendingDate', 'ASC') // ASC
             ->getQuery()
             ->getResult();
 
@@ -217,6 +213,7 @@ final class ConversationController extends AbstractController
                 'lastMessage'  => $lastMessage,
                 'isMutual'     => $isMutual,
                 'isAuthor'     => $lastMessage && $lastMessage->getAuthor() === $user,
+                'lastDate'     => $lastMessage ? $lastMessage->getSendingDate() : null,
             ];
 
             if ($isMutual) {
@@ -225,6 +222,11 @@ final class ConversationController extends AbstractController
                 $pending[] = $entry;
             }
         }
+
+        // Trier par dernière activité décroissante
+        $sortByDate = fn($a, $b) => ($b['lastDate'] ?? new \DateTime('@0')) <=> ($a['lastDate'] ?? new \DateTime('@0'));
+        usort($matches, $sortByDate);
+        usort($pending, $sortByDate);
 
         return [$matches, $pending];
     }
