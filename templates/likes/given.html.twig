@@ -65,7 +65,9 @@
                 <div class="profile-header">
                   <h2>
                     {{ profile.pseudo }}
-                    <span style="opacity:0.85;font-weight:400;">, {{ date().diff(profile.birthDate).y }}</span>
+                    {% if profile.birthDate %}
+                        <span style="opacity:0.85;font-weight:400;">, {{ date().diff(profile.birthDate).y }}</span>
+                    {% endif %}
                   </h2>
 
                   <a href="#"
@@ -76,7 +78,9 @@
                   </a>
                 </div>
 
-                <p class="location">📍 {{ profile.city }} • {{ distances[profile.id]|number_format(1) }} km</p>
+                {% if profile.city %}
+                    <p class="location">📍 {{ profile.city }} • {{ distances[profile.id]|number_format(1) }} km</p>
+                {% endif %}
 
                 {% if profile.presentation %}
                   <p class="mini-bio">{{ profile.presentation|slice(0, 80) }}...</p>
