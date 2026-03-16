@@ -104,7 +104,7 @@ class InteractionTest extends WebTestCase
 
         // Vérification en base
         $interactionRepo = static::getContainer()->get(InteractionRepository::class);
-        $interactions = $interactionRepo->findAll();
+        $interactions = $interactionRepo->findBy(['fromUser' => $fromUser]);
         $this->assertCount(1, $interactions);
         $this->assertSame('like', $interactions[0]->getType()->value);
     }
@@ -130,7 +130,7 @@ class InteractionTest extends WebTestCase
         $this->assertSame('pass', $data['type']);
 
         $interactionRepo = static::getContainer()->get(InteractionRepository::class);
-        $interactions = $interactionRepo->findAll();
+        $interactions = $interactionRepo->findBy(['fromUser' => $fromUser]);
         $this->assertCount(1, $interactions);
         $this->assertSame('pass', $interactions[0]->getType()->value);
     }

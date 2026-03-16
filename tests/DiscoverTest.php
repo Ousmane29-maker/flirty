@@ -77,6 +77,7 @@ class DiscoverTest extends WebTestCase
         $user->setLatitude($latitude);
         $user->setLongitude($longitude);
         $user->setCity('Nancy');
+        $user->setZipCode('54000'); // requis pour le profil complet
         $user->setVisible($visible);
 
         $this->entityManager->persist($user);
