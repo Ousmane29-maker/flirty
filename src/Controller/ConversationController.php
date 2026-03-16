@@ -16,7 +16,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class ConversationController extends AbstractController
 {
-    // ── Liste des conversations ──────────────────────────────────────
+    // Liste des conversations
     #[Route('/conversations', name: 'app_conversations')]
     public function index(
         ConversationRepository $conversationRepo,
@@ -37,7 +37,7 @@ final class ConversationController extends AbstractController
         ]);
     }
 
-    // ── Affichage d'une conversation ─────────────────────────────────
+    // Affichage d'une conversation
     #[Route('/messages/{id}', name: 'app_conversation_show', requirements: ['id' => '\d+'])]
     public function show(
         int                    $id,
@@ -86,6 +86,13 @@ final class ConversationController extends AbstractController
             ->getQuery()
             ->getResult();
 
+        foreach ($messages as $msg) {
+            if ($msg->getAuthor() !== $user && !$msg->isRead()) {
+                $msg->setIsRead(true);
+            }
+        }
+        $em->flush();
+
         [$matches, $pending] = $this->buildLists($user, $conversationRepo, $mutualLikeRepo);
 
         return $this->render('messages/show.html.twig', [
@@ -99,7 +106,7 @@ final class ConversationController extends AbstractController
         ]);
     }
 
-    // ── Envoi d'un message (POST JSON) ───────────────────────────────
+    // Envoi d'un message (POST JSON)
     #[Route('/messages/{id}/send', name: 'app_message_send', methods: ['POST'], requirements: ['id' => '\d+'])]
     public function send(
         int                    $id,
@@ -177,7 +184,6 @@ final class ConversationController extends AbstractController
         ]);
     }
 
-    // ── Méthode privée partagée ──────────────────────────────────────
     private function buildLists(RegisteredUser $user, ConversationRepository $conversationRepo, MutualLikeRepository   $mutualLikeRepo): array {
         $mutualLikes = $mutualLikeRepo->createQueryBuilder('ml')
             ->where('ml.user1 = :me OR ml.user2 = :me')
@@ -207,6 +213,11 @@ final class ConversationController extends AbstractController
             $isMutual    = in_array($other->getId(), $matchedIds);
             $lastMessage = $conv->getMessages()->last() ?: null;
 
+            // Compter les messages non lus
+            $unreadCount = $conv->getMessages()->filter(
+                fn($m) => $m->getAuthor() !== $user && !$m->isRead()
+            )->count();
+
             $entry = [
                 'conversation' => $conv,
                 'other'        => $other,
@@ -214,6 +225,7 @@ final class ConversationController extends AbstractController
                 'isMutual'     => $isMutual,
                 'isAuthor'     => $lastMessage && $lastMessage->getAuthor() === $user,
                 'lastDate'     => $lastMessage ? $lastMessage->getSendingDate() : null,
+                'unreadCount'  => $unreadCount,
             ];
 
             if ($isMutual) {

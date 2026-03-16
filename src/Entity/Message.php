@@ -28,6 +28,10 @@ class Message
     #[ORM\JoinColumn(nullable: false)]
     private ?RegisteredUser $author = null;
 
+    #[ORM\Column(type: Types::BOOLEAN, options: ['default' => false])]
+    private bool $isRead = false;
+
+
     public function __construct()
     {
         $this->sendingDate = new \DateTime();
@@ -84,4 +88,7 @@ class Message
         $this->author = $author;
         return $this;
     }
+
+    public function isRead(): bool { return $this->isRead; }
+    public function setIsRead(bool $isRead): static { $this->isRead = $isRead; return $this; }
 }

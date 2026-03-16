@@ -8,7 +8,7 @@
             <input type="text" id="conv-search-input" placeholder="Rechercher...">
         </div>
         <div class="conv-filters">
-            <button class="conv-filter-btn" data-filter="all">Tous</button>
+            <button class="conv-filter-btn active" data-filter="all">Tous</button>
             <button class="conv-filter-btn" data-filter="matches">Matchs</button>
             <button class="conv-filter-btn" data-filter="pending">En attente</button>
         </div>
@@ -36,7 +36,7 @@
                 <div class="conv-info">
                     <div class="conv-name-row">
                         <span class="conv-pseudo">{{ eOther.pseudo }}</span>
-                        <span class="conv-timestamp">
+                        <span class="conv-timestamp {{ entry.unreadCount > 0 ? 'unread' : '' }}">
                             {% if eMsg %}
                                 {% set now = date() %}{% set sent = eMsg.sendingDate %}
                                 {% if now|date('Y-m-d') == sent|date('Y-m-d') %}{{ sent|date('H:i') }}
@@ -45,12 +45,16 @@
                             {% endif %}
                         </span>
                     </div>
-                    <div class="conv-preview">
-                        {% if eMsg %}{% if entry.isAuthor %}Vous : {% endif %}{{ eMsg.contenu|slice(0,45) }}{% if eMsg.contenu|length > 45 %}…{% endif %}
-                        {% else %}Démarrez la conversation !{% endif %}
+                    <div class="conv-preview-row">
+                        <div class="conv-preview">
+                            {% if eMsg %}{% if entry.isAuthor %}Vous : {% endif %}{{ eMsg.contenu|slice(0,45) }}{% if eMsg.contenu|length > 45 %}…{% endif %}
+                            {% else %}Démarrez la conversation !{% endif %}
+                        </div>
+                        {% if entry.unreadCount > 0 %}
+                            <span class="unread-badge">{{ entry.unreadCount }}</span>
+                        {% endif %}
                     </div>
                 </div>
-                {% if eMsg and not entry.isAuthor %}<div class="unread-dot"></div>{% endif %}
             </a>
         {% endfor %}
 

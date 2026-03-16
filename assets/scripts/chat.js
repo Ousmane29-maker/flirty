@@ -61,9 +61,9 @@ function initChat() {
                         timestamp.textContent = data.sendingDate;
                     }
 
-                    // Retirer le unread dot si présent
-                    const dot = activeItem.querySelector('.unread-dot');
-                    if (dot) dot.remove();
+                    const badge = activeItem.querySelector('.unread-badge');
+                    if (badge) badge.remove();
+
                 }
             } else {
                 alert(data.error || 'Erreur lors de l\'envoi');
