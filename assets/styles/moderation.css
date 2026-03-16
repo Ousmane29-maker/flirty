@@ -447,4 +447,26 @@ body.modal-open {
     display: block;
 }
 
+.report-meta {
+    margin-bottom: 1rem;
+}
+
+.report-meta p {
+    margin: 0.35rem 0;
+}
+
+.report-description {
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+}
+
+.report-description p {
+    margin: 0.5rem 0 0 0;
+    white-space: pre-line;
+    color: #111827;
+}
+
 

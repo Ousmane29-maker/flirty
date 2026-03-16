@@ -1,4 +1,46 @@
-<div class="card">
-    <h3>Liste des signalements</h3>
-    <p class="text-muted">À implémenter avec le Repository</p>
-</div>
+<div class="verification-grid">
+    {% for report in reports %}
+        <div class="card">
+            <div class="verification-header">
+                <div>
+                    <h3>Signalement #{{ report.id }}</h3>
+                    <p class="text-muted">
+                        {{ report.date ? report.date|date('d/m/Y') : 'Date inconnue' }}
+                    </p>
+                </div>
+
+                <span class="badge destructive">
+                    {{ report.type.value }}
+                </span>
+            </div>
+
+            <div class="report-meta">
+                <p>
+                    <strong>Signalé par :</strong>
+                    {{ report.transmitter ? report.transmitter.pseudo : 'Utilisateur inconnu' }}
+                </p>
+
+                <p>
+                    <strong>Profil concerné :</strong>
+                    {{ report.concern ? report.concern.pseudo : 'Utilisateur inconnu' }}
+                </p>
+            </div>
+
+            <div class="report-description">
+                <strong>Description :</strong>
+                <p>{{ report.description }}</p>
+            </div>
+
+            <div class="actions">
+                <form method="post" action="{{ path('moderation_report_process', { id: report.id }) }}">
+                    <button type="submit" class="btn primary">Marquer comme traité</button>
+                </form>
+            </div>
+        </div>
+    {% else %}
+        <div class="card">
+            <h3>Aucun signalement</h3>
+            <p class="text-muted">Il n'y a aucun signalement en attente.</p>
+        </div>
+    {% endfor %}
+</div>.

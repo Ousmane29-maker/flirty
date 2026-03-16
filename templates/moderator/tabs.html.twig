@@ -14,14 +14,12 @@
     </div>
 
     <div class="tabs-content">
-        <div id="verifications" class="tab-panel">
+        <div id="verifications" class="tab-panel active">
             {% include 'moderator/verifications.html.twig' with {'users': users} %}
         </div>
 
-        <!--
         <div id="reports" class="tab-panel">
-            {% include 'moderator/reports.html.twig' %}
+            {% include 'moderator/reports.html.twig' with {'reports': reports} %}
         </div>
-        -->
     </div>
 </div>

@@ -16,6 +16,17 @@ class ReportRepository extends ServiceEntityRepository
         parent::__construct($registry, Report::class);
     }
 
+    public function findPendingReports(): array
+    {
+        return $this->createQueryBuilder('r')
+            ->leftJoin('r.transmitter', 't')->addSelect('t')
+            ->leftJoin('r.concern', 'c')->addSelect('c')
+            ->andWhere('r.moderator IS NULL')
+            ->orderBy('r.date', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
     //    /**
     //     * @return Report[] Returns an array of Report objects
     //     */

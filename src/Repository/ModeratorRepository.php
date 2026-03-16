@@ -10,7 +10,7 @@ use Doctrine\Persistence\ManagerRegistry;
 /**
  * @extends ServiceEntityRepository<Moderator>
  */
-class ModeratorRepository extends User
+class ModeratorRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
     {
