@@ -68,7 +68,18 @@
                     <div class="profile-trigger">
                         <span class="username">{{ user.pseudo }}</span>
                         <div class="avatar-mini">
-                            <img src="https://ui-avatars.com/api/?name={{ user.pseudo|url_encode }}&background=718096" alt="Avatar">
+                            {% set photo = null %}
+                            {% for pic in user.pictures %}
+                                {% if pic.isProfilePicture %}{% set photo = pic.path %}{% endif %}
+                            {% endfor %}
+                            {% if photo is null and user.pictures|length > 0 %}
+                                {% set photo = user.pictures[0].path %}
+                            {% endif %}
+                            {% if photo %}
+                                <img src="{{ path('view_profile_photo', {filename: photo}) }}" alt="{{ user.pseudo }}">
+                            {% else %}
+                                <img src="https://ui-avatars.com/api/?name={{ user.pseudo|url_encode }}&background=718096" alt="{{ user.pseudo }}">
+                            {% endif %}
                         </div>
                     </div>
                     <div class="dropdown-content">
@@ -112,7 +123,6 @@
     }
 
     refreshBadge();
-    // Rafraîchir toutes les 30 secondes
     setInterval(refreshBadge, 30_000);
 })();
 </script>
