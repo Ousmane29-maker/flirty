@@ -1,0 +1,17 @@
+<nav class="rail">
+    <a class="rail-btn active" href="{{ path('app_conversations') }}" title="Messages">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+    </a>
+    <a class="rail-btn" href="#" title="Matchs">🔥</a>
+    <a class="rail-btn" href="#" title="Bloqués">🚫</a>
+    <div class="rail-spacer"></div>
+    <div class="rail-me" title="{{ user.pseudo }}">
+        {% set myPhoto = null %}
+        {% for pic in user.pictures %}{% if pic.isProfilePicture %}{% set myPhoto = pic.path %}{% endif %}{% endfor %}
+        {% if myPhoto is null and user.pictures|length > 0 %}{% set myPhoto = user.pictures[0].path %}{% endif %}
+        {% if myPhoto %}<img src="{{ path('view_profile_photo', {filename: myPhoto}) }}" alt="moi">
+        {% else %}{{ user.pseudo|upper|slice(0,2) }}{% endif %}
+    </div>
+</nav>

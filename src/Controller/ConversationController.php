@@ -2,15 +2,21 @@
 
 namespace App\Controller;
 
+use App\Entity\Conversation;
+use App\Entity\Message;
 use App\Entity\RegisteredUser;
 use App\Repository\ConversationRepository;
 use App\Repository\MutualLikeRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
 final class ConversationController extends AbstractController
 {
+    // ── Liste des conversations ──────────────────────────────────────
     #[Route('/conversations', name: 'app_conversations')]
     public function index(
         ConversationRepository $conversationRepo,
@@ -22,26 +28,161 @@ final class ConversationController extends AbstractController
             return $this->redirectToRoute('app_login');
         }
 
-        [$matches, $pending] = self::buildConversationLists($user, $conversationRepo, $mutualLikeRepo);
+        [$matches, $pending] = $this->buildLists($user, $conversationRepo, $mutualLikeRepo);
 
-        return $this->render('conversations/index.html.twig', [
+        return $this->render('messages/index.html.twig', [
             'user'    => $user,
             'matches' => $matches,
             'pending' => $pending,
         ]);
     }
 
-    /**
-     * Construit les listes matches/pending pour un utilisateur donné.
-     * Utilisable depuis n'importe quel controller.
-     * @return array{0: array, 1: array}  [$matches, $pending]
-     */
-    public static function buildConversationLists(
+    // ── Affichage d'une conversation ─────────────────────────────────
+    #[Route('/messages/{id}', name: 'app_conversation_show', requirements: ['id' => '\d+'])]
+    public function show(
+        int                    $id,
+        ConversationRepository $conversationRepo,
+        MutualLikeRepository   $mutualLikeRepo,
+        EntityManagerInterface $em
+    ): Response {
+        /** @var RegisteredUser $user */
+        $user = $this->getUser();
+        if (!$user instanceof RegisteredUser) {
+            return $this->redirectToRoute('app_login');
+        }
+
+        $other = $em->getRepository(RegisteredUser::class)->find($id);
+        if (!$other || $other === $user) {
+            return $this->redirectToRoute('app_conversations');
+        }
+
+        $conversation = $conversationRepo->findOneBy(['user1' => $user,  'user2' => $other])
+            ?? $conversationRepo->findOneBy(['user1' => $other, 'user2' => $user]);
+
+        $isMutual = (bool)(
+            $mutualLikeRepo->findOneBy(['user1' => $user,  'user2' => $other]) ||
+            $mutualLikeRepo->findOneBy(['user1' => $other, 'user2' => $user])
+        );
+
+        if (!$conversation && !$isMutual) {
+            $this->addFlash('danger', 'Vous devez matcher pour démarrer une conversation.');
+            return $this->redirectToRoute('app_conversations');
+        }
+
+        if (!$conversation) {
+            $conversation = new Conversation();
+            $conversation->setUser1($user);
+            $conversation->setUser2($other);
+            $em->persist($conversation);
+            $em->flush();
+        }
+
+        $messages = $em->createQueryBuilder()
+            ->select('m')
+            ->from(Message::class, 'm')
+            ->where('m.conversation = :conv')
+            ->setParameter('conv', $conversation)
+            ->orderBy('m.sendingDate', 'ASC')
+            ->getQuery()
+            ->getResult();
+
+        [$matches, $pending] = $this->buildLists($user, $conversationRepo, $mutualLikeRepo);
+
+        return $this->render('messages/show.html.twig', [
+            'user'         => $user,
+            'other'        => $other,
+            'conversation' => $conversation,
+            'messages'     => $messages,
+            'isMutual'     => $isMutual,
+            'matches'      => $matches,
+            'pending'      => $pending,
+        ]);
+    }
+
+    // ── Envoi d'un message (POST JSON) ───────────────────────────────
+    #[Route('/messages/{id}/send', name: 'app_message_send', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function send(
+        int                    $id,
+        Request                $request,
+        ConversationRepository $conversationRepo,
+        MutualLikeRepository   $mutualLikeRepo,
+        EntityManagerInterface $em
+    ): JsonResponse {
+        /** @var RegisteredUser $me */
+        $me = $this->getUser();
+        if (!$me instanceof RegisteredUser) {
+            return $this->json(['error' => 'Non authentifié'], 401);
+        }
+
+        $other = $em->getRepository(RegisteredUser::class)->find($id);
+        if (!$other) {
+            return $this->json(['error' => 'Utilisateur introuvable'], 404);
+        }
+
+        $data    = json_decode($request->getContent(), true);
+        $content = trim((string)($data['message'] ?? ''));
+
+        if ($content === '') {
+            return $this->json(['error' => 'Message vide'], 400);
+        }
+        if (mb_strlen($content) > 1000) {
+            return $this->json(['error' => 'Message trop long (max 1000 caractères)'], 400);
+        }
+        if (preg_match('/https?:\/\/|www\./i', $content)) {
+            return $this->json(['error' => 'Les liens ne sont pas autorisés'], 400);
+        }
+
+        $isMutual = $mutualLikeRepo->findOneBy(['user1' => $me,    'user2' => $other])
+            || $mutualLikeRepo->findOneBy(['user1' => $other, 'user2' => $me]);
+
+        $conversation = $conversationRepo->findOneBy(['user1' => $me,    'user2' => $other])
+            ?? $conversationRepo->findOneBy(['user1' => $other, 'user2' => $me]);
+
+        if (!$conversation && !$isMutual) {
+            return $this->json(['error' => 'Accès non autorisé'], 403);
+        }
+        if (!$conversation) {
+            return $this->json(['error' => 'Conversation introuvable'], 404);
+        }
+
+        if (!$isMutual) {
+            $count = $em->createQueryBuilder()
+                ->select('COUNT(m.id)')
+                ->from(Message::class, 'm')
+                ->where('m.conversation = :conv')
+                ->setParameter('conv', $conversation)
+                ->getQuery()
+                ->getSingleScalarResult();
+
+            if ($count > 0) {
+                return $this->json(['error' => 'Un seul message avant un match'], 403);
+            }
+        }
+
+        $message = new Message();
+        $message->setConversation($conversation);
+        $message->setAuthor($me);
+        $message->setContenu($content);
+        $message->setSendingDate(new \DateTime());
+
+        $em->persist($message);
+        $em->flush();
+
+        return $this->json([
+            'success'     => true,
+            'id'          => $message->getId(),
+            'content'     => $content,
+            'sendingDate' => $message->getSendingDate()->format('H:i'),
+            'authorId'    => $me->getId(),
+        ]);
+    }
+
+    // ── Méthode privée partagée ──────────────────────────────────────
+    private function buildLists(
         RegisteredUser         $user,
         ConversationRepository $conversationRepo,
         MutualLikeRepository   $mutualLikeRepo
     ): array {
-        // Tous les MutualLikes de l'utilisateur
         $mutualLikes = $mutualLikeRepo->createQueryBuilder('ml')
             ->where('ml.user1 = :me OR ml.user2 = :me')
             ->setParameter('me', $user)
@@ -53,7 +194,6 @@ final class ConversationController extends AbstractController
             $matchedIds[] = ($ml->getUser1() === $user ? $ml->getUser2() : $ml->getUser1())->getId();
         }
 
-        // Toutes les conversations avec leurs messages
         $allConversations = $conversationRepo->createQueryBuilder('c')
             ->leftJoin('c.messages', 'm')
             ->addSelect('m')
@@ -87,5 +227,64 @@ final class ConversationController extends AbstractController
         }
 
         return [$matches, $pending];
+    }
+
+    #[Route('/messages/{id}/partial', name: 'app_conversation_partial', requirements: ['id' => '\d+'])]
+    public function partial(
+        int                    $id,
+        ConversationRepository $conversationRepo,
+        MutualLikeRepository   $mutualLikeRepo,
+        EntityManagerInterface $em
+    ): Response {
+        /** @var RegisteredUser $user */
+        $user = $this->getUser();
+        if (!$user instanceof RegisteredUser) {
+            return $this->json(['error' => 'Non authentifié'], 401);
+        }
+
+        $other = $em->getRepository(RegisteredUser::class)->find($id);
+        if (!$other || $other === $user) {
+            return $this->json(['error' => 'Introuvable'], 404);
+        }
+
+        $conversation = $conversationRepo->findOneBy(['user1' => $user,  'user2' => $other])
+            ?? $conversationRepo->findOneBy(['user1' => $other, 'user2' => $user]);
+
+        $isMutual = (bool)(
+            $mutualLikeRepo->findOneBy(['user1' => $user,  'user2' => $other]) ||
+            $mutualLikeRepo->findOneBy(['user1' => $other, 'user2' => $user])
+        );
+
+        if (!$conversation && !$isMutual) {
+            return $this->json(['error' => 'Accès refusé'], 403);
+        }
+
+        if (!$conversation) {
+            $conversation = new Conversation();
+            $conversation->setUser1($user);
+            $conversation->setUser2($other);
+            $em->persist($conversation);
+            $em->flush();
+        }
+
+        $messages = $em->createQueryBuilder()
+            ->select('m')
+            ->from(Message::class, 'm')
+            ->where('m.conversation = :conv')
+            ->setParameter('conv', $conversation)
+            ->orderBy('m.sendingDate', 'ASC')
+            ->getQuery()
+            ->getResult();
+
+        $canSend = $isMutual || count($messages) === 0;
+
+        return $this->render('messages/_chat_window.html.twig', [
+            'user'         => $user,
+            'other'        => $other,
+            'conversation' => $conversation,
+            'messages'     => $messages,
+            'isMutual'     => $isMutual,
+            'canSend'      => $canSend,
+        ]);
     }
 }

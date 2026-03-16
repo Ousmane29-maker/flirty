@@ -1,0 +1,92 @@
+{% set photo = null %}
+{% for pic in other.pictures %}{% if pic.isProfilePicture %}{% set photo = pic.path %}{% endif %}{% endfor %}
+{% if photo is null and other.pictures|length > 0 %}{% set photo = other.pictures[0].path %}{% endif %}
+
+<div class="chat-window" id="chat-window">
+
+    <div class="chat-header">
+        <div class="chat-header-av-wrap">
+            <div class="chat-header-av">
+                {% if photo %}<img src="{{ path('view_profile_photo', {filename: photo}) }}" alt="{{ other.pseudo }}">
+                {% else %}{{ other.pseudo|upper|slice(0,1) }}{% endif %}
+            </div>
+            {% if isMutual %}<div class="chat-online-dot-header"></div>{% endif %}
+        </div>
+        <div class="chat-header-info">
+            <div class="chat-header-name">{{ other.pseudo }}</div>
+            <div class="chat-header-status">
+                {% if isMutual %}
+                    <div class="status-dot-green"></div>
+                    <span class="status-text online">Match ✨</span>
+                {% else %}
+                    <div class="status-dot-amber"></div>
+                    <span class="status-text pending">En attente de match</span>
+                {% endif %}
+            </div>
+        </div>
+        <button class="chat-more-btn">···</button>
+    </div>
+
+    <div class="chat-messages" id="chat-messages">
+
+        {% if not isMutual and messages|length == 0 %}
+            <div class="chat-empty-state">
+                <div class="chat-empty-emoji">💌</div>
+                <p>Envoyez un premier message à <strong>{{ other.pseudo }}</strong>.<br>
+                    S'il vous like en retour, la conversation s'ouvre !</p>
+            </div>
+        {% elseif not isMutual and messages|length > 0 %}
+            <div class="pending-banner">
+                ⏳ <strong>{{ other.pseudo }}</strong> n'a pas encore liké votre profil.
+                Vous ne pouvez pas envoyer d'autres messages pour le moment.
+            </div>
+        {% endif %}
+
+        {% set prevDate = null %}
+        {% for msg in messages %}
+            {% set msgDate = msg.sendingDate|date('Y-m-d') %}
+            {% if msgDate != prevDate %}
+                <div class="date-sep">
+                            <span>
+                                {% if msgDate == date()|date('Y-m-d') %}Aujourd'hui
+                                {% elseif msgDate == date('-1 day')|date('Y-m-d') %}Hier
+                                {% else %}{{ msg.sendingDate|date('d/m/Y') }}{% endif %}
+                            </span>
+                </div>
+                {% set prevDate = msgDate %}
+            {% endif %}
+
+            {% set isMe = msg.author.id == user.id %}
+            <div class="bubble-row {{ isMe ? 'me' : 'other' }}">
+                {% if not isMe %}
+                    <div class="bubble-mini-av">
+                        {% if photo %}<img src="{{ path('view_profile_photo', {filename: photo}) }}" alt="{{ other.pseudo }}">
+                        {% else %}{{ other.pseudo|upper|slice(0,1) }}{% endif %}
+                    </div>
+                {% endif %}
+                <div class="bubble">
+                    {{ msg.contenu }}
+                    <span class="bubble-time">{{ msg.sendingDate|date('H:i') }}</span>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% set canSend = isMutual or messages|length == 0 %}
+    <div class="chat-input-bar" data-send-url="{{ path('app_message_send', {id: other.id}) }}">
+        <div class="input-wrap">
+                    <textarea
+                        id="msg-input" rows="1" maxlength="1000"
+                        data-can-send="{{ canSend ? 'true' : 'false' }}"
+                        placeholder="{{ canSend ? 'Écrire un message...' : 'En attente de match...' }}"
+                        {% if not canSend %}disabled{% endif %}
+                    ></textarea>
+            <button class="send-btn" id="send-btn" {% if not canSend %}disabled{% endif %} title="Envoyer">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="white">
+                    <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+</div>

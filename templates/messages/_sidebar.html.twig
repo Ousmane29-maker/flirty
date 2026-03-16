@@ -1,0 +1,97 @@
+<div class="conv-column">
+    <div class="conv-col-header">
+        <div class="conv-col-title">Discussions</div>
+        <div class="conv-search-wrap">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+            </svg>
+            <input type="text" id="conv-search-input" placeholder="Rechercher...">
+        </div>
+        <div class="conv-filters">
+            <button class="conv-filter-btn" data-filter="all">Tous</button>
+            <button class="conv-filter-btn" data-filter="matches">Matchs</button>
+            <button class="conv-filter-btn" data-filter="pending">En attente</button>
+        </div>
+    </div>
+
+    <div class="conv-items">
+
+        {% for entry in matches %}
+            {% set eOther = entry.other %}
+            {% set eMsg   = entry.lastMessage %}
+            {% set ePhoto = null %}
+            {% for pic in eOther.pictures %}{% if pic.isProfilePicture %}{% set ePhoto = pic.path %}{% endif %}{% endfor %}
+            {% if ePhoto is null and eOther.pictures|length > 0 %}{% set ePhoto = eOther.pictures[0].path %}{% endif %}
+
+            <a class="conv-item conv-searchable conv-group-matches {{ activeOtherId is defined and eOther.id == activeOtherId ? 'active' : '' }}"
+               href="{{ path('app_conversation_show', {id: eOther.id}) }}"
+               data-conv-id="{{ eOther.id }}"
+               data-name="{{ eOther.pseudo|lower }}">
+                <div class="conv-avatar-wrap">
+                    <div class="conv-av">
+                        {% if ePhoto %}<img src="{{ path('view_profile_photo', {filename: ePhoto}) }}" alt="{{ eOther.pseudo }}">
+                        {% else %}{{ eOther.pseudo|upper|slice(0,1) }}{% endif %}
+                    </div>
+                </div>
+                <div class="conv-info">
+                    <div class="conv-name-row">
+                        <span class="conv-pseudo">{{ eOther.pseudo }}</span>
+                        <span class="conv-timestamp">
+                            {% if eMsg %}
+                                {% set now = date() %}{% set sent = eMsg.sendingDate %}
+                                {% if now|date('Y-m-d') == sent|date('Y-m-d') %}{{ sent|date('H:i') }}
+                                {% elseif now|date('N') - sent|date('N') == 1 %}Hier
+                                {% else %}{{ sent|date('d/m') }}{% endif %}
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="conv-preview">
+                        {% if eMsg %}{% if entry.isAuthor %}Vous : {% endif %}{{ eMsg.contenu|slice(0,45) }}{% if eMsg.contenu|length > 45 %}…{% endif %}
+                        {% else %}Démarrez la conversation !{% endif %}
+                    </div>
+                </div>
+                {% if eMsg and not entry.isAuthor %}<div class="unread-dot"></div>{% endif %}
+            </a>
+        {% endfor %}
+
+        {% for entry in pending %}
+            {% set eOther = entry.other %}
+            {% set eMsg   = entry.lastMessage %}
+            {% set ePhoto = null %}
+            {% for pic in eOther.pictures %}{% if pic.isProfilePicture %}{% set ePhoto = pic.path %}{% endif %}{% endfor %}
+            {% if ePhoto is null and eOther.pictures|length > 0 %}{% set ePhoto = eOther.pictures[0].path %}{% endif %}
+
+            <a class="conv-item pending-item conv-searchable conv-group-pending {{ activeOtherId is defined and eOther.id == activeOtherId ? 'active' : '' }}"
+               href="{{ path('app_conversation_show', {id: eOther.id}) }}"
+               data-conv-id="{{ eOther.id }}"
+               data-name="{{ eOther.pseudo|lower }}">
+                <div class="conv-avatar-wrap">
+                    <div class="conv-av">
+                        {% if ePhoto %}<img src="{{ path('view_profile_photo', {filename: ePhoto}) }}" alt="{{ eOther.pseudo }}">
+                        {% else %}{{ eOther.pseudo|upper|slice(0,1) }}{% endif %}
+                    </div>
+                </div>
+                <div class="conv-info">
+                    <div class="conv-name-row">
+                        <span class="conv-pseudo">{{ eOther.pseudo }}</span>
+                        <span class="conv-timestamp">
+                            {% if eMsg %}
+                                {% set now = date() %}{% set sent = eMsg.sendingDate %}
+                                {% if now|date('Y-m-d') == sent|date('Y-m-d') %}{{ sent|date('H:i') }}
+                                {% else %}{{ sent|date('d/m') }}{% endif %}
+                            {% endif %}
+                        </span>
+                    </div>
+                    {% if eMsg %}<div class="conv-preview">{{ eMsg.contenu|slice(0,45) }}{% if eMsg.contenu|length > 45 %}…{% endif %}</div>{% endif %}
+
+                </div>
+            </a>
+        {% endfor %}
+
+        {% if matches is empty and pending is empty %}
+            <div style="text-align:center;padding:40px 16px;color:#bbb;font-size:13px">
+                Aucune conversation.<br>Likez des profils !
+            </div>
+        {% endif %}
+    </div>
+</div>
