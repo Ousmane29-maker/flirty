@@ -284,11 +284,21 @@ body:has(.classeur-layout) {
 /* Séparateur de date */
 .date-sep {
     text-align: center;
-    font-size: 10px; color: #bbb;
-    letter-spacing: 0.8px; text-transform: uppercase;
-    margin: 14px 0 6px; font-weight: 600;
+    margin: 14px 0 6px;
+    display: flex;
+    justify-content: center;
 }
 
+.date-sep span {
+    background: #ffffff;
+    color: #54656f;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 999px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    letter-spacing: 0.2px;
+}
 /* Bulles */
 .bubble-row {
     display: flex; align-items: flex-end; gap: 8px;
@@ -326,30 +336,34 @@ body:has(.classeur-layout) {
     box-shadow: var(--shadow-md);
 }
 
-/* Messages reçus — turquoise clair */
 .bubble-row.other .bubble {
-    background: var(--accent-light);
-    color: var(--accent-dark);
+    background: #ffffff;
+    color: #111b21;
     border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) 4px;
-    box-shadow: var(--shadow-sm);
-    border: 1px solid rgba(78,205,196,0.25);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    border: none;
 }
+
 
 .bubble-time {
     font-size: 10px; opacity: 0.6;
     margin-top: 5px; display: block;
 }
 .bubble-row.me .bubble-time    { text-align: right; color: rgba(255,255,255,0.8); }
-.bubble-row.other .bubble-time { text-align: left;  color: var(--accent-dark); }
+.bubble-row.other .bubble-time {
+    color: #667781;
+}
 
 /* Bannière en attente */
 .pending-banner {
     margin: 16px 0;
     padding: 13px 18px;
-    background: var(--accent-light);
-    border: 1px solid rgba(78,205,196,0.3);
+    background: #ffffff;
+    color: #54656f;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    border: none;
     border-radius: var(--radius-md);
-    font-size: 12px; color: var(--accent-dark);
+    font-size: 12px;
     text-align: center; line-height: 1.7;
 }
 
@@ -410,3 +424,33 @@ body:has(.classeur-layout) {
 .send-btn:hover  { transform: scale(1.08) translateY(-1px); box-shadow: 0 6px 20px rgba(255,107,107,0.45); }
 .send-btn:active { transform: scale(0.95); }
 .send-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none; box-shadow: none; }
+
+.conv-filters {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.conv-filter-btn {
+    flex: 1;
+    padding: 5px 8px;
+    border-radius: 999px;
+    border: 1.5px solid #e9edef;
+    background: transparent;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gray);
+    cursor: pointer;
+    transition: var(--transition);
+    font-family: var(--font-main);
+}
+
+.conv-filter-btn:hover {
+    background: #f0f2f5;
+}
+
+.conv-filter-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+}

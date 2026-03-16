@@ -219,3 +219,33 @@ body:has(.classeur-layout) {
 }
 .empty-main-title { font-size: 16px; font-weight: 700; color: var(--dark); letter-spacing: -0.2px; }
 .empty-main-sub   { font-size: 13px; color: var(--gray); }
+
+.conv-filters {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.conv-filter-btn {
+    flex: 1;
+    padding: 5px 8px;
+    border-radius: 999px;
+    border: 1.5px solid #e9edef;
+    background: transparent;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gray);
+    cursor: pointer;
+    transition: var(--transition);
+    font-family: var(--font-main);
+}
+
+.conv-filter-btn:hover {
+    background: #f0f2f5;
+}
+
+.conv-filter-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+}

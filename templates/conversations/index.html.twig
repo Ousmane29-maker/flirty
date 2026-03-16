@@ -40,87 +40,86 @@
                     </svg>
                     <input type="text" id="conv-search-input" placeholder="Rechercher...">
                 </div>
+                {# ── Filtres ── #}
+                <div class="conv-filters">
+                    <button class="conv-filter-btn active" data-filter="all">Tous</button>
+                    <button class="conv-filter-btn" data-filter="matches">Matchs</button>
+                    <button class="conv-filter-btn" data-filter="pending">En attente</button>
+                </div>
             </div>
 
             <div class="conv-items">
 
                 {# ── Matchs ── #}
-                {% if matches is not empty %}
-                    <div class="conv-section-label">Matchs · {{ matches|length }}</div>
-                    {% for entry in matches %}
-                        {% set other = entry.other %}
-                        {% set msg   = entry.lastMessage %}
-                        {% set photo = null %}
-                        {% for pic in other.pictures %}{% if pic.isProfilePicture %}{% set photo = pic.path %}{% endif %}{% endfor %}
-                        {% if photo is null and other.pictures|length > 0 %}{% set photo = other.pictures[0].path %}{% endif %}
+                {% for entry in matches %}
+                    {% set other = entry.other %}
+                    {% set msg   = entry.lastMessage %}
+                    {% set photo = null %}
+                    {% for pic in other.pictures %}{% if pic.isProfilePicture %}{% set photo = pic.path %}{% endif %}{% endfor %}
+                    {% if photo is null and other.pictures|length > 0 %}{% set photo = other.pictures[0].path %}{% endif %}
 
-                        <a class="conv-item conv-searchable"
-                           href="{{ path('app_conversation_show', {id: other.id}) }}"
-                           data-name="{{ other.pseudo|lower }}">
-                            <div class="conv-avatar-wrap">
-                                <div class="conv-av">
-                                    {% if photo %}<img src="{{ path('view_profile_photo', {filename: photo}) }}" alt="{{ other.pseudo }}">
-                                    {% else %}{{ other.pseudo|upper|slice(0,1) }}{% endif %}
-                                </div>
+                    <a class="conv-item conv-searchable conv-group-matches"
+                       href="{{ path('app_conversation_show', {id: other.id}) }}"
+                       data-name="{{ other.pseudo|lower }}">
+                        <div class="conv-avatar-wrap">
+                            <div class="conv-av">
+                                {% if photo %}<img src="{{ path('view_profile_photo', {filename: photo}) }}" alt="{{ other.pseudo }}">
+                                {% else %}{{ other.pseudo|upper|slice(0,1) }}{% endif %}
                             </div>
-                            <div class="conv-info">
-                                <div class="conv-name-row">
-                                    <span class="conv-pseudo">{{ other.pseudo }}</span>
-                                    <span class="conv-timestamp">
-                                    {% if msg %}
-                                        {% set now = date() %}{% set sent = msg.sendingDate %}
-                                        {% if now|date('Y-m-d') == sent|date('Y-m-d') %}{{ sent|date('H:i') }}
-                                        {% elseif now|date('N') - sent|date('N') == 1 %}Hier
-                                        {% else %}{{ sent|date('d/m') }}{% endif %}
-                                    {% endif %}
-                                </span>
-                                </div>
-                                <div class="conv-preview">
-                                    {% if msg %}{% if entry.isAuthor %}Vous : {% endif %}{{ msg.contenu|slice(0,45) }}{% if msg.contenu|length > 45 %}…{% endif %}
-                                    {% else %}Démarrez la conversation !{% endif %}
-                                </div>
+                        </div>
+                        <div class="conv-info">
+                            <div class="conv-name-row">
+                                <span class="conv-pseudo">{{ other.pseudo }}</span>
+                                <span class="conv-timestamp">
+                            {% if msg %}
+                                {% set now = date() %}{% set sent = msg.sendingDate %}
+                                {% if now|date('Y-m-d') == sent|date('Y-m-d') %}{{ sent|date('H:i') }}
+                                {% elseif now|date('N') - sent|date('N') == 1 %}Hier
+                                {% else %}{{ sent|date('d/m') }}{% endif %}
+                            {% endif %}
+                        </span>
                             </div>
-                            {% if msg and not entry.isAuthor %}<div class="unread-dot"></div>{% endif %}
-                        </a>
-                    {% endfor %}
-                {% endif %}
+                            <div class="conv-preview">
+                                {% if msg %}{% if entry.isAuthor %}Vous : {% endif %}{{ msg.contenu|slice(0,45) }}{% if msg.contenu|length > 45 %}…{% endif %}
+                                {% else %}Démarrez la conversation !{% endif %}
+                            </div>
+                        </div>
+                        {% if msg and not entry.isAuthor %}<div class="unread-dot"></div>{% endif %}
+                    </a>
+                {% endfor %}
 
                 {# ── En attente ── #}
-                {% if pending is not empty %}
-                    <div class="conv-section-label" style="margin-top:12px">En attente · {{ pending|length }}</div>
-                    {% for entry in pending %}
-                        {% set other = entry.other %}
-                        {% set msg   = entry.lastMessage %}
-                        {% set photo = null %}
-                        {% for pic in other.pictures %}{% if pic.isProfilePicture %}{% set photo = pic.path %}{% endif %}{% endfor %}
-                        {% if photo is null and other.pictures|length > 0 %}{% set photo = other.pictures[0].path %}{% endif %}
+                {% for entry in pending %}
+                    {% set other = entry.other %}
+                    {% set msg   = entry.lastMessage %}
+                    {% set photo = null %}
+                    {% for pic in other.pictures %}{% if pic.isProfilePicture %}{% set photo = pic.path %}{% endif %}{% endfor %}
+                    {% if photo is null and other.pictures|length > 0 %}{% set photo = other.pictures[0].path %}{% endif %}
 
-                        <a class="conv-item pending-item conv-searchable"
-                           href="{{ path('app_conversation_show', {id: other.id}) }}"
-                           data-name="{{ other.pseudo|lower }}">
-                            <div class="conv-avatar-wrap">
-                                <div class="conv-av">
-                                    {% if photo %}<img src="{{ path('view_profile_photo', {filename: photo}) }}" alt="{{ other.pseudo }}">
-                                    {% else %}{{ other.pseudo|upper|slice(0,1) }}{% endif %}
-                                </div>
+                    <a class="conv-item pending-item conv-searchable conv-group-pending"
+                       href="{{ path('app_conversation_show', {id: other.id}) }}"
+                       data-name="{{ other.pseudo|lower }}">
+                        <div class="conv-avatar-wrap">
+                            <div class="conv-av">
+                                {% if photo %}<img src="{{ path('view_profile_photo', {filename: photo}) }}" alt="{{ other.pseudo }}">
+                                {% else %}{{ other.pseudo|upper|slice(0,1) }}{% endif %}
                             </div>
-                            <div class="conv-info">
-                                <div class="conv-name-row">
-                                    <span class="conv-pseudo">{{ other.pseudo }}</span>
-                                    <span class="conv-timestamp">
-                                    {% if msg %}
-                                        {% set now = date() %}{% set sent = msg.sendingDate %}
-                                        {% if now|date('Y-m-d') == sent|date('Y-m-d') %}{{ sent|date('H:i') }}
-                                        {% else %}{{ sent|date('d/m') }}{% endif %}
-                                    {% endif %}
-                                </span>
-                                </div>
-                                {% if msg %}<div class="conv-preview">{{ msg.contenu|slice(0,45) }}{% if msg.contenu|length > 45 %}…{% endif %}</div>{% endif %}
-                                <div class="conv-preview pending-tag">⏳ En attente de match</div>
+                        </div>
+                        <div class="conv-info">
+                            <div class="conv-name-row">
+                                <span class="conv-pseudo">{{ other.pseudo }}</span>
+                                <span class="conv-timestamp">
+                            {% if msg %}
+                                {% set now = date() %}{% set sent = msg.sendingDate %}
+                                {% if now|date('Y-m-d') == sent|date('Y-m-d') %}{{ sent|date('H:i') }}
+                                {% else %}{{ sent|date('d/m') }}{% endif %}
+                            {% endif %}
+                        </span>
                             </div>
-                        </a>
-                    {% endfor %}
-                {% endif %}
+                            {% if msg %}<div class="conv-preview">{{ msg.contenu|slice(0,45) }}{% if msg.contenu|length > 45 %}…{% endif %}</div>{% endif %}
+                        </div>
+                    </a>
+                {% endfor %}
 
                 {% if matches is empty and pending is empty %}
                     <div style="text-align:center;padding:40px 16px;color:#bbb;font-size:13px">
@@ -142,10 +141,30 @@
     </div>
 
     <script>
-        document.getElementById('conv-search-input').addEventListener('input', function () {
-            const q = this.value.toLowerCase().trim();
-            document.querySelectorAll('.conv-searchable').forEach(i => {
-                i.style.display = (i.dataset.name || '').includes(q) ? '' : 'none';
+        function applyFilters() {
+            const q = document.getElementById('conv-search-input').value.toLowerCase().trim();
+            const filter = document.querySelector('.conv-filter-btn.active')?.dataset.filter || 'all';
+
+            document.querySelectorAll('.conv-searchable').forEach(el => {
+                const matchesSearch = (el.dataset.name || '').includes(q);
+                const matchesFilter =
+                    filter === 'all' ||
+                    (filter === 'matches' && el.classList.contains('conv-group-matches')) ||
+                    (filter === 'pending' && el.classList.contains('conv-group-pending'));
+
+                el.style.display = (matchesSearch && matchesFilter) ? '' : 'none';
+            });
+        }
+
+        // Recherche
+        document.getElementById('conv-search-input').addEventListener('input', applyFilters);
+
+        // Filtres
+        document.querySelectorAll('.conv-filter-btn').forEach(btn => {
+            btn.addEventListener('click', function () {
+                document.querySelectorAll('.conv-filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                applyFilters();
             });
         });
     </script>
