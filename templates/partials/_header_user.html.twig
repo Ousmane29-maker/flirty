@@ -72,9 +72,6 @@
                             {% for pic in user.pictures %}
                                 {% if pic.isProfilePicture %}{% set photo = pic.path %}{% endif %}
                             {% endfor %}
-                            {% if photo is null and user.pictures|length > 0 %}
-                                {% set photo = user.pictures[0].path %}
-                            {% endif %}
                             {% if photo %}
                                 <img src="{{ path('view_profile_photo', {filename: photo}) }}" alt="{{ user.pseudo }}">
                             {% else %}

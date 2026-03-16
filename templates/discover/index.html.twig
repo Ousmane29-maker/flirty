@@ -14,127 +14,139 @@
 
 
 {% block body %}
-    <div class="discover-container">
-        <div class="stack-controls">
-            <a href="#" class="btn-filter-global">
-                {{ include('partials/icons/_user_search.html.twig') }}
-                <span>Filtrer</span>
+    {% if profileIncomplete %}
+        <div class="message-container">
+            <p style="font-size:1.1rem; color:#71717a;">Complétez votre profil pour voir vos recommandations.<br>
+                <strong>Date de naissance, genre, ville et code postal</strong> sont requis.
+            </p>
+            <a href="{{ path('app_profile') }}"
+               style="display:inline-block; margin-top:1rem; padding:.75rem 1.5rem; background:#7c3aed; color:#fff; border-radius:8px; text-decoration:none; font-weight:600;">
+                Compléter mon profil
             </a>
         </div>
 
-        <div class="stack-wrapper">
-
-            <div id="empty-stack-message" class="empty-state"
-                 style="display: {{ profiles is empty ? 'flex' : 'none' }}; flex-direction: column; align-items: center; justify-content: center; gap: 15px; padding: 40px; text-align: center;">
-                {% if hasMoreInDatabase %}
-                    <span style="font-size: 60px;">☕</span>
-                    <h3 style="margin: 0; color: #1a1a1a; font-size: 24px;">Beau travail !</h3>
-                    <p style="color: #666; margin: 0; max-width: 300px; line-height: 1.5;">
-                        Vous avez parcouru tous les profils de cette sélection. Prenez une pause ou découvrez une nouvelle liste.
-                    </p>
-
-                    <div style="display: flex; gap: 10px; margin-top: 10px;">
-                        <button onclick="window.location.reload()" class="btn btn-main">
-                            Recharger
-                        </button>
-
-                        {# Le lien secondaire pour les préférences #}
-                        <a href="{{ path('app_preference') }}" class="btn">
-                            Mes préférences
-                        </a>
-                    </div>
-                {% else %}
-                    {# CAS 2 : Base de données totalement vide pour ces critères #}
-                    <span style="font-size: 60px;">📡</span>
-                    <h3 style="margin: 0; color: #1a1a1a; font-size: 24px;">Plus personne autour...</h3>
-                    <p style="color: #666; margin: 0; max-width: 300px; line-height: 1.5;">
-                        Il n'y a plus de profils correspondant à vos critères actuels. Essayez d'élargir votre recherche.
-                    </p>
-
-                    <div style="display: flex; gap: 10px; margin-top: 10px;">
-                        {# Ici, le bouton principal devient les préférences #}
-                        <a href="{{ path('app_preference') }}" class="btn btn-main">
-                            Mes préférences
-                        </a>
-                    </div>
-                {% endif %}
-
+    {% else %}
+        <div class="discover-container">
+            <div class="stack-controls">
+                <a href="#" class="btn-filter-global">
+                    {{ include('partials/icons/_user_search.html.twig') }}
+                    <span>Filtrer</span>
+                </a>
             </div>
 
-            <div class="card-stack">
-                {% if profiles is not empty %}
-                    {% for item in profiles %}
-                        {% set profile = item.profile %}
-                        {% set distance = item.distance %}
+            <div class="stack-wrapper">
 
-                        <div class="profile-card" data-user-id="{{ profile.id }}" style="z-index: {{ profiles|length - loop.index0 }};">
-                            <div class="image-container">
-                                {% set profilePhoto = null %}
-                                {% for picture in profile.pictures %}
-                                    {% if picture.isProfilePicture %}
-                                        {% set profilePhoto = picture.path %}
-                                    {% endif %}
-                                {% endfor %}
+                <div id="empty-stack-message" class="empty-state"
+                     style="display: {{ profiles is empty ? 'flex' : 'none' }}; flex-direction: column; align-items: center; justify-content: center; gap: 15px; padding: 40px; text-align: center;">
+                    {% if hasMoreInDatabase %}
+                        <span style="font-size: 60px;">☕</span>
+                        <h3 style="margin: 0; color: #1a1a1a; font-size: 24px;">Beau travail !</h3>
+                        <p style="color: #666; margin: 0; max-width: 300px; line-height: 1.5;">
+                            Vous avez parcouru tous les profils de cette sélection. Prenez une pause ou découvrez une nouvelle liste.
+                        </p>
 
-                                {% if profilePhoto is null and profile.pictures|length > 0 %}
-                                    {% set profilePhoto = profile.pictures[0].path %}
-                                {% endif %}
+                        <div style="display: flex; gap: 10px; margin-top: 10px;">
+                            <button onclick="window.location.reload()" class="btn btn-main">
+                                Recharger
+                            </button>
 
-                                {% if profilePhoto %}
-                                    <img src="{{ path('view_profile_photo', {filename: profilePhoto}) }}" alt="Photo de {{ profile.pseudo }}">
-                                {% else %}
-                                    <img src="{{ asset('images/default-avatar.jpg') }}" alt="Photo par défaut">
-                                {% endif %}
+                            {# Le lien secondaire pour les préférences #}
+                            <a href="{{ path('app_preference') }}" class="btn">
+                                Mes préférences
+                            </a>
+                        </div>
+                    {% else %}
+                        {# CAS 2 : Base de données totalement vide pour ces critères #}
+                        <span style="font-size: 60px;">📡</span>
+                        <h3 style="margin: 0; color: #1a1a1a; font-size: 24px;">Plus personne autour...</h3>
+                        <p style="color: #666; margin: 0; max-width: 300px; line-height: 1.5;">
+                            Il n'y a plus de profils correspondant à vos critères actuels. Essayez d'élargir votre recherche.
+                        </p>
 
-                                <div class="profile-overlay">
-                                    <div class="profile-header">
-                                        <h2>
-                                            {{ profile.pseudo }}<span style="opacity: 0.85; font-weight: 400;">, {{ date().diff(profile.birthDate).y }}</span>
-                                        </h2>
-                                        <a href="#" class="btn-info" title="Voir le profil complet">
-                                            {{ include('partials/icons/_info.html.twig') }}
-                                        </a>
-                                    </div>
-                                    <p class="location">
-                                        📍 {{profile.city }} •
-                                        {% if distance is defined and distance is not null %}
-                                            {{ distance|round(1) }} km
-                                        {% else %}
-                                            X km
+                        <div style="display: flex; gap: 10px; margin-top: 10px;">
+                            {# Ici, le bouton principal devient les préférences #}
+                            <a href="{{ path('app_preference') }}" class="btn btn-main">
+                                Mes préférences
+                            </a>
+                        </div>
+                    {% endif %}
+
+                </div>
+
+                <div class="card-stack">
+                    {% if profiles is not empty %}
+                        {% for item in profiles %}
+                            {% set profile = item.profile %}
+                            {% set distance = item.distance %}
+
+                            <div class="profile-card" data-user-id="{{ profile.id }}" style="z-index: {{ profiles|length - loop.index0 }};">
+                                <div class="image-container">
+                                    {% set profilePhoto = null %}
+                                    {% for picture in profile.pictures %}
+                                        {% if picture.isProfilePicture %}
+                                            {% set profilePhoto = picture.path %}
                                         {% endif %}
-                                    </p>
+                                    {% endfor %}
 
-                                    {% if profile.presentation %}
-                                        <p class="mini-bio">{{ profile.presentation|slice(0, 80) }}...</p>
+                                    {% if profilePhoto is null and profile.pictures|length > 0 %}
+                                        {% set profilePhoto = profile.pictures[0].path %}
                                     {% endif %}
 
-                                    <div class="mini-interests">
-                                        {% for interest in profile.centerOfInterests|slice(0, 3) %}
-                                            <span class="interest-tag">{{ interest.name }}</span>
-                                        {% endfor %}
+                                    {% if profilePhoto %}
+                                        <img src="{{ path('view_profile_photo', {filename: profilePhoto}) }}" alt="Photo de {{ profile.pseudo }}">
+                                    {% else %}
+                                        <img src="{{ asset('images/default-avatar.jpg') }}" alt="Photo par défaut">
+                                    {% endif %}
+
+                                    <div class="profile-overlay">
+                                        <div class="profile-header">
+                                            <h2>
+                                                {{ profile.pseudo }}<span style="opacity: 0.85; font-weight: 400;">, {{ date().diff(profile.birthDate).y }}</span>
+                                            </h2>
+                                            <a href="#" class="btn-info" title="Voir le profil complet">
+                                                {{ include('partials/icons/_info.html.twig') }}
+                                            </a>
+                                        </div>
+                                        <p class="location">
+                                            📍 {{profile.city }} •
+                                            {% if distance is defined and distance is not null %}
+                                                {{ distance|round(1) }} km
+                                            {% else %}
+                                                X km
+                                            {% endif %}
+                                        </p>
+
+                                        {% if profile.presentation %}
+                                            <p class="mini-bio">{{ profile.presentation|slice(0, 80) }}...</p>
+                                        {% endif %}
+
+                                        <div class="mini-interests">
+                                            {% for interest in profile.centerOfInterests|slice(0, 3) %}
+                                                <span class="interest-tag">{{ interest.name }}</span>
+                                            {% endfor %}
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
 
-                            <div class="actions">
-                                <button class="btn-round pass btn-swipe-action" data-type="pass" title="Passer">
-                                    {{ include('partials/icons/_pass.html.twig') }}
-                                </button>
-                                <button class="btn-round message" title="Envoyer un message">
-                                    {{ include('partials/icons/_first_message.html.twig') }}
-                                </button>
-                                <button class="btn-round like btn-swipe-action" data-type="like" title="Liker">
-                                    {{ include('partials/icons/_like_profil.html.twig') }}
-                                </button>
+                                <div class="actions">
+                                    <button class="btn-round pass btn-swipe-action" data-type="pass" title="Passer">
+                                        {{ include('partials/icons/_pass.html.twig') }}
+                                    </button>
+                                    <button class="btn-round message" title="Envoyer un message">
+                                        {{ include('partials/icons/_first_message.html.twig') }}
+                                    </button>
+                                    <button class="btn-round like btn-swipe-action" data-type="like" title="Liker">
+                                        {{ include('partials/icons/_like_profil.html.twig') }}
+                                    </button>
+                                </div>
                             </div>
-                        </div>
-                    {% endfor %}
+                        {% endfor %}
 
-                    {% include 'discover/profile_view.html.twig' %}
-                {% endif %}
+                        {% include 'discover/profile_view.html.twig' %}
+                    {% endif %}
+                </div>
             </div>
         </div>
-    </div>
-
+    {% endif %}
 
 {% endblock %}

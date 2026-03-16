@@ -19,6 +19,25 @@ final class DiscoverController extends AbstractController
         if (!$user instanceof RegisteredUser) {
             return $this->redirectToRoute('app_login');
         }
+
+
+        // Vérifier que le profil est suffisamment rempli
+        $profileIncomplete = !$user->getBirthDate()
+            || !$user->getGender()
+            || !$user->getCity()
+            || !$user->getZipCode();
+
+        if ($profileIncomplete) {
+            return $this->render('discover/index.html.twig', [
+                'user'              => $user,
+                'profiles'          => [],
+                'hasMoreInDatabase' => false,
+                'profileIncomplete' => true,
+            ]);
+        }
+
+
+
         $nbProfiles = 10 ;
         $allProfilesFound = $userRepository->findRecommendations($user, $nbProfiles+1);
 
@@ -30,8 +49,8 @@ final class DiscoverController extends AbstractController
         return $this->render('discover/index.html.twig', [
             'user' => $user,
             'profiles' => $profiles,
-            'controller_name' => 'DiscoverController',
             'hasMoreInDatabase' => $hasMoreInDatabase,
+            'profileIncomplete' => false,
         ]);
     }
 
