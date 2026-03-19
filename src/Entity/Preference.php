@@ -29,6 +29,16 @@ class Preference
     #[ORM\Column(options: ['default' => false])]
     private bool $mailNotification = false;
 
+    // Filtre d'affichage des notifs
+    #[ORM\Column(options: ['default' => true])]
+    private bool $notifMatch = true;
+
+    #[ORM\Column(options: ['default' => true])]
+    private bool $notifMessage = true;
+
+    #[ORM\Column(options: ['default' => true])]
+    private bool $notifLike = true;
+
     #[ORM\OneToOne(inversedBy: 'preference', cascade: ['persist', 'remove'])]
     #[ORM\JoinColumn(nullable: false)]
     private ?RegisteredUser $user = null;
@@ -108,5 +118,35 @@ class Preference
         $this->user = $user;
 
         return $this;
+    }
+
+
+    public function isNotifMatch(): bool
+    {
+        return $this->notifMatch;
+    }
+
+    public function setNotifMatch(bool $v): static
+    {
+        $this->notifMatch = $v; return $this;
+    }
+
+    public function isNotifMessage(): bool
+    {
+        return $this->notifMessage;
+    }
+
+    public function setNotifMessage(bool $v): static
+    {
+        $this->notifMessage = $v; return $this;
+    }
+
+    public function isNotifLike(): bool
+    {
+        return $this->notifLike;
+    }
+    public function setNotifLike(bool $v): static
+    {
+        $this->notifLike = $v; return $this;
     }
 }

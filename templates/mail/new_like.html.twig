@@ -31,12 +31,18 @@
         <div class="content">
             <h2 style="color: #444;">Vous avez reçu like !</h2>
             <p>Bonjour <strong>{{ recipient.pseudo }}</strong>,</p>
-            <p>
-                Nous vous informons que vous avez reçu un like de la part de
-                <strong>{{ sender.pseudo }}</strong>.
-            </p>
+            <p>Nous vous informons que vous avez reçu un like de la part de <strong>{{ sender.pseudo }}</strong>.</p>
+            <p>Consultez son profil et likez-le en retour pour créer un match !</p>
+                <a href="{{ app.request.schemeAndHttpHost }}{{ path('app_likes_received') }}"
+                   style="display:inline-block; margin-top:1rem; padding:.75rem 1.5rem; background:#7c3aed; color:#fff; border-radius:8px; text-decoration:none; font-weight:600;">
+                    Voir qui m'a liké
+                </a>
             <br>
             <p>À très bientôt,<br>L'équipe Flirty</p>
+
+            <p style="margin-top:2rem; font-size:.8rem; color:#71717a;">
+                Vous recevez cet email car vous avez activé les notifications par email dans vos préférences.
+            </p>
         </div>
 
         <div class="footer">

@@ -72,7 +72,7 @@ class PreferenceFormType extends AbstractType
                 'label' => 'Distance maximale (km)',
                 'attr' => [
                     'min' => 10,
-                    'max' => 3000,
+                    'max' => 10000,
                     'class' => 'slider',
                 ],
             ])

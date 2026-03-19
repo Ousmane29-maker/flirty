@@ -10,6 +10,7 @@ use App\Repository\ConversationRepository;
 use App\Repository\InteractionRepository;
 use App\Repository\RegisteredUserRepository;
 use App\Repository\MutualLikeRepository;
+use App\Service\NotificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -24,13 +25,36 @@ final class InteractionController extends AbstractController
     {
         $preference = $toUser->getPreference();
 
-        if ($preference !== null && $preference->isMailNotification()) {
+        if ($preference !== null && $preference->isMailNotification() && $preference->isNotifLike()) {
             try {
                 $email = (new TemplatedEmail())
                     ->from(new Address('no-reply@appdating.com', 'Flirty'))
                     ->to($toUser->getEmail())
                     ->subject('Nouveau like reçu')
                     ->htmlTemplate('mail/new_like.html.twig')
+                    ->context([
+                        'sender' => $fromUser,
+                        'recipient' => $toUser,
+                    ]);
+
+                $mailer->send($email);
+            } catch (\Exception $e) {
+                // Erreur d'envoi mail non bloquante
+            }
+        }
+    }
+
+    private function sendMatchEmail(RegisteredUser $fromUser, RegisteredUser $toUser, MailerInterface $mailer): void
+    {
+        $preference = $toUser->getPreference();
+
+        if ($preference !== null && $preference->isMailNotification() && $preference->isNotifMatch()) {
+            try {
+                $email = (new TemplatedEmail())
+                    ->from(new Address('no-reply@appdating.com', 'Flirty'))
+                    ->to($toUser->getEmail())
+                    ->subject('Nouveau match')
+                    ->htmlTemplate('mail/new_match.html.twig')
                     ->context([
                         'sender' => $fromUser,
                         'recipient' => $toUser,
@@ -52,7 +76,8 @@ final class InteractionController extends AbstractController
         MailerInterface $mailer,
         InteractionRepository $interactionRepository,
         MutualLikeRepository $mutualLikeRepository,
-        ConversationRepository $conversationRepository
+        ConversationRepository $conversationRepository,
+        NotificationService $notificationService
     ): JsonResponse {
         /** @var RegisteredUser $fromUser */
         $fromUser = $this->getUser();
@@ -125,6 +150,10 @@ final class InteractionController extends AbstractController
         $entityManager->persist($interaction);
 
         if ($interactionType === InteractionType::LIKE) {
+            // Notification like
+            $notificationService->notifyLike($fromUser, $toUser);
+            $this->sendLikeEmail($fromUser, $toUser, $mailer);
+
             $reverseLike = $interactionRepository->findReverseLike($toUser, $fromUser);
 
             if ($reverseLike) {
@@ -154,13 +183,18 @@ final class InteractionController extends AbstractController
 
                         $entityManager->persist($conversation);
                     }
+
+                    $entityManager->flush();
+
+                    // Notification match
+                    $notificationService->notifyMatch($fromUser, $toUser);
+                    $this->sendMatchEmail($fromUser, $toUser, $mailer);
+                    $this->sendMatchEmail($toUser, $fromUser, $mailer);
                 }
             }
 
-            $this->sendLikeEmail($fromUser, $toUser, $mailer);
         }
 
-        $entityManager->flush();
 
         $matchNow = $mutualLikeRepository->findMatchBetween($fromUser, $toUser);
         $conversationNow = $conversationRepository->findBetween($fromUser, $toUser);

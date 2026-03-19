@@ -1,0 +1,87 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Paramètres de notifications — Flirty{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('../assets/styles/notificationSettings.css') }}">
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('../assets/scripts/notificationSettings.js') }}" defer></script>
+{% endblock %}
+
+{% block body %}
+<div class="settings-page">
+
+    <a class="settings-back" href="{{ path('app_notifications') }}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M15 18l-6-6 6-6"/>
+        </svg>
+        Retour aux notifications
+    </a>
+
+    <h1>Paramètres de notifications</h1>
+
+    <div class="notif-section">
+        <div class="notif-section-header">
+            <div class="notif-section-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="1.8">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                </svg>
+            </div>
+            <div>
+                <p class="notif-section-title">Notifications à recevoir</p>
+                <p class="notif-section-sub">Choisissez les types de notifications que vous souhaitez recevoir</p>
+            </div>
+        </div>
+
+        <div class="notif-row">
+            <div class="notif-row-label">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.8">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                </svg>
+                Nouveaux matchs
+            </div>
+            <label class="toggle">
+                <input type="checkbox" id="notifMatch" {% if pref.isNotifMatch %}checked{% endif %}>
+                <span class="toggle-track"></span>
+            </label>
+        </div>
+
+        <div class="notif-row">
+            <div class="notif-row-label">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="1.8">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                </svg>
+                Nouveaux messages
+            </div>
+            <label class="toggle">
+                <input type="checkbox" id="notifMessage" {% if pref.isNotifMessage %}checked{% endif %}>
+                <span class="toggle-track"></span>
+            </label>
+        </div>
+
+        <div class="notif-row">
+            <div class="notif-row-label">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e91e63" stroke-width="1.8">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                </svg>
+                Likes reçus
+            </div>
+            <label class="toggle">
+                <input type="checkbox" id="notifLike" {% if pref.isNotifLike %}checked{% endif %}>
+                <span class="toggle-track"></span>
+            </label>
+        </div>
+    </div>
+
+    <div class="save-bar">
+        <span class="save-toast" id="save-toast">✓ Enregistré</span>
+        <button class="save-btn" id="save-btn">Enregistrer</button>
+    </div>
+</div>
+
+{% endblock %}
