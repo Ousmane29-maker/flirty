@@ -42,9 +42,21 @@ function initChat() {
             if (res.ok && data.success) {
                 input.value = '';
                 input.style.height = 'auto';
+                // Ajouter "Aujourd'hui" seulement si aucun séparateur aujourd'hui n'existe déjà
+                const allSeps = messagesEl.querySelectorAll('.date-sep span');
+                const lastSep = allSeps[allSeps.length - 1];
+                const alreadyToday = lastSep && lastSep.textContent.includes("Aujourd'hui");
+
+                if (!alreadyToday) {
+                    const sep = document.createElement('div');
+                    sep.className = 'date-sep';
+                    sep.innerHTML = "<span>Aujourd'hui</span>";
+                    messagesEl.appendChild(sep);
+                }
+
                 appendBubble(data.content, data.sendingDate, true);
                 messagesEl.scrollTop = messagesEl.scrollHeight;
-                // ── Mettre à jour la preview dans la sidebar ──
+                // Mettre à jour la preview dans la sidebar
                 const activeItem = document.querySelector('.conv-item.active');
                 if (activeItem) {
                     const preview = activeItem.querySelector('.conv-preview');
@@ -64,6 +76,12 @@ function initChat() {
                     const badge = activeItem.querySelector('.unread-badge');
                     if (badge) badge.remove();
 
+                    // Remonter la conversation en haut de la liste
+                    const convItems = activeItem.closest('.conv-items');
+                    if (convItems) {
+                        convItems.prepend(activeItem);
+                    }
+
                 }
             } else {
                 alert(data.error || 'Erreur lors de l\'envoi');
@@ -74,6 +92,7 @@ function initChat() {
             sendBtn.disabled = false;
             input.focus();
         }
+
     }
 
     function appendBubble(content, time, isMe) {
@@ -88,6 +107,21 @@ function initChat() {
         bubble.appendChild(timeEl);
         row.appendChild(bubble);
         messagesEl.appendChild(row);
+    }
+
+    // Menu déroulant
+    const moreBtn  = document.getElementById('chat-more-btn');
+    const dropdown = document.getElementById('chat-dropdown');
+
+    if (moreBtn && dropdown) {
+        moreBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            dropdown.classList.toggle('open');
+        });
+        //click ailleur
+        document.addEventListener('click', function closeDropdown() {
+            dropdown.classList.remove('open');
+        });
     }
 }
 
@@ -162,6 +196,16 @@ function initNavigation() {
             chatWindow.outerHTML = html;
             window.history.pushState({}, '', `/messages/${id}`);
 
+            // ── Retirer le badge et remettre l'heure en normal ──
+            const activeItem = document.querySelector('.conv-item.active');
+            if (activeItem) {
+                const badge = activeItem.querySelector('.unread-badge');
+                if (badge) badge.remove();
+
+                const timestamp = activeItem.querySelector('.conv-timestamp');
+                if (timestamp) timestamp.classList.remove('unread');
+            }
+
             // Réinitialiser scroll + envoi sur le nouveau fragment
             initChat();
 
@@ -170,6 +214,8 @@ function initNavigation() {
         }
     });
 }
+
+
 
 // ══ POINT D'ENTRÉE ══
 document.addEventListener('DOMContentLoaded', function () {

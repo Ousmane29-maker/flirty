@@ -170,7 +170,10 @@ final class ConversationController extends AbstractController
         $message->setConversation($conversation);
         $message->setAuthor($me);
         $message->setContenu($content);
-        $message->setSendingDate(new \DateTime());
+
+        $date = new \DateTime();
+        $date->setTimezone(new \DateTimeZone('Europe/Paris')); // static timezone(Europe), to make dynamic later...
+        $message->setSendingDate($date);
 
         $em->persist($message);
         $em->flush();
@@ -289,6 +292,13 @@ final class ConversationController extends AbstractController
             ->orderBy('m.sendingDate', 'ASC')
             ->getQuery()
             ->getResult();
+
+        foreach ($messages as $msg) {
+            if ($msg->getAuthor() !== $user && !$msg->isRead()) {
+                $msg->setIsRead(true);
+            }
+        }
+        $em->flush();
 
         $canSend = $isMutual || count($messages) === 0;
 

@@ -41,7 +41,7 @@
                                 {% set now = date() %}{% set sent = eMsg.sendingDate %}
                                 {% if now|date('Y-m-d') == sent|date('Y-m-d') %}{{ sent|date('H:i') }}
                                 {% elseif now|date('N') - sent|date('N') == 1 %}Hier
-                                {% else %}{{ sent|date('d/m') }}{% endif %}
+                                {% else %}{{ sent|date('d/m/Y') }}{% endif %}
                             {% endif %}
                         </span>
                     </div>

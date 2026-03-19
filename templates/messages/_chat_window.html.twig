@@ -24,7 +24,32 @@
                 {% endif %}
             </div>
         </div>
-        <button class="chat-more-btn">···</button>
+
+        <div class="chat-more-wrap">
+            <button class="chat-more-btn" id="chat-more-btn">
+                {{ include('partials/icons/_ellipsis_vertical.html.twig') }}
+            </button>
+            <div class="chat-dropdown" id="chat-dropdown">
+                <a href="#">
+                    {{ include('partials/icons/_user_star.html.twig') }}
+                    <span>Ajouter aux favoris</span>
+                </a>
+                <a href="#" id="clear-chat">
+                    {{ include('partials/icons/_trash.html.twig') }}
+                    <span>Effacer la discussion</span>
+                </a>
+                <hr>
+                <a href="#" id="block-user" class="danger-link">
+                    {{ include('partials/icons/_message_circle_off.html.twig') }}
+                    <span>Bloquer {{ other.pseudo }}</span>
+                </a>
+                <a href="#" id="report-user" class="danger-link">
+                    {{ include('partials/icons/_flag.html.twig') }}
+                    <span>Signaler {{ other.pseudo }}</span>
+                </a>
+            </div>
+        </div>
+
     </div>
 
     <div class="chat-messages" id="chat-messages">

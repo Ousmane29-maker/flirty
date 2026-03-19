@@ -52,16 +52,6 @@
 .status-text.online  { color: var(--success); font-weight: 600; }
 .status-text.pending { color: var(--accent-dark); }
 
-.chat-more-btn {
-    background: var(--gray-light);
-    border: 1.5px solid #ececf0;
-    border-radius: var(--radius-sm);
-    padding: 7px 14px;
-    color: var(--gray); font-size: 16px;
-    cursor: pointer; font-family: var(--font-main);
-    transition: var(--transition);
-}
-.chat-more-btn:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
 
 /* Zone messages */
 .chat-messages {
@@ -200,3 +190,78 @@
 .send-btn:hover  { transform: scale(1.08) translateY(-1px); box-shadow: 0 6px 20px rgba(255,107,107,0.45); }
 .send-btn:active { transform: scale(0.95); }
 .send-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none; box-shadow: none; }
+
+
+.chat-more-wrap {
+    position: relative;
+}
+
+.chat-more-btn {
+    background: transparent;
+    border: none;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gray);
+    cursor: pointer;
+    transition: var(--transition);
+    flex-shrink: 0;
+}
+
+.chat-more-btn:hover {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+.chat-more-btn svg {
+    width: 20px;
+    height: 20px;
+}
+
+.chat-dropdown {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 100%;
+    margin-top: 4px;
+    background: var(--white);
+    min-width: 210px;
+    box-shadow: var(--shadow-lg);
+    border-radius: var(--radius-md);
+    padding: 6px 0;
+    z-index: 100;
+    border: 1px solid var(--gray-light);
+}
+
+.chat-dropdown.open {
+    display: block;
+}
+
+.chat-dropdown a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--dark);
+    text-decoration: none;
+    transition: var(--transition);
+}
+
+.chat-dropdown a:hover {
+    background: var(--gray-light);
+    color: var(--primary);
+}
+
+.chat-dropdown hr {
+    border: 0;
+    border-top: 1px solid var(--gray-light);
+    margin: 4px 0;
+}
+
+.chat-dropdown .danger-link { color: var(--danger); }
+.chat-dropdown .danger-link:hover { background: var(--primary-light); color: var(--danger); }
