@@ -14,25 +14,53 @@
     top: 50%;
     transform: translateY(-50%);
     z-index: 200;
-    padding: 10px 16px;
-    border-radius: 999px;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
     border: 1px solid rgba(0,0,0,0.12);
     background: white;
     cursor: pointer;
-    font-weight: 600;
-    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    transition: all 0.2s ease, opacity 0.2s ease;
 }
 
 .likes-nav-btn:hover {
-    transform: translateY(-50%) scale(1.03);
+    transform: translateY(-50%) scale(1.06);
 }
 
+.likes-nav-btn svg {
+    width: 28px;
+    height: 28px;
+    color: #333;
+}
+
+.likes-nav-btn:hover svg {
+    color: #ff4d6d;
+}
+
+.likes-nav-btn.disabled,
+.likes-nav-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.likes-nav-btn.disabled svg,
+.likes-nav-btn:disabled svg {
+    color: #aaa;
+}
+
+
 #btnPrev {
-    left: -120px;
+    left: -70px;
 }
 
 #btnNext {
-    right: -120px;
+    right: -70px;
 }
 
 @media (max-width: 700px) {
@@ -64,7 +92,6 @@
 .btn-like-outline:hover {
     background: #fff5f5 !important;
     transform: scale(1.08);
-
 }
 
 .btn-like-filled:hover {

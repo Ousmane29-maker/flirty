@@ -30,8 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
             card.classList.toggle('is-hidden', i !== index);
         });
 
-        if (btnPrev) btnPrev.disabled = (index === 0);
-        if (btnNext) btnNext.disabled = (index === cards.length - 1);
+        updateNavButtons(index, cards.length);
     }
 
     btnPrev?.addEventListener('click', (e) => {
@@ -65,6 +64,22 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         return {};
+    }
+
+    function updateNavButtons(currentIndex, total) {
+        const prevBtn = document.getElementById('btnPrev');
+        const nextBtn = document.getElementById('btnNext');
+
+        if (!prevBtn || !nextBtn) return;
+
+        const prevDisabled = currentIndex === 0;
+        const nextDisabled = currentIndex === total - 1;
+
+        prevBtn.disabled = prevDisabled;
+        nextBtn.disabled = nextDisabled;
+
+        prevBtn.classList.toggle('disabled', prevDisabled);
+        nextBtn.classList.toggle('disabled', nextDisabled);
     }
 
     // Supprime une carte du DOM et du tableau, puis re-render
@@ -162,3 +177,4 @@ document.addEventListener('DOMContentLoaded', () => {
 
     render();
 });
+
