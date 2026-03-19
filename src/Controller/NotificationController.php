@@ -20,8 +20,22 @@ final class NotificationController extends AbstractController
             return $this->redirectToRoute('app_login');
         }
 
+        $pref  = $me->getPreference();
+        $all   = $repo->findForUser($me);
+
+        // Filtrer selon les préférences (si pref nulle → tout afficher)
+        $notifications = array_filter($all, function ($n) use ($pref) {
+            if (!$pref) return true;
+            return match ($n->getType()) {
+                'like'    => $pref->isNotifLike(),
+                'match'   => $pref->isNotifMatch(),
+                'message' => $pref->isNotifMessage(),
+                default   => true,
+            };
+        });
+
         return $this->render('notifications/index.html.twig', [
-            'notifications' => $repo->findForUser($me),
+            'notifications' => array_values($notifications),
             'user'          => $me,
         ]);
     }
