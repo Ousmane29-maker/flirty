@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\UnregisteredUser;
+use App\Repository\ReportRepository;
 use App\Repository\UnregisteredUserRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -18,21 +19,23 @@ class ModeratorController extends AbstractController
 {
 
     #[Route('/moderation', name: 'moderation_dashboard')]
-    public function dashboard(UnregisteredUserRepository $repository): Response
+    public function dashboard(UnregisteredUserRepository $repository, ReportRepository $reportRepository): Response
     {
         if (!$this->isGranted('ROLE_MODERATOR')) {
             return $this->redirectToRoute('app_discover');
         }
 
         $users = $repository->findUsersWithDocuments();
-        // Plus tard : appels Repository
+        $reports = $reportRepository->findPendingReports();
+
         return $this->render('moderator/dashboard.html.twig', [
             'moderator' => $this->getUser(),
             'stats' => [
                 'verifications_pending' => count($users),
-                'reports_pending' => 'X',
+                'reports_pending' => count($reports),
             ],
             'users' => $users,
+            'reports' => $reports,
         ]);
     }
 
@@ -104,4 +107,20 @@ class ModeratorController extends AbstractController
         return new BinaryFileResponse($filePath);
     }
 
+    #[Route('/moderation/reports/{id}/process', name: 'moderation_report_process', methods: ['POST'])]
+    public function processReport(
+        Report $report,
+        EntityManagerInterface $em
+    ): Response {
+        if (!$this->isGranted('ROLE_MODERATOR')) {
+            return $this->redirectToRoute('app_discover');
+        }
+
+        $report->setModerator($this->getUser());
+        $em->flush();
+
+        $this->addFlash('success', 'Le signalement a bien été traité.');
+
+        return $this->redirectToRoute('moderation_dashboard');
+    }
 }
