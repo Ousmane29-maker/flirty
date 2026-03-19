@@ -22,7 +22,7 @@ class ReportRepository extends ServiceEntityRepository
             ->leftJoin('r.transmitter', 't')->addSelect('t')
             ->leftJoin('r.concern', 'c')->addSelect('c')
             ->andWhere('r.moderator IS NULL')
-            ->orderBy('r.date', 'DESC')
+            ->orderBy('r.date', 'ASC')
             ->getQuery()
             ->getResult();
     }
