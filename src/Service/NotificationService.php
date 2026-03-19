@@ -16,24 +16,30 @@ class NotificationService
 
     public function notifyLike(RegisteredUser $from, RegisteredUser $to): void
     {
-        $link = $this->urlGenerator->generate('app_likes_received', [], UrlGeneratorInterface::ABSOLUTE_PATH);
+        $pref = $to->getPreference();
+        if ($pref && !$pref->isNotifLike()) return;
 
+        $link = $this->urlGenerator->generate('app_likes_received', [], UrlGeneratorInterface::ABSOLUTE_PATH);
         $this->create($to, Notification::TYPE_LIKE, sprintf('%s a aimé votre profil', $from->getPseudo()), $link);
     }
 
     public function notifyMatch(RegisteredUser $user1, RegisteredUser $user2): void
     {
         foreach ([[$user1, $user2], [$user2, $user1]] as [$recipient, $other]) {
-            $link = $this->urlGenerator->generate('app_conversation_show', ['id' => $other->getId()], UrlGeneratorInterface::ABSOLUTE_PATH);
+            $pref = $recipient->getPreference();
+            if ($pref && !$pref->isNotifMatch()) continue;
 
+            $link = $this->urlGenerator->generate('app_conversation_show', ['id' => $other->getId()], UrlGeneratorInterface::ABSOLUTE_PATH);
             $this->create($recipient, Notification::TYPE_MATCH, sprintf('Vous avez un match avec %s', $other->getPseudo()), $link);
         }
     }
 
     public function notifyMessage(RegisteredUser $from, RegisteredUser $to): void
     {
-        $link = $this->urlGenerator->generate('app_conversation_show', ['id' => $from->getId()], UrlGeneratorInterface::ABSOLUTE_PATH);
+        $pref = $to->getPreference();
+        if ($pref && !$pref->isNotifMessage()) return;
 
+        $link = $this->urlGenerator->generate('app_conversation_show', ['id' => $from->getId()], UrlGeneratorInterface::ABSOLUTE_PATH);
         $this->create($to, Notification::TYPE_MESSAGE, sprintf('%s vous a envoyé un message', $from->getPseudo()), $link);
     }
 

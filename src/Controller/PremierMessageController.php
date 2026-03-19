@@ -26,7 +26,7 @@ class PremierMessageController extends AbstractController
     {
         $preference = $toUser->getPreference();
 
-        if ($preference !== null && $preference->isMailNotification()) {
+        if ($preference !== null && $preference->isMailNotification() && $preference->isNotifMessage()) {
             try {
                 $email = (new TemplatedEmail())
                     ->from(new Address('no-reply@appdating.com', 'Flirty'))

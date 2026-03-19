@@ -25,7 +25,7 @@ final class InteractionController extends AbstractController
     {
         $preference = $toUser->getPreference();
 
-        if ($preference !== null && $preference->isMailNotification()) {
+        if ($preference !== null && $preference->isMailNotification() && $preference->isNotifLike()) {
             try {
                 $email = (new TemplatedEmail())
                     ->from(new Address('no-reply@appdating.com', 'Flirty'))
@@ -48,7 +48,7 @@ final class InteractionController extends AbstractController
     {
         $preference = $toUser->getPreference();
 
-        if ($preference !== null && $preference->isMailNotification()) {
+        if ($preference !== null && $preference->isMailNotification() && $preference->isNotifMatch()) {
             try {
                 $email = (new TemplatedEmail())
                     ->from(new Address('no-reply@appdating.com', 'Flirty'))
