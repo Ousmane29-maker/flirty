@@ -6,6 +6,7 @@ use App\Repository\CenterOfInterestRepository;
 use App\Entity\RegisteredUser;
 use App\Entity\Preference;
 use App\Enum\Gender;
+use App\Repository\InteractionRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -17,7 +18,7 @@ final class PreferenceController extends AbstractController
 {
 
     #[Route('/preference', name: 'app_preference')]
-    public function index(Request $request, EntityManagerInterface $entityManager, CenterOfInterestRepository $centerOfInterestRepository): Response
+    public function index(Request $request, EntityManagerInterface $entityManager, InteractionRepository $interactionRepository, CenterOfInterestRepository $centerOfInterestRepository): Response
     {
         if (!$this->isGranted('ROLE_USER')) {
             return $this->redirectToRoute('app_login');
@@ -31,7 +32,7 @@ final class PreferenceController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-
+            $interactionRepository->resetPassedByUser($user); // clean the profile that I already passed
             $entityManager->flush();
 
             $this->addFlash('success', 'Vos préférences ont été mises à jour avec succès !');

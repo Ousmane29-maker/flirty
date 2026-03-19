@@ -17,7 +17,7 @@ class Message
     #[ORM\Column(type: Types::TEXT)]
     private ?string $contenu = null;
 
-    #[ORM\Column(type: Types::DATE_MUTABLE)]
+    #[ORM\Column(type: Types::DATETIME_MUTABLE)]
     private ?\DateTime $sendingDate = null;
 
     #[ORM\ManyToOne(targetEntity: Conversation::class, inversedBy: 'messages')]
@@ -27,6 +27,15 @@ class Message
     #[ORM\ManyToOne(targetEntity: RegisteredUser::class)]
     #[ORM\JoinColumn(nullable: false)]
     private ?RegisteredUser $author = null;
+
+    #[ORM\Column(type: Types::BOOLEAN, options: ['default' => false])]
+    private bool $isRead = false;
+
+
+    public function __construct()
+    {
+        $this->sendingDate = new \DateTime();
+    }
 
     public function getId(): ?int
     {
@@ -79,4 +88,7 @@ class Message
         $this->author = $author;
         return $this;
     }
+
+    public function isRead(): bool { return $this->isRead; }
+    public function setIsRead(bool $isRead): static { $this->isRead = $isRead; return $this; }
 }

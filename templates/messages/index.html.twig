@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('../assets/styles/chat-common.css') }}">
+    <link rel="stylesheet" href="{{ asset('../assets/styles/conversations.css') }}">
+{% endblock %}
+
+{% block javascripts %}
+    <script src="{{ asset('../assets/scripts/chat.js') }}" defer></script>
+{% endblock %}
+
+
+{% block body %}
+    <div class="classeur-layout">
+        {{ include('messages/_rail.html.twig') }}
+        {{ include('messages/_sidebar.html.twig') }}
+
+        <div class="main-area">
+            <div class="empty-main">
+                <div class="empty-main-icon">{{ include('partials/icons/_messages.html.twig') }}</div>
+                <div class="empty-main-title">Sélectionnez une conversation</div>
+                <div class="empty-main-sub">Vos messages apparaîtront ici</div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

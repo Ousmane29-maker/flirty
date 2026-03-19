@@ -1,0 +1,19 @@
+/* public/css/conversations.css */
+/* Spécifique à la page liste — charge chat-common.css en premier */
+
+.main-area {
+    flex: 1;
+    display: flex; flex-direction: column;
+    background: #f0f2f5;
+    align-items: center; justify-content: center;
+}
+
+.empty-main {
+    text-align: center;
+    display: flex; flex-direction: column;
+    align-items: center; gap: 14px;
+}
+
+.empty-main-icon svg { width: 64px; height: 64px; color: var(--gray); }
+.empty-main-title { font-size: 16px; font-weight: 700; color: var(--dark); letter-spacing: -0.2px; }
+.empty-main-sub   { font-size: 13px; color: var(--gray); }
