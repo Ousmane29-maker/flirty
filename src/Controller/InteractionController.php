@@ -195,6 +195,7 @@ final class InteractionController extends AbstractController
 
         }
 
+        $entityManager->flush();
 
         $matchNow = $mutualLikeRepository->findMatchBetween($fromUser, $toUser);
         $conversationNow = $conversationRepository->findBetween($fromUser, $toUser);
