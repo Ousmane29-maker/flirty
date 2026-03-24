@@ -5,6 +5,7 @@
 {% block stylesheets %}
     <link rel="stylesheet" href="{{ asset('../assets/styles/chat-common.css') }}">
     <link rel="stylesheet" href="{{ asset('../assets/styles/messages.css') }}">
+    <link rel="stylesheet" href="{{ asset('../assets/styles/report_modal.css') }}">
 {% endblock %}
 
 {% block javascripts %}
@@ -31,4 +32,7 @@
         {# ══ FENÊTRE DE CHAT ══ #}
         {{ include('messages/_chat_window.html.twig') }}
     </div>
+
+    {{ include('report/index.html.twig') }}
+
 {% endblock %}

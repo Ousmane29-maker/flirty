@@ -43,7 +43,7 @@
                     {{ include('partials/icons/_message_circle_off.html.twig') }}
                     <span>Bloquer {{ other.pseudo }}</span>
                 </a>
-                <a href="#" id="report-user" class="danger-link">
+                <a href="#" id="report-user" data-user-id="{{ other.id }}" data-pseudo="{{ other.pseudo }}" class="danger-link">
                     {{ include('partials/icons/_flag.html.twig') }}
                     <span>Signaler {{ other.pseudo }}</span>
                 </a>
