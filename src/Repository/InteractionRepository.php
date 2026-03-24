@@ -98,7 +98,7 @@ class InteractionRepository extends ServiceEntityRepository
     public function resetPassedByUser(RegisteredUser $user): void
     {
         $this->createQueryBuilder('i')
-            ->delete() // On passe en mode suppression
+            ->delete()
             ->andWhere('i.fromUser = :me')
             ->andWhere('i.type = :type')
             ->setParameter('me', $user)
