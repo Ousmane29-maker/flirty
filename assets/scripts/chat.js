@@ -10,6 +10,19 @@ function initChat() {
     // Scroll en bas
     messagesEl.scrollTop = messagesEl.scrollHeight;
 
+    const moreBtn  = document.getElementById('chat-more-btn');
+    const dropdown = document.getElementById('chat-dropdown');
+
+    if (moreBtn && dropdown) {
+        moreBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            dropdown.classList.toggle('open');
+        });
+        document.addEventListener('click', function closeDropdown() {
+            dropdown.classList.remove('open');
+        });
+    }
+
     if (!input || !sendBtn) return;
 
     const SEND_URL = document.querySelector('.chat-input-bar')?.dataset.sendUrl;
@@ -109,21 +122,68 @@ function initChat() {
         messagesEl.appendChild(row);
     }
 
-    // Menu déroulant
-    const moreBtn  = document.getElementById('chat-more-btn');
-    const dropdown = document.getElementById('chat-dropdown');
-
-    if (moreBtn && dropdown) {
-        moreBtn.addEventListener('click', function (e) {
-            e.stopPropagation();
-            dropdown.classList.toggle('open');
-        });
-        //click ailleur
-        document.addEventListener('click', function closeDropdown() {
-            dropdown.classList.remove('open');
-        });
-    }
 }
+
+// ══ BLOCAGE — enregistré une seule fois ══
+async function reloadChat(otherId) {
+    // Recharger la page entière pour mettre à jour sidebar + chat en même temps
+    window.location.reload();
+}
+
+function getOtherIdFromUrl() {
+    const parts = window.location.pathname.split('/');
+    return parts[parts.length - 1];
+}
+
+document.addEventListener('click', async function (e) {
+    const btn = e.target.closest('#block-user');
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (!confirm('Voulez-vous vraiment bloquer cette conversation ?')) return;
+
+    const otherId = getOtherIdFromUrl();
+    try {
+        const res  = await fetch(`/messages/${otherId}/block`, {
+            method: 'POST',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+            await reloadChat(otherId);
+        } else {
+            alert(data.error || 'Erreur lors du blocage.');
+        }
+    } catch {
+        alert('Erreur réseau.');
+    }
+});
+
+document.addEventListener('click', async function (e) {
+    const btn = e.target.closest('#unblock-user');
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (!confirm('Voulez-vous débloquer cette conversation ?')) return;
+
+    const otherId = getOtherIdFromUrl();
+    try {
+        const res  = await fetch(`/messages/${otherId}/unblock`, {
+            method: 'POST',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+            await reloadChat(otherId);
+        } else {
+            alert(data.error || 'Erreur lors du déblocage.');
+        }
+    } catch {
+        alert('Erreur réseau.');
+    }
+});
 
 // ══ FILTRES ══
 function initFilters() {
@@ -141,8 +201,8 @@ function initFilters() {
             const matchesFilter =
                 filter === 'all' ||
                 (filter === 'matches' && el.classList.contains('conv-group-matches')) ||
-                (filter === 'pending' && el.classList.contains('conv-group-pending'));
-
+                (filter === 'pending' && el.classList.contains('conv-group-pending')) ||
+                (filter === 'blocked' && el.classList.contains('conv-group-blocked'));
             el.style.display = (matchesSearch && matchesFilter) ? '' : 'none';
         });
     }
@@ -257,13 +317,8 @@ function initReportModal() {
 
     closeBtn.addEventListener('click', closeModal);
     cancelBtn.addEventListener('click', closeModal);
-    overlay.addEventListener('click', function (e) {
-        if (e.target === overlay) closeModal();
-    });
-
-    document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') closeModal();
-    });
+    overlay.addEventListener('click', function (e) { if (e.target === overlay) closeModal(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
 
     submitBtn.addEventListener('click', async function () {
         const reason = document.querySelector('input[name="report-reason"]:checked')?.value;

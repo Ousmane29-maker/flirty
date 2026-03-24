@@ -5,7 +5,7 @@
         </svg>
     </a>
     <a class="rail-btn" href="#" title="Matchs">🔥</a>
-    <a class="rail-btn" href="#" title="Bloqués">🚫</a>
+    <a class="rail-btn" href="#" id="rail-blocked-btn" title="Bloqués">🚫</a>
     <div class="rail-spacer"></div>
     <div class="rail-me" title="{{ user.pseudo }}">
         {% set myPhoto = null %}
@@ -15,3 +15,21 @@
         {% else %}{{ user.pseudo|upper|slice(0,2) }}{% endif %}
     </div>
 </nav>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const railBlockedBtn = document.getElementById('rail-blocked-btn');
+    if (!railBlockedBtn) return;
+
+    railBlockedBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        // Activer le filtre "bloqués" dans la sidebar
+        const blockedFilterBtn = document.querySelector('.conv-filter-btn[data-filter="blocked"]');
+        if (blockedFilterBtn) {
+            blockedFilterBtn.click();
+            // Scroll vers la sidebar
+            document.querySelector('.conv-column')?.scrollIntoView({ behavior: 'smooth' });
+        }
+    });
+});
+</script>

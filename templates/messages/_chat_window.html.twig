@@ -2,6 +2,11 @@
 {% for pic in other.pictures %}{% if pic.isProfilePicture %}{% set photo = pic.path %}{% endif %}{% endfor %}
 {% if photo is null and other.pictures|length > 0 %}{% set photo = other.pictures[0].path %}{% endif %}
 
+{# ══ Variables de blocage — définies EN HAUT pour être disponibles partout ══ #}
+{% set isBlockedByMe    = blockedBy is defined and blockedBy is not null and blockedBy.id == user.id %}
+{% set isBlockedByOther = blockedBy is defined and blockedBy is not null and blockedBy.id != user.id %}
+{% set isBlocked        = isBlockedByMe or isBlockedByOther %}
+
 <div class="chat-window" id="chat-window">
 
     <div class="chat-header">
@@ -39,10 +44,17 @@
                     <span>Effacer la discussion</span>
                 </a>
                 <hr>
-                <a href="#" id="block-user" class="danger-link">
-                    {{ include('partials/icons/_message_circle_off.html.twig') }}
-                    <span>Bloquer {{ other.pseudo }}</span>
-                </a>
+                {% if isBlockedByMe %}
+                    <a href="#" id="unblock-user" class="warning-link">
+                        {{ include('partials/icons/_message_circle_off.html.twig') }}
+                        <span>Débloquer {{ other.pseudo }}</span>
+                    </a>
+                {% elseif not isBlocked %}
+                    <a href="#" id="block-user" class="danger-link">
+                        {{ include('partials/icons/_message_circle_off.html.twig') }}
+                        <span>Bloquer {{ other.pseudo }}</span>
+                    </a>
+                {% endif %}
                 <a href="#" id="report-user" data-user-id="{{ other.id }}" data-pseudo="{{ other.pseudo }}" class="danger-link">
                     {{ include('partials/icons/_flag.html.twig') }}
                     <span>Signaler {{ other.pseudo }}</span>
@@ -72,11 +84,11 @@
             {% set msgDate = msg.sendingDate|date('Y-m-d') %}
             {% if msgDate != prevDate %}
                 <div class="date-sep">
-                            <span>
-                                {% if msgDate == date()|date('Y-m-d') %}Aujourd'hui
-                                {% elseif msgDate == date('-1 day')|date('Y-m-d') %}Hier
-                                {% else %}{{ msg.sendingDate|date('d/m/Y') }}{% endif %}
-                            </span>
+                    <span>
+                        {% if msgDate == date()|date('Y-m-d') %}Aujourd'hui
+                        {% elseif msgDate == date('-1 day')|date('Y-m-d') %}Hier
+                        {% else %}{{ msg.sendingDate|date('d/m/Y') }}{% endif %}
+                    </span>
                 </div>
                 {% set prevDate = msgDate %}
             {% endif %}
@@ -97,21 +109,32 @@
         {% endfor %}
     </div>
 
-    {% set canSend = isMutual or messages|length == 0 %}
-    <div class="chat-input-bar" data-send-url="{{ path('app_message_send', {id: other.id}) }}">
-        <div class="input-wrap">
-                    <textarea
-                        id="msg-input" rows="1" maxlength="1000"
-                        data-can-send="{{ canSend ? 'true' : 'false' }}"
-                        placeholder="{{ canSend ? 'Écrire un message...' : 'En attente de match...' }}"
-                        {% if not canSend %}disabled{% endif %}
-                    ></textarea>
-            <button class="send-btn" id="send-btn" {% if not canSend %}disabled{% endif %} title="Envoyer">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="white">
-                    <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
-                </svg>
-            </button>
+    {% set canSend = not isBlocked and (isMutual or messages|length == 0) %}
+
+    {% if isBlockedByMe %}
+        <div class="chat-blocked-bar">
+            🚫 Vous avez bloqué cette conversation.
         </div>
-    </div>
+    {% elseif isBlockedByOther %}
+        <div class="chat-blocked-bar">
+            🚫 Cette conversation a été bloquée.
+        </div>
+    {% else %}
+        <div class="chat-input-bar" data-send-url="{{ path('app_message_send', {id: other.id}) }}">
+            <div class="input-wrap">
+                <textarea
+                    id="msg-input" rows="1" maxlength="1000"
+                    data-can-send="{{ canSend ? 'true' : 'false' }}"
+                    placeholder="{{ canSend ? 'Écrire un message...' : 'En attente de match...' }}"
+                    {% if not canSend %}disabled{% endif %}
+                ></textarea>
+                <button class="send-btn" id="send-btn" {% if not canSend %}disabled{% endif %} title="Envoyer">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="white">
+                        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    {% endif %}
 
 </div>

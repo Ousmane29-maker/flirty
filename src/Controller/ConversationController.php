@@ -57,12 +57,13 @@ final class ConversationController extends AbstractController
             return $this->redirectToRoute('app_login');
         }
 
-        [$matches, $pending] = $this->buildLists($user, $conversationRepo, $mutualLikeRepo);
+        [$matches, $pending, $blocked] = $this->buildLists($user, $conversationRepo, $mutualLikeRepo);
 
         return $this->render('messages/index.html.twig', [
             'user'    => $user,
             'matches' => $matches,
             'pending' => $pending,
+            'blocked' => $blocked,
         ]);
     }
 
@@ -122,7 +123,7 @@ final class ConversationController extends AbstractController
         }
         $em->flush();
 
-        [$matches, $pending] = $this->buildLists($user, $conversationRepo, $mutualLikeRepo);
+        [$matches, $pending, $blocked] = $this->buildLists($user, $conversationRepo, $mutualLikeRepo);
 
         return $this->render('messages/show.html.twig', [
             'user'         => $user,
@@ -132,6 +133,8 @@ final class ConversationController extends AbstractController
             'isMutual'     => $isMutual,
             'matches'      => $matches,
             'pending'      => $pending,
+            'blocked'      => $blocked,
+            'blockedBy'    => $conversation?->getBlockedBy(),
         ]);
     }
 
@@ -175,6 +178,10 @@ final class ConversationController extends AbstractController
 
         $conversation = $conversationRepo->findOneBy(['user1' => $me,    'user2' => $other])
             ?? $conversationRepo->findOneBy(['user1' => $other, 'user2' => $me]);
+
+        if ($conversation && $conversation->isBlocked()) {
+            return $this->json(['error' => 'Cette conversation est bloquée'], 403);
+        }
 
         if (!$conversation && !$isMutual) {
             return $this->json(['error' => 'Accès non autorisé'], 403);
@@ -222,6 +229,75 @@ final class ConversationController extends AbstractController
         ]);
     }
 
+    #[Route('/messages/{id}/block', name: 'app_conversation_block', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function block(
+        int                    $id,
+        ConversationRepository $conversationRepo,
+        MutualLikeRepository   $mutualLikeRepo,
+        EntityManagerInterface $em
+    ): JsonResponse {
+        /** @var RegisteredUser $me */
+        $me = $this->getUser();
+        if (!$me instanceof RegisteredUser) {
+            return $this->json(['error' => 'Non authentifié'], 401);
+        }
+
+        $other = $em->getRepository(RegisteredUser::class)->find($id);
+        if (!$other) {
+            return $this->json(['error' => 'Utilisateur introuvable'], 404);
+        }
+
+        $conversation = $conversationRepo->findOneBy(['user1' => $me,    'user2' => $other])
+            ?? $conversationRepo->findOneBy(['user1' => $other, 'user2' => $me]);
+
+        if (!$conversation) {
+            return $this->json(['error' => 'Conversation introuvable'], 404);
+        }
+
+        if ($conversation->isBlocked()) {
+            return $this->json(['error' => 'Déjà bloquée'], 400);
+        }
+
+        $conversation->setBlockedBy($me);
+        $em->flush();
+
+        return $this->json(['success' => true]);
+    }
+
+    #[Route('/messages/{id}/unblock', name: 'app_conversation_unblock', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function unblock(
+        int                    $id,
+        ConversationRepository $conversationRepo,
+        EntityManagerInterface $em
+    ): JsonResponse {
+        /** @var RegisteredUser $me */
+        $me = $this->getUser();
+        if (!$me instanceof RegisteredUser) {
+            return $this->json(['error' => 'Non authentifié'], 401);
+        }
+
+        $other = $em->getRepository(RegisteredUser::class)->find($id);
+        if (!$other) {
+            return $this->json(['error' => 'Utilisateur introuvable'], 404);
+        }
+
+        $conversation = $conversationRepo->findOneBy(['user1' => $me,    'user2' => $other])
+            ?? $conversationRepo->findOneBy(['user1' => $other, 'user2' => $me]);
+
+        if (!$conversation) {
+            return $this->json(['error' => 'Conversation introuvable'], 404);
+        }
+
+        if ($conversation->getBlockedBy() !== $me) {
+            return $this->json(['error' => 'Non autorisé'], 403);
+        }
+
+        $conversation->setBlockedBy(null);
+        $em->flush();
+
+        return $this->json(['success' => true]);
+    }
+
     private function buildLists(RegisteredUser $user, ConversationRepository $conversationRepo, MutualLikeRepository   $mutualLikeRepo): array {
         $mutualLikes = $mutualLikeRepo->createQueryBuilder('ml')
             ->where('ml.user1 = :me OR ml.user2 = :me')
@@ -245,6 +321,8 @@ final class ConversationController extends AbstractController
 
         $matches = [];
         $pending = [];
+        $blocked = [];
+        $sortByDate = fn($a, $b) => ($b['lastDate'] ?? new \DateTime('@0')) <=> ($a['lastDate'] ?? new \DateTime('@0'));
 
         foreach ($allConversations as $conv) {
             $other       = $conv->getUser1() === $user ? $conv->getUser2() : $conv->getUser1();
@@ -264,21 +342,24 @@ final class ConversationController extends AbstractController
                 'isAuthor'     => $lastMessage && $lastMessage->getAuthor() === $user,
                 'lastDate'     => $lastMessage ? $lastMessage->getSendingDate() : null,
                 'unreadCount'  => $unreadCount,
+                'blockedBy'    => $conv->getBlockedBy(),
             ];
 
-            if ($isMutual) {
+            // Conversations bloquées → groupe séparé, retirées de matches/pending
+            if ($conv->isBlocked()) {
+                $blocked[] = $entry;
+            } elseif ($isMutual) {
                 $matches[] = $entry;
             } else {
                 $pending[] = $entry;
             }
         }
 
-        // Trier par dernière activité décroissante
-        $sortByDate = fn($a, $b) => ($b['lastDate'] ?? new \DateTime('@0')) <=> ($a['lastDate'] ?? new \DateTime('@0'));
         usort($matches, $sortByDate);
-        usort($pending, $sortByDate);
+        usort($pending,  $sortByDate);
+        usort($blocked,  $sortByDate);
 
-        return [$matches, $pending];
+        return [$matches, $pending, $blocked];
     }
 
     #[Route('/messages/{id}/partial', name: 'app_conversation_partial', requirements: ['id' => '\d+'])]
@@ -344,6 +425,7 @@ final class ConversationController extends AbstractController
             'messages'     => $messages,
             'isMutual'     => $isMutual,
             'canSend'      => $canSend,
+            'blockedBy'    => $conversation?->getBlockedBy(),
         ]);
     }
 }

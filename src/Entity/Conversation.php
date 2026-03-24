@@ -37,6 +37,10 @@ class Conversation
     #[ORM\OneToMany(targetEntity: Report::class, mappedBy: 'conversation')]
     private Collection $reports;
 
+    #[ORM\ManyToOne(targetEntity: RegisteredUser::class)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?RegisteredUser $blockedBy = null;
+
     public function __construct()
     {
         $this->messages = new ArrayCollection();
@@ -131,6 +135,27 @@ class Conversation
         }
 
         return $this;
+    }
+
+    public function getBlockedBy(): ?RegisteredUser
+    {
+        return $this->blockedBy;
+    }
+
+    public function setBlockedBy(?RegisteredUser $blockedBy): static
+    {
+        $this->blockedBy = $blockedBy;
+        return $this;
+    }
+
+    public function isBlockedBy(RegisteredUser $user): bool
+    {
+        return $this->blockedBy !== null && $this->blockedBy === $user;
+    }
+
+    public function isBlocked(): bool
+    {
+        return $this->blockedBy !== null;
     }
 
 }
