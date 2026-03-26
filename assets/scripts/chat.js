@@ -10,6 +10,19 @@ function initChat() {
     // Scroll en bas
     messagesEl.scrollTop = messagesEl.scrollHeight;
 
+    const moreBtn  = document.getElementById('chat-more-btn');
+    const dropdown = document.getElementById('chat-dropdown');
+
+    if (moreBtn && dropdown) {
+        moreBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            dropdown.classList.toggle('open');
+        });
+        document.addEventListener('click', function closeDropdown() {
+            dropdown.classList.remove('open');
+        });
+    }
+
     if (!input || !sendBtn) return;
 
     const SEND_URL = document.querySelector('.chat-input-bar')?.dataset.sendUrl;
@@ -109,21 +122,68 @@ function initChat() {
         messagesEl.appendChild(row);
     }
 
-    // Menu déroulant
-    const moreBtn  = document.getElementById('chat-more-btn');
-    const dropdown = document.getElementById('chat-dropdown');
-
-    if (moreBtn && dropdown) {
-        moreBtn.addEventListener('click', function (e) {
-            e.stopPropagation();
-            dropdown.classList.toggle('open');
-        });
-        //click ailleur
-        document.addEventListener('click', function closeDropdown() {
-            dropdown.classList.remove('open');
-        });
-    }
 }
+
+// ══ BLOCAGE — enregistré une seule fois ══
+async function reloadChat(otherId) {
+    // Recharger la page entière pour mettre à jour sidebar + chat en même temps
+    window.location.reload();
+}
+
+function getOtherIdFromUrl() {
+    const parts = window.location.pathname.split('/');
+    return parts[parts.length - 1];
+}
+
+document.addEventListener('click', async function (e) {
+    const btn = e.target.closest('#block-user');
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (!confirm('Voulez-vous vraiment bloquer cette conversation ?')) return;
+
+    const otherId = getOtherIdFromUrl();
+    try {
+        const res  = await fetch(`/messages/${otherId}/block`, {
+            method: 'POST',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+            await reloadChat(otherId);
+        } else {
+            alert(data.error || 'Erreur lors du blocage.');
+        }
+    } catch {
+        alert('Erreur réseau.');
+    }
+});
+
+document.addEventListener('click', async function (e) {
+    const btn = e.target.closest('#unblock-user');
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (!confirm('Voulez-vous débloquer cette conversation ?')) return;
+
+    const otherId = getOtherIdFromUrl();
+    try {
+        const res  = await fetch(`/messages/${otherId}/unblock`, {
+            method: 'POST',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+            await reloadChat(otherId);
+        } else {
+            alert(data.error || 'Erreur lors du déblocage.');
+        }
+    } catch {
+        alert('Erreur réseau.');
+    }
+});
 
 // ══ FILTRES ══
 function initFilters() {
@@ -141,8 +201,8 @@ function initFilters() {
             const matchesFilter =
                 filter === 'all' ||
                 (filter === 'matches' && el.classList.contains('conv-group-matches')) ||
-                (filter === 'pending' && el.classList.contains('conv-group-pending'));
-
+                (filter === 'pending' && el.classList.contains('conv-group-pending')) ||
+                (filter === 'blocked' && el.classList.contains('conv-group-blocked'));
             el.style.display = (matchesSearch && matchesFilter) ? '' : 'none';
         });
     }
@@ -215,11 +275,122 @@ function initNavigation() {
     });
 }
 
+// ══ REPORT MODAL ══
+function initReportModal() {
+    const overlay   = document.getElementById('report-modal-overlay');
+    const closeBtn  = document.getElementById('report-modal-close');
+    const cancelBtn = document.getElementById('report-btn-cancel');
+    const submitBtn = document.getElementById('report-btn-submit');
+    const pseudoEl  = document.getElementById('report-pseudo');
 
+    if (!overlay) return;
+
+    function openModal(userId, pseudo) {
+        pseudoEl.textContent   = pseudo;
+        overlay.dataset.reportType = 'conversation';
+        overlay.dataset.userId = userId;
+
+        document.querySelectorAll('input[name="report-reason"]').forEach(r => r.checked = false);
+        document.getElementById('report-description').value = '';
+
+        const wrap = document.getElementById('report-details-wrap');
+        if (wrap) wrap.style.display = 'none';
+
+        submitBtn.disabled    = false;
+        submitBtn.textContent = 'Signaler';
+
+        overlay.style.display = 'flex';
+    }
+
+    function closeModal() {
+        overlay.style.display = 'none';
+    }
+
+    // Délégation — fonctionne même après rechargement AJAX du chat
+    document.addEventListener('click', function (e) {
+        const btn = e.target.closest('#report-user');
+        if (!btn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        openModal(btn.dataset.userId, btn.dataset.pseudo);
+    });
+
+    closeBtn.addEventListener('click', closeModal);
+    cancelBtn.addEventListener('click', closeModal);
+    overlay.addEventListener('click', function (e) { if (e.target === overlay) closeModal(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+
+    submitBtn.addEventListener('click', async function () {
+        const reason = document.querySelector('input[name="report-reason"]:checked')?.value;
+        if (!reason) {
+            alert('Veuillez choisir une raison.');
+            return;
+        }
+
+        // Après la vérification de reason
+        if (reason === 'Autre') {
+            const description = document.getElementById('report-description').value.trim();
+            if (!description) {
+                alert('Veuillez décrire la situation.');
+                return;
+            }
+        }
+
+        const description = document.getElementById('report-description').value.trim();
+        const userId      = overlay.dataset.userId;
+
+        submitBtn.disabled    = true;
+        submitBtn.textContent = 'Envoi...';
+
+        try {
+            const reportType = overlay.dataset.reportType || 'conversation';
+            const res = await fetch(`/api/report/${reportType}/${userId}`, {
+                method:  'POST',
+                headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                body:    JSON.stringify({ reason, description }),
+            });
+
+            const data = await res.json();
+
+            if (res.ok && data.success) {
+                closeModal();
+                const toast = document.createElement('div');
+                toast.textContent = 'Signalement envoyé.';
+                Object.assign(toast.style, {
+                    position: 'fixed', bottom: '1.5rem', left: '50%',
+                    transform: 'translateX(-50%)',
+                    background: '#111827', color: '#fff',
+                    padding: '.65rem 1.25rem', borderRadius: '8px',
+                    fontSize: '.875rem', zIndex: '9999',
+                    boxShadow: '0 4px 12px rgba(0,0,0,.2)',
+                });
+                document.body.appendChild(toast);
+                setTimeout(() => toast.remove(), 3000);
+            } else {
+                alert(data.error || 'Erreur lors de l\'envoi signalement.');
+                submitBtn.disabled    = false;
+                submitBtn.textContent = 'Signaler';
+            }
+        } catch {
+            alert('Erreur réseau.');
+            submitBtn.disabled    = false;
+            submitBtn.textContent = 'Signaler';
+        }
+    });
+
+    // Afficher/masquer le champ détails selon la sélection
+    document.addEventListener('change', function (e) {
+        const radio = e.target.closest('input[name="report-reason"]');
+        if (!radio) return;
+        const wrap = document.getElementById('report-details-wrap');
+        if (wrap) wrap.style.display = radio.value === 'Autre' ? 'block' : 'none';
+    });
+}
 
 // ══ POINT D'ENTRÉE ══
 document.addEventListener('DOMContentLoaded', function () {
     initChat();
     initFilters();
     initNavigation();
+    initReportModal();
 });

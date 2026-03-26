@@ -11,6 +11,7 @@
             <button class="conv-filter-btn active" data-filter="all">Tous</button>
             <button class="conv-filter-btn" data-filter="matches">Matchs</button>
             <button class="conv-filter-btn" data-filter="pending">En attente</button>
+            <button class="conv-filter-btn" data-filter="blocked">Bloqués</button>
         </div>
     </div>
 
@@ -87,14 +88,53 @@
                         </span>
                     </div>
                     {% if eMsg %}<div class="conv-preview">{{ eMsg.contenu|slice(0,45) }}{% if eMsg.contenu|length > 45 %}…{% endif %}</div>{% endif %}
-
                 </div>
             </a>
         {% endfor %}
 
-        {% if matches is empty and pending is empty %}
+        {% for entry in blocked %}
+            {% set eOther = entry.other %}
+            {% set eMsg   = entry.lastMessage %}
+            {% set ePhoto = null %}
+            {% for pic in eOther.pictures %}{% if pic.isProfilePicture %}{% set ePhoto = pic.path %}{% endif %}{% endfor %}
+            {% if ePhoto is null and eOther.pictures|length > 0 %}{% set ePhoto = eOther.pictures[0].path %}{% endif %}
+
+            <a class="conv-item blocked-item conv-searchable conv-group-blocked {{ activeOtherId is defined and eOther.id == activeOtherId ? 'active' : '' }}"
+               href="{{ path('app_conversation_show', {id: eOther.id}) }}"
+               data-conv-id="{{ eOther.id }}"
+               data-name="{{ eOther.pseudo|lower }}">
+                <div class="conv-avatar-wrap">
+                    <div class="conv-av conv-av-blocked">
+                        {% if ePhoto %}<img src="{{ path('view_profile_photo', {filename: ePhoto}) }}" alt="{{ eOther.pseudo }}">
+                        {% else %}{{ eOther.pseudo|upper|slice(0,1) }}{% endif %}
+                    </div>
+                    <span class="conv-blocked-badge">🚫</span>
+                </div>
+                <div class="conv-info">
+                    <div class="conv-name-row">
+                        <span class="conv-pseudo">{{ eOther.pseudo }}</span>
+                        <span class="conv-timestamp">
+                            {% if eMsg %}
+                                {% set now = date() %}{% set sent = eMsg.sendingDate %}
+                                {% if now|date('Y-m-d') == sent|date('Y-m-d') %}{{ sent|date('H:i') }}
+                                {% else %}{{ sent|date('d/m') }}{% endif %}
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="conv-preview" style="color:#9ca3af;font-style:italic;font-size:12px">Conversation bloquée</div>
+                </div>
+            </a>
+        {% endfor %}
+
+        {% if matches is empty and pending is empty and blocked is empty %}
             <div style="text-align:center;padding:40px 16px;color:#bbb;font-size:13px">
                 Aucune conversation.<br>Likez des profils !
+            </div>
+        {% endif %}
+
+        {% if matches is empty and pending is empty and blocked is not empty %}
+            <div class="conv-group-blocked" style="text-align:center;padding:40px 16px;color:#bbb;font-size:13px">
+                Aucune conversation active.
             </div>
         {% endif %}
     </div>

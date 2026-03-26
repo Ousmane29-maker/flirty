@@ -1,0 +1,178 @@
+/* ── Report Modal ── */
+.report-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.45);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.report-modal {
+    background: #fff;
+    border-radius: 20px;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    overflow: hidden;
+    animation: reportSlideIn .2s ease;
+}
+
+@keyframes reportSlideIn {
+    from { transform: translateY(20px); opacity: 0; }
+    to   { transform: translateY(0);    opacity: 1; }
+}
+
+.report-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 1.5rem 1rem;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.report-modal-title {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #111827;
+}
+
+.report-modal-close {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #9ca3af;
+    padding: .25rem;
+    border-radius: 6px;
+    display: flex;
+    transition: color .15s, background .15s;
+}
+.report-modal-close:hover { color: #374151; background: #f3f4f6; }
+
+.report-modal-body {
+    padding: 1.25rem 1.5rem;
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+.report-modal-intro {
+    font-size: .875rem;
+    color: #6b7280;
+    margin: 0 0 1.25rem;
+    line-height: 1.5;
+}
+
+.report-modal-label {
+    font-size: .8rem;
+    font-weight: 600;
+    color: #374151;
+    margin: 0 0 .6rem;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+}
+
+/* Reasons */
+.report-reasons {
+    display: flex;
+    flex-direction: column;
+    gap: .4rem;
+}
+
+.report-reason-item {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .75rem 1rem;
+    border-radius: 10px;
+    border: 1.5px solid #e5e7eb;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+}
+.report-reason-item:hover { background: #f9fafb; border-color: #d1d5db; }
+.report-reason-item input[type="radio"] { display: none; }
+
+.report-reason-dot {
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    border: 2px solid #d1d5db;
+    flex-shrink: 0;
+    transition: border-color .15s, background .15s;
+    position: relative;
+}
+.report-reason-dot::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
+    background: #111827;
+    opacity: 0;
+    transition: opacity .15s;
+}
+.report-reason-item input:checked ~ .report-reason-dot {
+    border-color: #111827;
+    background: #111827;
+}
+.report-reason-item input:checked ~ .report-reason-dot::after { opacity: 1; background: #fff; }
+.report-reason-item:has(input:checked) {
+    border-color: #111827;
+    background: #f9fafb;
+}
+
+.report-reason-label { font-size: .9rem; color: #111827; }
+
+/* Textarea */
+#report-description {
+    width: 100%;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 10px;
+    padding: .75rem 1rem;
+    font-size: .875rem;
+    color: #111827;
+    resize: vertical;
+    font-family: inherit;
+    transition: border-color .15s;
+    box-sizing: border-box;
+}
+#report-description:focus { outline: none; border-color: #7c3aed; }
+
+/* Footer */
+.report-modal-footer {
+    display: flex;
+    gap: .75rem;
+    padding: 1rem 1.5rem 1.25rem;
+    border-top: 1px solid #f3f4f6;
+}
+
+.report-btn-cancel {
+    flex: 1;
+    padding: .75rem;
+    border-radius: 10px;
+    border: 1.5px solid #e5e7eb;
+    background: #fff;
+    color: #374151;
+    font-size: .9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background .15s;
+}
+.report-btn-cancel:hover { background: #f9fafb; }
+
+.report-btn-submit {
+    flex: 1;
+    padding: .75rem;
+    border-radius: 10px;
+    border: none;
+    background: #ef4444;
+    color: #fff;
+    font-size: .9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity .15s;
+}
+.report-btn-submit:hover { opacity: .88; }
+.report-btn-submit:disabled { opacity: .5; cursor: not-allowed; }

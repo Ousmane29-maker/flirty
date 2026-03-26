@@ -11,77 +11,64 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
-use App\Entity\Report;
-use App\Entity\Conversation;
-use App\Enum\ReportType;
-use App\Repository\ConversationRepository;
 
 final class ReportController extends AbstractController
 {
-   #[Route('/api/report/{type}/{id}', name: 'api_report_submit', methods: ['POST'])]
-   public function submitReport(
-       string $type,
-       int $id,
-       Request $request,
-       EntityManagerInterface $em,
-       RegisteredUserRepository $userRepo,
-       ConversationRepository $conversationRepo
-   ): JsonResponse {
-       /** @var RegisteredUser|null $author */
-       $author = $this->getUser();
-       if (!$author instanceof RegisteredUser) {
-           return new JsonResponse(['success' => false, 'message' => 'Utilisateur non authentifié'], 401);
-       }
+    #[Route('/api/report/{type}/{id}', name: 'api_report', methods: ['POST'], requirements: ['type' => 'user|conversation'])]
+    public function report(
+        string $type,
+        int $id,
+        Request $request,
+        EntityManagerInterface $em,
+        RegisteredUserRepository $userRepo
+    ): JsonResponse {
+        /** @var RegisteredUser $me */
+        $me = $this->getUser();
+        if (!$me instanceof RegisteredUser) {
+            return $this->json(['error' => 'Non authentifié'], 401);
+        }
 
-       $data = json_decode($request->getContent(), true);
-       $description = trim($data['description'] ?? '');
+        $concern = $userRepo->find($id);
+        if (!$concern || $concern === $me) {
+            return $this->json(['error' => 'Utilisateur introuvable'], 404);
+        }
 
-       if ($description === '') {
-           return new JsonResponse(['success' => false, 'message' => 'Description obligatoire'], 400);
-       }
+        $data        = json_decode($request->getContent(), true);
+        $reason      = trim((string)($data['reason'] ?? ''));
+        $description = trim((string)($data['description'] ?? ''));
 
-       $report = new Report();
-       $report->setDescription($description);
-       $report->setDate(new \DateTime());
-       $report->setTransmitter($author);
-       $report->setStatus('pending');
+        if ($reason === '') {
+            return $this->json(['error' => 'Veuillez choisir une raison'], 400);
+        }
 
-       if ($type === 'user') {
-           $concern = $userRepo->find($id);
-           if (!$concern instanceof RegisteredUser) {
-               return new JsonResponse(['success' => false, 'message' => 'Utilisateur introuvable'], 404);
-           }
+        $reportType = $type === 'conversation' ? ReportType::CONVERSATION : ReportType::USER;
 
-           $report->setType(ReportType::USER);
-           $report->setConcern($concern);
-       } elseif ($type === 'conversation') {
-           $conversation = $conversationRepo->find($id);
-           if (!$conversation) {
-               return new JsonResponse(['success' => false, 'message' => 'Conversation introuvable'], 404);
-           }
+        $existing = $em->createQueryBuilder()
+            ->select('COUNT(r.id)')
+            ->from(Report::class, 'r')
+            ->where('r.transmitter = :me AND r.concern = :concern AND r.type = :type AND r.date >= :since')
+            ->setParameter('me', $me)
+            ->setParameter('concern', $concern)
+            ->setParameter('type', $reportType)
+            ->setParameter('since', new \DateTime('-24 hours'))
+            ->getQuery()
+            ->getSingleScalarResult();
 
-           $otherUser = null;
-           foreach ($conversation->getParticipants() as $participant) {
-               if ($participant !== $author) {
-                   $otherUser = $participant;
-                   break;
-               }
-           }
+        if ($existing > 0) {
+            $label = $type === 'conversation' ? 'cette conversation' : 'ce profil';
+            return $this->json(['error' => "Vous avez déjà signalé $label récemment"], 429);
+        }
 
-           if (!$otherUser instanceof RegisteredUser) {
-               return new JsonResponse(['success' => false, 'message' => 'Utilisateur concerné introuvable'], 404);
-           }
+        $report = new Report();
+        $report->setType($reportType);
+        $report->setDescription($reason === 'Autre' ? $description : $reason . ($description ? ' — ' . $description : ''));
+        $report->setDate(new \DateTime());
+        $report->setTransmitter($me);
+        $report->setConcern($concern);
 
-           $report->setType(ReportType::CONVERSATION);
-           $report->setConcern($otherUser);
-           $report->setConversation($conversation);
-       } else {
-           return new JsonResponse(['success' => false, 'message' => 'Type de signalement invalide'], 400);
-       }
+        $em->persist($report);
+        $em->flush();
 
-       $em->persist($report);
-       $em->flush();
-
-       return new JsonResponse(['success' => true, 'message' => 'Signalement envoyé']);
-   }
+        return $this->json(['success' => true]);
+    }
 }

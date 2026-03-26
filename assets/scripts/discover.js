@@ -105,6 +105,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
     });
+
+    initReportModal();
 });
 
 
@@ -643,3 +645,159 @@ document.addEventListener('DOMContentLoaded', function() {
 
     console.log('Modale initialisée');
 });
+
+
+// ── Dropdown profil — au niveau global ──
+document.addEventListener('click', function (e) {
+    if (e.target.closest('#profile-more-btn')) {
+        e.stopPropagation();
+        const dropdown = document.getElementById('profile-dropdown');
+        if (dropdown) dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
+        return;
+    }
+
+    const dropdown = document.getElementById('profile-dropdown');
+    if (dropdown && !e.target.closest('#profile-dropdown')) {
+        dropdown.style.display = 'none';
+    }
+
+    if (e.target.closest('#profile-report-btn')) {
+        e.stopPropagation();
+        const dd = document.getElementById('profile-dropdown');
+        if (dd) dd.style.display = 'none';
+        if (!currentProfileData) return;
+
+        const overlay  = document.getElementById('report-modal-overlay');
+        const pseudoEl = document.getElementById('report-pseudo');
+        if (!overlay || !pseudoEl) { console.error('Modale signalement introuvable'); return; }
+
+        pseudoEl.textContent       = currentProfileData.pseudo;
+        overlay.dataset.userId     = currentProfileData.id;
+        overlay.dataset.reportType = 'user';
+
+        document.querySelectorAll('input[name="report-reason"]').forEach(r => r.checked = false);
+        const desc = document.getElementById('report-description');
+        if (desc) desc.value = '';
+        const wrap = document.getElementById('report-details-wrap');
+        if (wrap) wrap.style.display = 'none';
+
+        overlay.style.display = 'flex';
+    }
+});
+
+
+function initReportModal() {
+    const overlay   = document.getElementById('report-modal-overlay');
+    const closeBtn  = document.getElementById('report-modal-close');
+    const cancelBtn = document.getElementById('report-btn-cancel');
+    const submitBtn = document.getElementById('report-btn-submit');
+    const pseudoEl  = document.getElementById('report-pseudo');
+
+    if (!overlay) return;
+
+    function openModal(userId, pseudo) {
+        pseudoEl.textContent   = pseudo;
+        overlay.dataset.reportType = 'conversation';
+        overlay.dataset.userId = userId;
+
+        document.querySelectorAll('input[name="report-reason"]').forEach(r => r.checked = false);
+        document.getElementById('report-description').value = '';
+
+        const wrap = document.getElementById('report-details-wrap');
+        if (wrap) wrap.style.display = 'none';
+
+        submitBtn.disabled    = false;
+        submitBtn.textContent = 'Signaler';
+
+        overlay.style.display = 'flex';
+    }
+
+    function closeModal() {
+        overlay.style.display = 'none';
+    }
+
+    // Délégation — fonctionne même après rechargement AJAX du chat
+    document.addEventListener('click', function (e) {
+        const btn = e.target.closest('#report-user');
+        if (!btn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        openModal(btn.dataset.userId, btn.dataset.pseudo);
+    });
+
+    closeBtn.addEventListener('click', closeModal);
+    cancelBtn.addEventListener('click', closeModal);
+    overlay.addEventListener('click', function (e) {
+        if (e.target === overlay) closeModal();
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeModal();
+    });
+
+    submitBtn.addEventListener('click', async function () {
+        const reason = document.querySelector('input[name="report-reason"]:checked')?.value;
+        if (!reason) {
+            alert('Veuillez choisir une raison.');
+            return;
+        }
+
+        // Après la vérification de reason
+        if (reason === 'Autre') {
+            const description = document.getElementById('report-description').value.trim();
+            if (!description) {
+                alert('Veuillez décrire la situation.');
+                return;
+            }
+        }
+
+        const description = document.getElementById('report-description').value.trim();
+        const userId      = overlay.dataset.userId;
+
+        submitBtn.disabled    = true;
+        submitBtn.textContent = 'Envoi...';
+
+        try {
+            const reportType = overlay.dataset.reportType || 'conversation';
+            const res = await fetch(`/api/report/${reportType}/${userId}`, {
+                method:  'POST',
+                headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                body:    JSON.stringify({ reason, description }),
+            });
+
+            const data = await res.json();
+
+            if (res.ok && data.success) {
+                closeModal();
+                const toast = document.createElement('div');
+                toast.textContent = 'Signalement envoyé.';
+                Object.assign(toast.style, {
+                    position: 'fixed', bottom: '1.5rem', left: '50%',
+                    transform: 'translateX(-50%)',
+                    background: '#111827', color: '#fff',
+                    padding: '.65rem 1.25rem', borderRadius: '8px',
+                    fontSize: '.875rem', zIndex: '9999',
+                    boxShadow: '0 4px 12px rgba(0,0,0,.2)',
+                });
+                document.body.appendChild(toast);
+                setTimeout(() => toast.remove(), 3000);
+            } else {
+                alert(data.error || 'Erreur lors de l\'envoi du signalement.');
+                submitBtn.disabled    = false;
+                submitBtn.textContent = 'Signaler';
+            }
+        } catch {
+            alert('Erreur réseau.');
+            submitBtn.disabled    = false;
+            submitBtn.textContent = 'Signaler';
+        }
+    });
+
+    // Afficher/masquer le champ détails selon la sélection
+    document.addEventListener('change', function (e) {
+        const radio = e.target.closest('input[name="report-reason"]');
+        if (!radio) return;
+        const wrap = document.getElementById('report-details-wrap');
+        if (wrap) wrap.style.display = radio.value === 'Autre' ? 'block' : 'none';
+    });
+}
