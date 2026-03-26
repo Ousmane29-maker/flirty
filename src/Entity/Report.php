@@ -6,7 +6,6 @@ use App\Enum\ReportType;
 use App\Repository\ReportRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
-use Doctrine\DBAL\Types\Types;
 use App\Entity\Conversation;
 
 #[ORM\Entity(repositoryClass: ReportRepository::class)]
@@ -33,7 +32,7 @@ class Report
     #[ORM\JoinColumn(nullable: false)]
     private ?RegisteredUser $transmitter = null;
 
-    #[ORM\ManyToOne(inversedBy: 'reports')]
+    #[ORM\ManyToOne(inversedBy: 'receivedReports')]
     #[ORM\JoinColumn(nullable: false)]
     private ?RegisteredUser $concern = null;
 
