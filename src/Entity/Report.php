@@ -32,7 +32,7 @@ class Report
     #[ORM\JoinColumn(nullable: false)]
     private ?RegisteredUser $transmitter = null;
 
-    #[ORM\ManyToOne(inversedBy: 'receivedReports')]
+    #[ORM\ManyToOne(targetEntity: RegisteredUser::class)]
     #[ORM\JoinColumn(nullable: false)]
     private ?RegisteredUser $concern = null;
 

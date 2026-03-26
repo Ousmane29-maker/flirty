@@ -17,7 +17,7 @@ class MutualLike
     #[ORM\Column(type: Types::DATE_MUTABLE)]
     private ?\DateTime $date = null;
 
-    #[ORM\ManyToOne(targetEntity: RegisteredUser::class)]
+    #[ORM\ManyToOne(targetEntity: RegisteredUser::class, inversedBy: 'mutualLikes')]
     #[ORM\JoinColumn(nullable: false)]
     private ?RegisteredUser $user1 = null;
 

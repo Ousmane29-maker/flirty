@@ -39,7 +39,7 @@ class ReportRepository extends ServiceEntityRepository
             ->leftJoin('conv.messages', 'm')->addSelect('m')
             ->where('r.id = :id')
             ->setParameter('id', $id)
-            ->orderBy('m.sentAt', 'ASC')
+            ->orderBy('m.sendingDate', 'ASC')
             ->getQuery()
             ->getOneOrNullResult();
     }

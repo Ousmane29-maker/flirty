@@ -64,6 +64,7 @@ class ModeratorController extends AbstractController
         return $this->render('moderator/report_show.html.twig', [
             'report' => $report,
             'historyReports' => $history,
+            'moderator' => $user,
         ]);
     }
 
@@ -103,10 +104,9 @@ class ModeratorController extends AbstractController
                 $concern->setStatus('blocked');
 
                 $notification = new Notification();
-                $notification->setReceiver($concern);
+                $notification->setRecipient($concern);
                 $notification->setType('moderation');
-                $notification->setContent('Votre compte a été bloqué suite à un signalement traité par la modération.');
-                $notification->setCreatedAt(new \DateTimeImmutable());
+                $notification->setMessage('Votre compte a été bloqué suite à un signalement traité par la modération.');
                 $notification->setIsRead(false);
 
                 $em->persist($notification);
@@ -117,10 +117,9 @@ class ModeratorController extends AbstractController
             $transmitter = $report->getTransmitter();
             if ($transmitter) {
                 $notification = new Notification();
-                $notification->setReceiver($transmitter);
+                $notification->setRecipient($transmitter);
                 $notification->setType('moderation');
-                $notification->setContent('Votre signalement a été examiné. Aucune mesure de blocage n’a été prise.');
-                $notification->setCreatedAt(new \DateTimeImmutable());
+                $notification->setMessage('Votre signalement a été examiné. Aucune mesure de blocage n’a été prise.');
                 $notification->setIsRead(false);
 
                 $em->persist($notification);

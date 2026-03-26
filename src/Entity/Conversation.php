@@ -21,7 +21,7 @@ class Conversation
     #[ORM\JoinColumn(nullable: false)]
     private ?RegisteredUser $user1 = null;
 
-    #[ORM\ManyToOne(targetEntity: RegisteredUser::class, inversedBy: 'conversations')]
+    #[ORM\ManyToOne(targetEntity: RegisteredUser::class)]
     #[ORM\JoinColumn(nullable: false)]
     private ?RegisteredUser $user2 = null;
 

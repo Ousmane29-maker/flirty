@@ -1,78 +1,130 @@
-{% extends 'base.html.twig' %}
-
-{% block title %}Traitement du signalement{% endblock %}
-
-{% block body %}
-<div class="container py-4">
-    <h1 class="mb-4">Traitement du signalement #{{ report.id }}</h1>
-
-    <div class="card mb-4">
-        <div class="card-body">
-            <p><strong>Type :</strong> {{ report.type.value }}</p>
-            <p><strong>Date :</strong> {{ report.date ? report.date|date('d/m/Y H:i') : '-' }}</p>
-            <p><strong>Signalé par :</strong> {{ report.transmitter ? report.transmitter.pseudo : '-' }}</p>
-            <p><strong>Profil concerné :</strong> {{ report.concern ? report.concern.pseudo : '-' }}</p>
-            <p><strong>Description :</strong><br>{{ report.description }}</p>
-        </div>
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Traitement du signalement</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/favicon.ico') }}">
+    <link rel="stylesheet" href="{{ asset('../assets/styles/theme.css') }}">
+    <link rel="stylesheet" href="{{ asset('../assets/styles/components.css') }}">
+    <link rel="stylesheet" href="{{ asset('../assets/styles/moderation.css') }}">
+</head>
+<body>
+    <div class="flash-container">
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert alert-{{ label }}" role="alert">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endfor %}
     </div>
 
-    {% if report.type.value == 'conversation' and report.conversation %}
-        <div class="card mb-4">
-            <div class="card-header">Conversation signalée</div>
-            <div class="card-body">
-                {% for message in report.conversation.messages %}
-                    <div class="border rounded p-2 mb-2">
-                        <strong>{{ message.sender ? message.sender.pseudo : 'Utilisateur' }}</strong>
-                        <small class="text-muted">
-                            {{ message.sentAt ? message.sentAt|date('d/m/Y H:i') : '' }}
-                        </small>
-                        <div>{{ message.content }}</div>
+    <div class="min-h-screen w-full">
+        <header class="header">
+            <div class="header-left">
+                <img src="{{ absolute_url(asset('images/favicon.ico')) }}" alt="Logo Flirty" class="logo">
+                <div>
+                    <h1>Traitement du signalement</h1>
+                    <p class="text-muted">Analyse et décision du modérateur</p>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <div class="user-profile-menu">
+                    <div class="profile-dropdown">
+                        <div class="profile-trigger">
+                            <span class="username">{{ moderator.pseudo }}</span>
+                            <div class="avatar-mini">
+                                <img src="https://ui-avatars.com/api/?name={{ moderator.pseudo|url_encode }}&background=718096" alt="Avatar">
+                            </div>
+                        </div>
+                        <div class="dropdown-content">
+                            <a href="{{ path('app_logout') }}">
+                                <span>Déconnexion</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="container" style="padding-top: 2rem;">
+            <div class="card mb-4">
+                <div class="verification-header">
+                    <div>
+                        <h3>Signalement #{{ report.id }}</h3>
+                        <p class="text-muted">
+                            {{ report.date ? report.date|date('d/m/Y H:i') : 'Date inconnue' }}
+                        </p>
+                    </div>
+                    <span class="badge destructive">{{ report.type.value }}</span>
+                </div>
+
+                <div class="report-meta">
+                    <p><strong>Signalé par :</strong> {{ report.transmitter ? report.transmitter.pseudo : 'Utilisateur inconnu' }}</p>
+                    <p><strong>Profil concerné :</strong> {{ report.concern ? report.concern.pseudo : 'Utilisateur inconnu' }}</p>
+                </div>
+
+                <div class="report-description">
+                    <strong>Description :</strong>
+                    <p>{{ report.description }}</p>
+                </div>
+            </div>
+
+            {% if report.type.value == 'conversation' and report.conversation %}
+                <div class="card mb-4">
+                    <h3>Conversation signalée</h3>
+                    <div class="report-description">
+                        {% for message in report.conversation.messages %}
+                            <div class="border rounded p-2 mb-2">
+                                <strong>{{ message.author ? message.author.pseudo : 'Utilisateur' }}</strong>
+                                <small class="text-muted">
+                                    {{ message.sendingDate ? message.sendingDate|date('d/m/Y H:i') : '' }}
+                                </small>
+                                <div>{{ message.contenu }}</div>
+                            </div>
+                        {% else %}
+                            <p class="text-muted">Aucun message trouvé.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+
+            <div class="card mb-4">
+                <h3>Historique des signalements</h3>
+                {% for item in historyReports %}
+                    <div class="report-description" style="margin-bottom: 1rem;">
+                        <p><strong>Date :</strong> {{ item.date ? item.date|date('d/m/Y H:i') : '-' }}</p>
+                        <p><strong>Type :</strong> {{ item.type.value }}</p>
+                        <p><strong>Description :</strong> {{ item.description }}</p>
                     </div>
                 {% else %}
-                    <p class="mb-0 text-muted">Aucun message trouvé.</p>
+                    <p class="text-muted">Aucun historique pour ce profil.</p>
                 {% endfor %}
             </div>
-        </div>
-    {% endif %}
 
-    <div class="card mb-4">
-        <div class="card-header">Historique des signalements</div>
-        <div class="card-body">
-            {% for item in historyReports %}
-                <div class="border rounded p-3 mb-2">
-                    <div><strong>Date :</strong> {{ item.date ? item.date|date('d/m/Y H:i') : '-' }}</div>
-                    <div><strong>Type :</strong> {{ item.type.value }}</div>
-                    <div><strong>Description :</strong> {{ item.description }}</div>
-                    <div><strong>Statut :</strong> {{ item.status }}</div>
-                </div>
-            {% else %}
-                <p class="mb-0 text-muted">Aucun historique pour ce profil.</p>
-            {% endfor %}
-        </div>
+            <div class="card">
+                <h3>Décision du modérateur</h3>
+                <form method="post" action="{{ path('moderation_report_decision', {'id': report.id}) }}">
+                    <div class="mb-3">
+                        <label for="decision">Décision</label>
+                        <select name="decision" id="decision" required>
+                            <option value="">Choisir</option>
+                            <option value="blocked">Bloquer le profil</option>
+                            <option value="dismissed">Ne pas bloquer</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="reason">Motif de la décision</label>
+                        <textarea name="reason" id="reason" rows="5" required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn primary">Valider la décision</button>
+                    <a href="{{ path('moderation_dashboard') }}" class="btn">Retour</a>
+                </form>
+            </div>
+        </main>
     </div>
-
-    <div class="card">
-        <div class="card-header">Décision du modérateur</div>
-        <div class="card-body">
-            <form method="post" action="{{ path('moderation_report_decision', {'id': report.id}) }}">
-                <div class="mb-3">
-                    <label for="decision" class="form-label">Décision</label>
-                    <select name="decision" id="decision" class="form-select" required>
-                        <option value="">Choisir</option>
-                        <option value="blocked">Bloquer le profil</option>
-                        <option value="dismissed">Ne pas bloquer</option>
-                    </select>
-                </div>
-
-                <div class="mb-3">
-                    <label for="reason" class="form-label">Motif de la décision</label>
-                    <textarea name="reason" id="reason" class="form-control" rows="5" required></textarea>
-                </div>
-
-                <button type="submit" class="btn btn-primary">Valider la décision</button>
-                <a href="{{ path('moderation_dashboard') }}" class="btn btn-secondary">Retour</a>
-            </form>
-        </div>
-    </div>
-</div>
-{% endblock %}
+</body>
+</html>
