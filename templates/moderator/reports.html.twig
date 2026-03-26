@@ -32,9 +32,9 @@
             </div>
 
             <div class="actions">
-                <form method="post" action="{{ path('moderation_report_process', { id: report.id }) }}">
-                    <button type="submit" class="btn primary">Traiter signalement</button>
-                </form>
+                <a href="{{ path('moderation_report_show', {'id': report.id}) }}" class="btn btn-outline-dark">
+                    Voir / Traiter
+                </a>
             </div>
         </div>
     {% else %}

@@ -1,0 +1,78 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Traitement du signalement{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    <h1 class="mb-4">Traitement du signalement #{{ report.id }}</h1>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <p><strong>Type :</strong> {{ report.type.value }}</p>
+            <p><strong>Date :</strong> {{ report.date ? report.date|date('d/m/Y H:i') : '-' }}</p>
+            <p><strong>Signalé par :</strong> {{ report.transmitter ? report.transmitter.pseudo : '-' }}</p>
+            <p><strong>Profil concerné :</strong> {{ report.concern ? report.concern.pseudo : '-' }}</p>
+            <p><strong>Description :</strong><br>{{ report.description }}</p>
+        </div>
+    </div>
+
+    {% if report.type.value == 'conversation' and report.conversation %}
+        <div class="card mb-4">
+            <div class="card-header">Conversation signalée</div>
+            <div class="card-body">
+                {% for message in report.conversation.messages %}
+                    <div class="border rounded p-2 mb-2">
+                        <strong>{{ message.sender ? message.sender.pseudo : 'Utilisateur' }}</strong>
+                        <small class="text-muted">
+                            {{ message.sentAt ? message.sentAt|date('d/m/Y H:i') : '' }}
+                        </small>
+                        <div>{{ message.content }}</div>
+                    </div>
+                {% else %}
+                    <p class="mb-0 text-muted">Aucun message trouvé.</p>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="card mb-4">
+        <div class="card-header">Historique des signalements</div>
+        <div class="card-body">
+            {% for item in historyReports %}
+                <div class="border rounded p-3 mb-2">
+                    <div><strong>Date :</strong> {{ item.date ? item.date|date('d/m/Y H:i') : '-' }}</div>
+                    <div><strong>Type :</strong> {{ item.type.value }}</div>
+                    <div><strong>Description :</strong> {{ item.description }}</div>
+                    <div><strong>Statut :</strong> {{ item.status }}</div>
+                </div>
+            {% else %}
+                <p class="mb-0 text-muted">Aucun historique pour ce profil.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">Décision du modérateur</div>
+        <div class="card-body">
+            <form method="post" action="{{ path('moderation_report_decision', {'id': report.id}) }}">
+                <div class="mb-3">
+                    <label for="decision" class="form-label">Décision</label>
+                    <select name="decision" id="decision" class="form-select" required>
+                        <option value="">Choisir</option>
+                        <option value="blocked">Bloquer le profil</option>
+                        <option value="dismissed">Ne pas bloquer</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="reason" class="form-label">Motif de la décision</label>
+                    <textarea name="reason" id="reason" class="form-control" rows="5" required></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Valider la décision</button>
+                <a href="{{ path('moderation_dashboard') }}" class="btn btn-secondary">Retour</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

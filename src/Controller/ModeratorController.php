@@ -13,6 +13,12 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Routing\Attribute\Route;
+use App\Entity\Report;
+use App\Entity\Moderator;
+use App\Entity\Notification;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 
 class ModeratorController extends AbstractController
@@ -37,6 +43,96 @@ class ModeratorController extends AbstractController
             'users' => $users,
             'reports' => $reports,
         ]);
+    }
+
+    #[Route('/moderation/reports/{id}', name: 'moderation_report_show', methods: ['GET'])]
+    public function showReport(
+        int $id,
+        ReportRepository $reportRepository
+    ): Response {
+        $user = $this->getUser();
+        if (!$user instanceof Moderator) {
+            throw $this->createAccessDeniedException('Accès réservé aux modérateurs.');
+        }
+
+        $report = $reportRepository->findOneForModeration($id);
+        if (!$report) {
+            throw $this->createNotFoundException('Signalement introuvable.');
+        }
+
+        $history = $reportRepository->findHistoryForConcern($report->getConcern(), $report->getId());
+
+        return $this->render('moderator/report_show.html.twig', [
+            'report' => $report,
+            'historyReports' => $history,
+        ]);
+    }
+
+    #[Route('/moderation/reports/{id}/decision', name: 'moderation_report_decision', methods: ['POST'])]
+    public function decideReport(
+        Request $request,
+        Report $report,
+        EntityManagerInterface $em
+    ): Response {
+        $user = $this->getUser();
+        if (!$user instanceof Moderator) {
+            throw $this->createAccessDeniedException('Accès réservé aux modérateurs.');
+        }
+
+        $decision = $request->request->get('decision');
+        $reason = trim((string) $request->request->get('reason'));
+
+        if (!in_array($decision, ['blocked', 'dismissed'], true)) {
+            $this->addFlash('danger', 'Décision invalide.');
+            return $this->redirectToRoute('moderation_report_show', ['id' => $report->getId()]);
+        }
+
+        if ($reason === '') {
+            $this->addFlash('danger', 'Le motif de décision est obligatoire.');
+            return $this->redirectToRoute('moderation_report_show', ['id' => $report->getId()]);
+        }
+
+        $report->setModerator($user);
+        $report->setStatus('treated');
+        $report->setDecision($decision);
+        $report->setDecisionReason($reason);
+        $report->setProcessedAt(new \DateTimeImmutable());
+
+        if ($decision === 'blocked') {
+            $concern = $report->getConcern();
+            if ($concern) {
+                $concern->setStatus('blocked');
+
+                $notification = new Notification();
+                $notification->setReceiver($concern);
+                $notification->setType('moderation');
+                $notification->setContent('Votre compte a été bloqué suite à un signalement traité par la modération.');
+                $notification->setCreatedAt(new \DateTimeImmutable());
+                $notification->setIsRead(false);
+
+                $em->persist($notification);
+            }
+
+            $this->addFlash('success', 'Le profil a été bloqué.');
+        } else {
+            $transmitter = $report->getTransmitter();
+            if ($transmitter) {
+                $notification = new Notification();
+                $notification->setReceiver($transmitter);
+                $notification->setType('moderation');
+                $notification->setContent('Votre signalement a été examiné. Aucune mesure de blocage n’a été prise.');
+                $notification->setCreatedAt(new \DateTimeImmutable());
+                $notification->setIsRead(false);
+
+                $em->persist($notification);
+            }
+
+            $this->addFlash('success', 'Le signalement a été classé sans blocage.');
+        }
+
+        $em->flush();
+
+        return $this->redirectToRoute('moderation_dashboard');
     }
 
 

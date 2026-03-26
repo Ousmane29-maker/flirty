@@ -6,6 +6,8 @@ use App\Enum\ReportType;
 use App\Repository\ReportRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Doctrine\DBAL\Types\Types;
+use App\Entity\Conversation;
 
 #[ORM\Entity(repositoryClass: ReportRepository::class)]
 class Report
@@ -34,6 +36,22 @@ class Report
     #[ORM\ManyToOne(inversedBy: 'reports')]
     #[ORM\JoinColumn(nullable: false)]
     private ?RegisteredUser $concern = null;
+
+    #[ORM\ManyToOne(targetEntity: Conversation::class, inversedBy: 'reports')]
+    #[ORM\JoinColumn(nullable: true)]
+    private ?Conversation $conversation = null;
+
+    #[ORM\Column(length: 30)]
+    private string $status = 'pending'; // pending / treated
+
+    #[ORM\Column(length: 30, nullable: true)]
+    private ?string $decision = null; // blocked / dismissed
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $decisionReason = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $processedAt = null;
 
 
     public function getId(): ?int
@@ -110,6 +128,61 @@ class Report
     {
         $this->concern = $concern;
 
+        return $this;
+    }
+
+    public function getConversation(): ?Conversation
+    {
+        return $this->conversation;
+    }
+
+    public function setConversation(?Conversation $conversation): static
+    {
+        $this->conversation = $conversation;
+        return $this;
+    }
+
+    public function getStatus(): string
+    {
+        return $this->status;
+    }
+
+    public function setStatus(string $status): static
+    {
+        $this->status = $status;
+        return $this;
+    }
+
+    public function getDecision(): ?string
+    {
+        return $this->decision;
+    }
+
+    public function setDecision(?string $decision): static
+    {
+        $this->decision = $decision;
+        return $this;
+    }
+
+    public function getDecisionReason(): ?string
+    {
+        return $this->decisionReason;
+    }
+
+    public function setDecisionReason(?string $decisionReason): static
+    {
+        $this->decisionReason = $decisionReason;
+        return $this;
+    }
+
+    public function getProcessedAt(): ?\DateTimeImmutable
+    {
+        return $this->processedAt;
+    }
+
+    public function setProcessedAt(?\DateTimeImmutable $processedAt): static
+    {
+        $this->processedAt = $processedAt;
         return $this;
     }
 
