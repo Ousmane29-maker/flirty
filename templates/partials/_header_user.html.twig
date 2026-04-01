@@ -33,9 +33,23 @@
                 </li>
 
                 <li class="{{ app.request.get('_route') == 'app_conversations' ? 'active' : '' }}">
-                    <a href="{{ path('app_conversations') }}">
+                    <a href="{{ path('app_conversations') }}" style="position:relative;">
                         {{ include('partials/icons/_messages.html.twig') }}
                         <span>Messages</span>
+                        <span id="message-badge" style="
+                            display: none;
+                            position: absolute;
+                            top: -4px; right: -6px;
+                            background: #ef4444;
+                            color: #fff;
+                            font-size: .65rem;
+                            font-weight: 700;
+                            min-width: 18px; height: 18px;
+                            border-radius: 9px;
+                            padding: 0 4px;
+                            line-height: 18px;
+                            text-align: center;
+                        "></span>
                     </a>
                 </li>
 
@@ -102,24 +116,32 @@
 
 <script>
 (function () {
-    const badge = document.getElementById('notif-badge');
-    if (!badge) return;
+    const notifBadge   = document.getElementById('notif-badge');
+    const messageBadge = document.getElementById('message-badge');
 
-    async function refreshBadge() {
+    function updateBadge(el, count) {
+        if (!el) return;
+        if (count > 0) {
+            el.textContent = count > 99 ? '99+' : count;
+            el.style.display = 'inline-block';
+        } else {
+            el.style.display = 'none';
+        }
+    }
+
+    async function poll() {
         try {
-            const res  = await fetch('{{ path('api_notifications_unread_count') }}');
-            const data = await res.json();
-            const count = data.count || 0;
-            if (count > 0) {
-                badge.textContent = count > 99 ? '99+' : count;
-                badge.style.display = 'inline-block';
-            } else {
-                badge.style.display = 'none';
-            }
+            const [notifRes, msgRes] = await Promise.all([
+                fetch('{{ path('api_notifications_unread_count') }}'),
+                fetch('{{ path('api_messages_unread_count') }}'),
+            ]);
+
+            if (notifRes.ok) updateBadge(notifBadge,   (await notifRes.json()).count || 0);
+            if (msgRes.ok)   updateBadge(messageBadge, (await msgRes.json()).count  || 0);
         } catch (_) {}
     }
 
-    refreshBadge();
-    setInterval(refreshBadge, 30_000);
+    poll();
+    setInterval(poll, 3_000);
 })();
 </script>

@@ -31,4 +31,18 @@ class ConversationRepository extends ServiceEntityRepository
             ->getOneOrNullResult();
     }
 
+
+    public function countUnreadMessages(RegisteredUser $user): int
+    {
+        return (int) $this->createQueryBuilder('c')
+            ->select('COUNT(m.id)')
+            ->join('c.messages', 'm')
+            ->where('(c.user1 = :user OR c.user2 = :user)')
+            ->andWhere('m.author != :user')
+            ->andWhere('m.isRead = false')
+            ->setParameter('user', $user)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
 }
