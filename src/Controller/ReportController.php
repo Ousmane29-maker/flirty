@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\RegisteredUser;
 use App\Entity\Report;
 use App\Enum\ReportType;
+use App\Repository\ConversationRepository;
 use App\Repository\RegisteredUserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -20,7 +21,8 @@ final class ReportController extends AbstractController
         int $id,
         Request $request,
         EntityManagerInterface $em,
-        RegisteredUserRepository $userRepo
+        RegisteredUserRepository $userRepo,
+        ConversationRepository $convRepo
     ): JsonResponse {
         /** @var RegisteredUser $me */
         $me = $this->getUser();
@@ -65,6 +67,14 @@ final class ReportController extends AbstractController
         $report->setDate(new \DateTime());
         $report->setTransmitter($me);
         $report->setConcern($concern);
+
+        // ── Associe la conversation si type = conversation ──
+        if ($reportType === ReportType::CONVERSATION) {
+            $conversation = $convRepo->findBetween($me, $concern);
+            if ($conversation) {
+                $report->setConversation($conversation);
+            }
+        }
 
         $em->persist($report);
         $em->flush();
