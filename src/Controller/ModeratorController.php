@@ -72,7 +72,8 @@ class ModeratorController extends AbstractController
     public function decideReport(
         Request $request,
         Report $report,
-        EntityManagerInterface $em
+        EntityManagerInterface $em,
+        MailerInterface $mailer
     ): Response {
         $user = $this->getUser();
         if (!$user instanceof Moderator) {
@@ -80,7 +81,7 @@ class ModeratorController extends AbstractController
         }
 
         $decision = $request->request->get('decision');
-        $reason = trim((string) $request->request->get('reason'));
+        $reason   = trim((string) $request->request->get('reason'));
 
         if (!in_array($decision, ['blocked', 'dismissed'], true)) {
             $this->addFlash('danger', 'Décision invalide.');
@@ -93,7 +94,7 @@ class ModeratorController extends AbstractController
         }
 
         $report->setModerator($user);
-        $report->setStatus('treated');
+        $report->setStatus('Traité');
         $report->setDecision($decision);
         $report->setDecisionReason($reason);
         $report->setProcessedAt(new \DateTimeImmutable());
@@ -103,26 +104,55 @@ class ModeratorController extends AbstractController
             if ($concern) {
                 $concern->setStatus('blocked');
 
+                // Notification in-app
                 $notification = new Notification();
                 $notification->setRecipient($concern);
                 $notification->setType('moderation');
                 $notification->setMessage('Votre compte a été bloqué suite à un signalement traité par la modération.');
                 $notification->setIsRead(false);
-
                 $em->persist($notification);
+
+                // Mail à la personne bloquée
+                try {
+                    $email = (new TemplatedEmail())
+                        ->from(new Address('no-reply@flirty.fr', 'Flirty'))
+                        ->to($concern->getEmail())
+                        ->subject('Votre compte a été suspendu')
+                        ->htmlTemplate('mail/report_block.html.twig')
+                        ->context([
+                            'user'   => $concern,
+                            'reason' => $reason,
+                        ]);
+                    $mailer->send($email);
+                } catch (\Exception $e) {}
             }
 
             $this->addFlash('success', 'Le profil a été bloqué.');
+
         } else {
             $transmitter = $report->getTransmitter();
             if ($transmitter) {
+                // Notification in-app
                 $notification = new Notification();
                 $notification->setRecipient($transmitter);
                 $notification->setType('moderation');
-                $notification->setMessage('Votre signalement a été examiné. Aucune mesure de blocage n’a été prise.');
+                $notification->setMessage('Votre signalement a été examiné. Aucune mesure de blocage n\'a été prise.');
                 $notification->setIsRead(false);
-
                 $em->persist($notification);
+
+                // Mail au signalant
+                try {
+                    $email = (new TemplatedEmail())
+                        ->from(new Address('no-reply@flirty.fr', 'Flirty'))
+                        ->to($transmitter->getEmail())
+                        ->subject('Votre signalement a été examiné')
+                        ->htmlTemplate('mail/report_refus.html.twig')
+                        ->context([
+                            'user'   => $transmitter,
+                            'reason' => $reason,
+                        ]);
+                    $mailer->send($email);
+                } catch (\Exception $e) {}
             }
 
             $this->addFlash('success', 'Le signalement a été classé sans blocage.');
