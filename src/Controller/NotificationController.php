@@ -3,10 +3,12 @@
 namespace App\Controller;
 
 use App\Entity\RegisteredUser;
+use App\Repository\ConversationRepository;
 use App\Repository\NotificationRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 
 final class NotificationController extends AbstractController
@@ -23,7 +25,6 @@ final class NotificationController extends AbstractController
         $pref  = $me->getPreference();
         $all   = $repo->findForUser($me);
 
-        // Filtrer selon les préférences (si pref nulle → tout afficher)
         $notifications = array_filter($all, function ($n) use ($pref) {
             if (!$pref) return true;
             return match ($n->getType()) {
@@ -40,6 +41,8 @@ final class NotificationController extends AbstractController
         ]);
     }
 
+    // ── Routes statiques ────────────────────────────────────────
+
     #[Route('/api/notifications/unread-count', name: 'api_notifications_unread_count')]
     public function unreadCount(NotificationRepository $repo): JsonResponse
     {
@@ -50,6 +53,26 @@ final class NotificationController extends AbstractController
         }
 
         return $this->json(['count' => $repo->countUnread($me)]);
+    }
+
+    #[Route('/api/notifications/list', name: 'api_notifications_list', methods: ['GET'])]
+    public function apiList(Request $request, NotificationRepository $repo): JsonResponse
+    {
+        /** @var RegisteredUser $me */
+        $me = $this->getUser();
+        if (!$me instanceof RegisteredUser) return $this->json([], 401);
+
+        $afterId = (int) $request->query->get('after', 0);
+        $notifs  = $repo->findForUserAfterId($me, $afterId);
+
+        return $this->json(array_map(fn($n) => [
+            'id'      => $n->getId(),
+            'type'    => $n->getType(),
+            'message' => $n->getMessage(),
+            'isRead'  => $n->isRead(),
+            'link'    => $n->getLink(),
+            'date'    => $n->getCreatedAt()->format('U'),
+        ], $notifs));
     }
 
     #[Route('/api/notifications/mark-all-read', name: 'api_notifications_mark_all_read', methods: ['POST'])]
@@ -65,6 +88,20 @@ final class NotificationController extends AbstractController
 
         return $this->json(['success' => true]);
     }
+
+    #[Route('/api/messages/unread-count', name: 'api_messages_unread_count')]
+    public function unreadMessages(ConversationRepository $repo): JsonResponse
+    {
+        /** @var RegisteredUser $me */
+        $me = $this->getUser();
+        if (!$me instanceof RegisteredUser) {
+            return $this->json(['count' => 0]);
+        }
+
+        return $this->json(['count' => $repo->countUnreadMessages($me)]);
+    }
+
+    // ── Routes avec paramètres ───────────────────────────────────
 
     #[Route('/api/notifications/{id}/read', name: 'api_notification_read', methods: ['POST'])]
     public function markRead(int $id, NotificationRepository $repo): JsonResponse
