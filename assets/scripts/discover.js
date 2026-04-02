@@ -687,16 +687,16 @@ document.addEventListener('click', function (e) {
 
 
 function initReportModal() {
-    const overlay   = document.getElementById('report-modal-overlay');
-    const closeBtn  = document.getElementById('report-modal-close');
+    const overlay = document.getElementById('report-modal-overlay');
+    const closeBtn = document.getElementById('report-modal-close');
     const cancelBtn = document.getElementById('report-btn-cancel');
     const submitBtn = document.getElementById('report-btn-submit');
-    const pseudoEl  = document.getElementById('report-pseudo');
+    const pseudoEl = document.getElementById('report-pseudo');
 
     if (!overlay) return;
 
     function openModal(userId, pseudo) {
-        pseudoEl.textContent   = pseudo;
+        pseudoEl.textContent = pseudo;
         overlay.dataset.reportType = 'conversation';
         overlay.dataset.userId = userId;
 
@@ -706,7 +706,7 @@ function initReportModal() {
         const wrap = document.getElementById('report-details-wrap');
         if (wrap) wrap.style.display = 'none';
 
-        submitBtn.disabled    = false;
+        submitBtn.disabled = false;
         submitBtn.textContent = 'Signaler';
 
         overlay.style.display = 'flex';
@@ -752,17 +752,17 @@ function initReportModal() {
         }
 
         const description = document.getElementById('report-description').value.trim();
-        const userId      = overlay.dataset.userId;
+        const userId = overlay.dataset.userId;
 
-        submitBtn.disabled    = true;
+        submitBtn.disabled = true;
         submitBtn.textContent = 'Envoi...';
 
         try {
             const reportType = overlay.dataset.reportType || 'conversation';
             const res = await fetch(`/api/report/${reportType}/${userId}`, {
-                method:  'POST',
-                headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-                body:    JSON.stringify({ reason, description }),
+                method: 'POST',
+                headers: {'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest'},
+                body: JSON.stringify({reason, description}),
             });
 
             const data = await res.json();
@@ -783,12 +783,12 @@ function initReportModal() {
                 setTimeout(() => toast.remove(), 3000);
             } else {
                 alert(data.error || 'Erreur lors de l\'envoi du signalement.');
-                submitBtn.disabled    = false;
+                submitBtn.disabled = false;
                 submitBtn.textContent = 'Signaler';
             }
         } catch {
             alert('Erreur réseau.');
-            submitBtn.disabled    = false;
+            submitBtn.disabled = false;
             submitBtn.textContent = 'Signaler';
         }
     });
@@ -801,3 +801,102 @@ function initReportModal() {
         if (wrap) wrap.style.display = radio.value === 'Autre' ? 'block' : 'none';
     });
 }
+
+    //  FILTRES TEMPORAIRES
+    const filterPanel  = document.getElementById('filter-panel');
+    const filterOverlay = document.getElementById('filter-overlay');
+
+// ouvrir/fermer
+    document.addEventListener('click', function(e) {
+        if (!filterPanel) return;
+
+        const isFilterBtn = e.target.closest('.btn-filter-global') || e.target.closest('[data-open-filter]');
+        const isCloseBtn = e.target.closest('#filter-close');
+        const isInsidePanel = filterPanel.contains(e.target);
+
+        // 1. Si on clique sur un bouton d'ouverture
+        if (isFilterBtn) {
+            e.preventDefault();
+            filterPanel.classList.toggle('open');
+            filterOverlay?.classList.toggle('open');
+            return;
+        }
+
+        // 2. Si on clique sur le bouton fermer ou sur l'overlay
+        if (isCloseBtn || e.target === filterOverlay) {
+            filterPanel.classList.remove('open');
+            filterOverlay?.classList.remove('open');
+            return;
+        }
+
+        // 3. Fermer si on clique en dehors du panel (et que ce n'est pas un bouton d'ouverture)
+        if (!isInsidePanel) {
+            filterPanel.classList.remove('open');
+            filterOverlay?.classList.remove('open');
+        }
+    });
+
+    function closeFilterPanel() {
+        filterPanel?.classList.remove('open');
+    }
+
+    document.getElementById('filter-close')?.addEventListener('click', closeFilterPanel);
+    filterOverlay?.addEventListener('click', closeFilterPanel);
+
+// Sliders - mise à jour des labels
+    document.getElementById('filter-age-min')?.addEventListener('input', function() {
+        const ageMax = document.getElementById('filter-age-max');
+        if (parseInt(this.value) > parseInt(ageMax.value)) {
+            ageMax.value = this.value;
+            document.getElementById('label-age-max').textContent = this.value;
+        }
+        document.getElementById('label-age-min').textContent = this.value;
+    });
+
+    document.getElementById('filter-age-max')?.addEventListener('input', function() {
+        const ageMin = document.getElementById('filter-age-min');
+        if (parseInt(this.value) < parseInt(ageMin.value)) {
+            ageMin.value = this.value;
+            document.getElementById('label-age-min').textContent = this.value;
+        }
+        document.getElementById('label-age-max').textContent = this.value;
+    });
+
+    document.getElementById('filter-distance')?.addEventListener('input', function() {
+        document.getElementById('label-distance').textContent = this.value;
+    });
+
+// Genre
+    document.querySelectorAll('.gender-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.gender-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+        });
+    });
+
+// Appliquer - recharge avec les params GET
+    document.getElementById('filter-apply')?.addEventListener('click', function() {
+        const params = new URLSearchParams({
+            ageMin:      document.getElementById('filter-age-min').value,
+            ageMax:      document.getElementById('filter-age-max').value,
+            distanceMax: document.getElementById('filter-distance').value,
+            genderType:  document.querySelector('.gender-btn.active')?.dataset.gender ?? 'both',
+        });
+        window.location.href = `/discover?${params.toString()}`;
+    });
+
+// Réinitialiser - retour aux préférences en base
+document.getElementById('filter-reset')?.addEventListener('click', async function() {
+    try {
+        await fetch('/discover/reset-filters', {
+            method: 'POST',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        });
+    } catch (e) {
+        console.error('Erreur reset:', e);
+    }
+    window.location.href = '/discover';
+});
+
+
+

@@ -5,6 +5,7 @@ namespace App\Repository;
 use App\Entity\Interaction;
 use App\Entity\RegisteredUser;
 use App\Entity\User;
+use App\Enum\Gender;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
@@ -23,31 +24,29 @@ class RegisteredUserRepository extends ServiceEntityRepository
     /**
      * Fonction principale qui assemble les briques
      */
-    public function findRecommendations(RegisteredUser $user, int $limit = 20): array
+    public function findRecommendations(RegisteredUser $user, int $limit = 20, array $filters = []): array
     {
         $qb = $this->createQueryBuilder('ru');
 
         $this->excludeInteracted($qb, $user);
-        $this->filterByDistanceOnly($qb, $user);
-        $this->applyPreferences($qb, $user);
+        $this->filterByDistance($qb, $user, $filters);
+        $this->applyPreferences($qb, $user, $filters);
 
         $qb->andWhere('ru.id != :me')->setParameter('me', $user->getId());
         $qb->andWhere('ru.visible = true');
 
         $results = $qb->getQuery()->getResult();
 
-        // Tri par affinité (Logique métier)
         usort($results, function($a, $b) use ($user) {
             $scoreA = $this->calculateMatchScore($user, $a);
             $scoreB = $this->calculateMatchScore($user, $b);
             return $scoreB <=> $scoreA;
         });
 
-        // Formatage des résultats
         $finalResults = [];
         foreach ($results as $profile) {
             $finalResults[] = [
-                'profile' => $profile,
+                'profile'  => $profile,
                 'distance' => $this->getDistance(
                     $user->getLatitude(), $user->getLongitude(),
                     $profile->getLatitude(), $profile->getLongitude()
@@ -61,28 +60,24 @@ class RegisteredUserRepository extends ServiceEntityRepository
     /**
      * Filtre uniquement sur la zone géographique définie dans les préférences
      */
-    private function filterByDistanceOnly(QueryBuilder $qb, RegisteredUser $user): void
+    private function filterByDistance(QueryBuilder $qb, RegisteredUser $user, array $filters = []): void
     {
-        $pref = $user->getPreference();
-        $maxDist = $pref ? $pref->getDistanceMax() : 50; // 50km par défaut si pas de pref
-        $lat = $user->getLatitude();
-        $lon = $user->getLongitude();
+        $pref    = $user->getPreference();
+        $maxDist = $filters['distanceMax'] ?? ($pref ? $pref->getDistanceMax() : 50);
+        $lat     = $user->getLatitude();
+        $lon     = $user->getLongitude();
 
-        if (!$lat || !$lon) {
-            return;
-        }
+        if (!$lat || !$lon) return;
 
-        if ($lat && $lon) {
-            $latDelta = $maxDist / 111;
-            $lonDelta = $maxDist / (111 * cos(deg2rad($lat)));
+        $latDelta = $maxDist / 111;
+        $lonDelta = $maxDist / (111 * cos(deg2rad($lat)));
 
-            $qb->andWhere('ru.latitude BETWEEN :latMin AND :latMax')
-                ->andWhere('ru.longitude BETWEEN :lonMin AND :lonMax')
-                ->setParameter('latMin', $lat - $latDelta)
-                ->setParameter('latMax', $lat + $latDelta)
-                ->setParameter('lonMin', $lon - $lonDelta)
-                ->setParameter('lonMax', $lon + $lonDelta);
-        }
+        $qb->andWhere('ru.latitude BETWEEN :latMin AND :latMax')
+            ->andWhere('ru.longitude BETWEEN :lonMin AND :lonMax')
+            ->setParameter('latMin', $lat - $latDelta)
+            ->setParameter('latMax', $lat + $latDelta)
+            ->setParameter('lonMin', $lon - $lonDelta)
+            ->setParameter('lonMax', $lon + $lonDelta);
     }
 
     /**
@@ -151,30 +146,30 @@ class RegisteredUserRepository extends ServiceEntityRepository
             ->setParameter('me', $user->getId());
     }
 
-    private function applyPreferences(QueryBuilder $qb, RegisteredUser $user): void
+    private function applyPreferences(QueryBuilder $qb, RegisteredUser $user, array $filters = []): void
     {
         $pref = $user->getPreference();
-        if (!$pref) {
-            return;
-        }
 
-        //  Filtrage par Genre
-        if ($pref->getGenderType()) {
+        // Genre — filtre temporaire prioritaire sur la préférence en base
+        $genderType = $filters['genderType'] ?? $pref?->getGenderType()?->value;
+        if ($genderType) {
             $qb->andWhere('ru.gender = :targetGender')
-                ->setParameter('targetGender', $pref->getGenderType());
+                ->setParameter('targetGender', Gender::from($genderType));
         }
 
-        // Filtrage par Âge
-        $now = new \DateTimeImmutable();
+        // Âge
+        $now    = new \DateTimeImmutable();
+        $ageMin = $filters['ageMin'] ?? $pref?->getAgeMin();
+        $ageMax = $filters['ageMax'] ?? $pref?->getAgeMax();
 
-        if ($pref->getAgeMin()) {
-            $maxBirthDate = $now->modify("-" . $pref->getAgeMin() . " years");
+        if ($ageMin) {
+            $maxBirthDate = $now->modify("-{$ageMin} years");
             $qb->andWhere('ru.birth_date <= :maxBirthDate')
                 ->setParameter('maxBirthDate', $maxBirthDate);
         }
 
-        if ($pref->getAgeMax()) {
-            $minBirthDate = $now->modify("-" . ($pref->getAgeMax() + 1) . " years + 1 day");
+        if ($ageMax) {
+            $minBirthDate = $now->modify("-" . ($ageMax + 1) . " years + 1 day");
             $qb->andWhere('ru.birth_date >= :minBirthDate')
                 ->setParameter('minBirthDate', $minBirthDate);
         }

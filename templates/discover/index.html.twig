@@ -33,6 +33,51 @@
                     {{ include('partials/icons/_user_search.html.twig') }}
                     <span>Filtrer</span>
                 </a>
+
+                {# Panneau filtre #}
+                <div class="filter-panel" id="filter-panel">
+                    <div class="filter-panel-header">
+                        <h3>Filtres</h3>
+                        <button id="filter-close">✕</button>
+                    </div>
+
+                    <div class="filter-body">
+                        {# Âge #}
+                        <div class="filter-group">
+                            <label>Âge minimum : <strong id="label-age-min">{{ activeFilters.ageMin }}</strong> ans</label>
+                            <input type="range" id="filter-age-min" min="18" max="100" value="{{ activeFilters.ageMin }}">
+                        </div>
+                        <div class="filter-group">
+                            <label>Âge maximum : <strong id="label-age-max">{{ activeFilters.ageMax }}</strong> ans</label>
+                            <input type="range" id="filter-age-max" min="18" max="100" value="{{ activeFilters.ageMax }}">
+                        </div>
+
+                        {# Distance #}
+                        <div class="filter-group">
+                            <label>Distance max : <strong id="label-distance">{{ activeFilters.distanceMax }}</strong> km</label>
+                            <input type="range" id="filter-distance" min="10" max="10000" value="{{ activeFilters.distanceMax }}">
+                        </div>
+
+                        {# Genre #}
+                        <div class="filter-group">
+                            <label>Je cherche</label>
+                            <div class="gender-options">
+                                <button class="gender-btn {{ activeFilters.genderType == 'h' ? 'active' : '' }}" data-gender="h">Hommes</button>
+                                <button class="gender-btn {{ activeFilters.genderType == 'f' ? 'active' : '' }}" data-gender="f">Femmes</button>
+                                <button class="gender-btn {{ activeFilters.genderType == 'autres' ? 'active' : '' }}" data-gender="autres">Autres</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="filter-actions">
+                        <button id="filter-reset" class="btn">Réinitialiser</button>
+                        <button id="filter-apply" class="btn btn-main">Appliquer</button>
+                    </div>
+                </div>
+
+                {# Overlay #}
+                <div class="filter-overlay" id="filter-overlay"></div>
+
             </div>
 
             <div class="stack-wrapper">
@@ -51,10 +96,8 @@
                                 Recharger
                             </button>
 
-                            {# Le lien secondaire pour les préférences #}
-                            <a href="{{ path('app_preference') }}" class="btn">
-                                Mes préférences
-                            </a>
+                            {# Le bouton secondaire pour les filtres #}
+                            <button data-open-filter="true" class="btn">Mes filtres</button>
                         </div>
                     {% else %}
                         {# CAS 2 : Base de données totalement vide pour ces critères #}
@@ -65,10 +108,8 @@
                         </p>
 
                         <div style="display: flex; gap: 10px; margin-top: 10px;">
-                            {# Ici, le bouton principal devient les préférences #}
-                            <a href="{{ path('app_preference') }}" class="btn btn-main">
-                                Mes préférences
-                            </a>
+                            {# Ici, le bouton principal devient les filtres #}
+                            <button data-open-filter="true" class="btn btn-main">Mes filtres</button>
                         </div>
                     {% endif %}
 
