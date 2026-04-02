@@ -83,7 +83,7 @@
     gap: .75rem;
 }
 
-/* MODIFIÉ : Bouton filtrer en position absolue */
+
 .stack-controls {
     position: absolute;
     top: 20px;
@@ -120,7 +120,7 @@
     box-shadow: var(--shadow-md);
 }
 
-/* MODIFIÉ : Stack-wrapper avec position relative pour le contexte */
+
 .stack-wrapper {
     position: relative;
     width: 100%;
@@ -280,4 +280,111 @@
         width: 16px;
         height: 16px;
     }
+}
+
+.filter-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    left: auto;
+    width: 320px;
+    max-height: 480px;
+    background: var(--white);
+    box-shadow: var(--shadow-lg);
+    border-radius: var(--radius-md);
+    z-index: 1000;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    gap: 16px;
+    overflow-y: auto;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-8px);
+}
+
+.filter-panel.open {
+    opacity: 1;
+    pointer-events: all;
+    transform: translateY(0);
+}
+
+.filter-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.3);
+    z-index: 999;
+}
+.filter-overlay.open { display: block; }
+
+.filter-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.filter-panel-header h3 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--dark);
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #f0f0f4;
+}
+
+.filter-group:last-child {
+    border-bottom: none;
+}
+
+
+.filter-group label {
+    font-size: 14px;
+    color: var(--gray);
+    font-weight: 500;
+}
+
+.filter-group input[type="range"] {
+    width: 100%;
+    accent-color: var(--primary);
+}
+
+.gender-options {
+    display: flex;
+    gap: 8px;
+}
+
+.gender-btn {
+    flex: 1;
+    padding: 8px;
+    border-radius: var(--radius-full);
+    border: 1.5px solid #ececf0;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray);
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.gender-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+}
+
+.filter-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: auto;
+}
+
+.filter-actions .btn {
+    flex: 1;
 }
