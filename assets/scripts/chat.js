@@ -328,17 +328,18 @@ function initMessagePolling() {
     const messagesEl = document.getElementById('chat-messages');
     if (!messagesEl) return;
 
-    const otherId = getOtherIdFromUrl();
+    const otherId    = getOtherIdFromUrl();
     if (!otherId || isNaN(otherId)) return;
+
+    const otherPhoto  = messagesEl.dataset.otherPhoto  || '';
+    const otherPseudo = messagesEl.dataset.otherPseudo || '?';
 
     let lastId = 0;
 
-    // Étape 1 : initialise lastId sans rien afficher
     fetch(`/api/conversation/${otherId}/messages?after=0`)
         .then(r => r.json())
         .then(msgs => {
             if (msgs.length) lastId = Math.max(...msgs.map(m => m.id));
-            // Étape 2 : démarre le polling seulement après avoir le bon lastId
             window._msgPollingInterval = setInterval(pollMessages, 5_000);
         })
         .catch(() => {
@@ -346,12 +347,8 @@ function initMessagePolling() {
         });
 
     async function pollMessages() {
-        // Vérifie que le DOM est encore là (navigation AJAX)
         const el = document.getElementById('chat-messages');
-        if (!el) {
-            clearInterval(window._msgPollingInterval);
-            return;
-        }
+        if (!el) { clearInterval(window._msgPollingInterval); return; }
 
         try {
             const res  = await fetch(`/api/conversation/${otherId}/messages?after=${lastId}`);
@@ -361,7 +358,7 @@ function initMessagePolling() {
 
             msgs.forEach(msg => {
                 lastId = Math.max(lastId, msg.id);
-                if (msg.isMe) return; // déjà affiché par doSend()
+                if (msg.isMe) return;
 
                 // Séparateur aujourd'hui si nécessaire
                 const allSeps = el.querySelectorAll('.date-sep span');
@@ -373,14 +370,20 @@ function initMessagePolling() {
                     el.appendChild(sep);
                 }
 
+                // Avatar de l'autre
+                const avatarHtml = otherPhoto
+                    ? `<img src="${otherPhoto}" alt="${otherPseudo}">`
+                    : otherPseudo.charAt(0).toUpperCase();
+
                 const row = document.createElement('div');
                 row.className = 'bubble-row other';
-                row.innerHTML = `<div class="bubble">${msg.contenu}<span class="bubble-time">${msg.time}</span></div>`;
+                row.innerHTML = `
+                    <div class="bubble-mini-av">${avatarHtml}</div>
+                    <div class="bubble">${msg.contenu}<span class="bubble-time">${msg.time}</span></div>`;
                 el.appendChild(row);
                 el.scrollTop = el.scrollHeight;
             });
 
-            // On lit la conv active → pas de badge header
             const badge = document.getElementById('message-badge');
             if (badge) badge.style.display = 'none';
 

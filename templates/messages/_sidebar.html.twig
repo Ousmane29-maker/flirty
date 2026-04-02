@@ -108,7 +108,6 @@
                         {% if ePhoto %}<img src="{{ path('view_profile_photo', {filename: ePhoto}) }}" alt="{{ eOther.pseudo }}">
                         {% else %}{{ eOther.pseudo|upper|slice(0,1) }}{% endif %}
                     </div>
-                    <span class="conv-blocked-badge">🚫</span>
                 </div>
                 <div class="conv-info">
                     <div class="conv-name-row">

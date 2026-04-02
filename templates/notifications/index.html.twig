@@ -88,7 +88,7 @@
             });
 
             // Démarre le polling seulement après l'init
-            setInterval(pollNotifs, 10_000);
+            setInterval(pollNotifs, 3_000);
         });
 
         async function pollNotifs() {
@@ -125,7 +125,6 @@
             } catch (_) {}
         }
 
-        setInterval(pollNotifs, 10_000);
     })();
     </script>
 {% endblock %}

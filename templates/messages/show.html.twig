@@ -26,7 +26,7 @@
     {% if myPhoto is null and user.pictures|length > 0 %}{% set myPhoto = user.pictures[0].path %}{% endif %}
 
     <div class="classeur-layout">
-        {{ include('messages/_rail.html.twig') }}
+        {# {{ include('messages/_rail.html.twig') }} #}
         {{ include('messages/_sidebar.html.twig', { activeOtherId: other.id }) }}
 
         {# ══ FENÊTRE DE CHAT ══ #}

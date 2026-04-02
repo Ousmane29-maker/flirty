@@ -64,7 +64,8 @@
 
     </div>
 
-    <div class="chat-messages" id="chat-messages">
+    <div class="chat-messages" id="chat-messages"
+        data-other-photo="{{ photo ? path('view_profile_photo', {filename: photo}) : '' }}" data-other-pseudo="{{ other.pseudo }}">
 
         {% if not isMutual and messages|length == 0 %}
             <div class="chat-empty-state">
@@ -113,11 +114,11 @@
 
     {% if isBlockedByMe %}
         <div class="chat-blocked-bar">
-            🚫 Vous avez bloqué cette conversation.
+            Vous avez bloqué cette conversation.
         </div>
     {% elseif isBlockedByOther %}
         <div class="chat-blocked-bar">
-            🚫 Cette conversation a été bloquée.
+            Cette conversation a été bloquée.
         </div>
     {% else %}
         <div class="chat-input-bar" data-send-url="{{ path('app_message_send', {id: other.id}) }}">

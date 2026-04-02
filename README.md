@@ -10,7 +10,7 @@ The styling follows a modular CSS approach to ensure scalability and maintainabi
 
 ### CSS Organization
 
-Styles are divided into three main layers located in the `public/css/` directory:
+Styles are divided into three main layers located in the `assets/css/` directory:
 
 1. **theme.css**: Contains the Design System (color palette, typography, spacing variables, and global resets).
 2. **components.css**: Includes reusable UI elements such as the Navigation Bar, Footer, and Cards.
