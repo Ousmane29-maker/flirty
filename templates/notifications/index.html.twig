@@ -10,6 +10,124 @@
 {% block javascripts %}
     {{ parent() }}
     <script src="{{ asset('../assets/scripts/notification.js') }}" defer></script>
+    <script>
+    (function () {
+        const icons = {
+            like: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e91e63" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
+            match: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.8"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`,
+            message: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
+        };
+
+        // IDs déjà affichés au chargement
+        let knownIds = new Set(
+            [...document.querySelectorAll('#notif-list .notif-item-wrap')].map(el => el.dataset.id)
+        );
+
+        // ── Délégation d'events sur le container (couvre les éléments ajoutés dynamiquement) ──
+        const list = document.getElementById('notif-list');
+        if (list) {
+            // Clic sur une notif → mark as read
+            list.addEventListener('click', async function (e) {
+                const link = e.target.closest('.notif-item');
+                if (!link) return;
+                const wrap = link.closest('.notif-item-wrap');
+                const id   = wrap?.dataset.id;
+                const href = link.getAttribute('href');
+                if (!id || wrap.dataset.read === '1') return;
+
+                e.preventDefault();
+                link.classList.remove('unread');
+                link.querySelector('.notif-dot')?.remove();
+                const msg = link.querySelector('.notif-message');
+                if (msg) msg.style.fontWeight = '400';
+                wrap.dataset.read = '1';
+
+                try {
+                    await fetch('/api/notifications/' + id + '/read', {
+                        method: 'POST',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    });
+                } catch (_) {}
+
+                if (href && href !== '#') window.location.href = href;
+            });
+
+            // Clic sur supprimer
+            list.addEventListener('click', async function (e) {
+                const btn = e.target.closest('.notif-delete');
+                if (!btn) return;
+                e.preventDefault();
+                e.stopPropagation();
+                const id   = btn.dataset.id;
+                const wrap = btn.closest('.notif-item-wrap');
+
+                try {
+                    const res = await fetch('/api/notifications/' + id + '/delete', {
+                        method: 'POST',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    });
+                    if (res.ok) {
+                        wrap.style.transition = 'opacity .2s, transform .2s';
+                        wrap.style.opacity    = '0';
+                        wrap.style.transform  = 'translateX(20px)';
+                        setTimeout(() => wrap.remove(), 200);
+                    }
+                } catch (_) {
+                    wrap.remove();
+                }
+            });
+        }
+
+        // ── Polling nouvelles notifs ──
+        // IDs déjà affichés au chargement
+        let lastId = 0;
+        document.addEventListener('DOMContentLoaded', function () {
+            // Initialise lastId depuis le DOM une fois qu'il est prêt
+            document.querySelectorAll('#notif-list .notif-item-wrap').forEach(el => {
+                lastId = Math.max(lastId, parseInt(el.dataset.id) || 0);
+            });
+
+            // Démarre le polling seulement après l'init
+            setInterval(pollNotifs, 10_000);
+        });
+
+        async function pollNotifs() {
+            try {
+                const res = await fetch(`/api/notifications/list?after=${lastId}`);
+                if (!res.ok) return;
+                const notifs = await res.json();
+                if (!notifs.length) return;
+
+                notifs.forEach(n => {
+                    lastId = Math.max(lastId, n.id);
+
+                    const currentList = document.getElementById('notif-list');
+                    if (!currentList) return;
+
+                    const isUnread = !n.isRead;
+                    const li = document.createElement('li');
+                    li.className    = 'notif-item-wrap';
+                    li.dataset.id   = n.id;
+                    li.dataset.read = isUnread ? '0' : '1';
+                    li.innerHTML = `
+                        <a class="notif-item ${isUnread ? 'unread' : ''}" href="${n.link ?? '#'}">
+                            <div class="notif-icon ${n.type}">${icons[n.type] ?? ''}</div>
+                            <div class="notif-body">
+                                <div class="notif-message" style="${isUnread ? 'font-weight:600' : ''}">${n.message}</div>
+                                <div class="notif-time">À l'instant</div>
+                            </div>
+                            ${isUnread ? '<span class="notif-dot"></span>' : ''}
+                        </a>
+                        <button class="notif-delete" data-id="${n.id}">×</button>`;
+
+                    currentList.prepend(li);
+                });
+            } catch (_) {}
+        }
+
+        setInterval(pollNotifs, 10_000);
+    })();
+    </script>
 {% endblock %}
 
 

@@ -28,6 +28,19 @@ class NotificationRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    public function findForUserAfterId(RegisteredUser $user, int $afterId, int $limit = 30): array
+    {
+        return $this->createQueryBuilder('n')
+            ->where('n.recipient = :user')
+            ->andWhere('n.id > :afterId')
+            ->setParameter('user', $user)
+            ->setParameter('afterId', $afterId)
+            ->orderBy('n.createdAt', 'DESC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
     public function countUnread(RegisteredUser $user): int
     {
         return (int) $this->createQueryBuilder('n')
