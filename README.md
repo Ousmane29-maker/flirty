@@ -1,67 +1,131 @@
-# Flirty - Web Dating Application
+# Flirty 
+**A modern web dating application built with Symfony**
 
-**link** : [https://fliirty.alwaysdata.net](https://fliirty.alwaysdata.net) 
+Live demo: [https://fliirty.alwaysdata.net](https://fliirty.alwaysdata.net)
 
-This project is a modern web dating application built with Symfony. It focuses on authentic connections through a clean, minimalist, and high-performance user interface.
+---
 
-## Front-End Architecture
+## About
+Flirty is a full-featured dating platform focused on authentic connections through a clean and secure user experience. Built as a team project of 5 developers over one semester.
 
-The styling follows a modular CSS approach to ensure scalability and maintainability across the development team.
+---
 
-### CSS Organization
+## Features
+- Secure registration with **KYC identity verification** (documents stored outside public space, auto-deleted after validation)
+- Profile discovery with filtering by preferences
+- Like / match system with mutual like detection
+- **Real-time messaging** via the Mercure protocol
+- Notification system (in-app + email)
+- **Moderation dashboard**: manual profile validation, report management, statistics
+- Password reset via secure email token
 
-Styles are divided into three main layers located in the `assets/css/` directory:
+---
 
-1. **theme.css**: Contains the Design System (color palette, typography, spacing variables, and global resets).
-2. **components.css**: Includes reusable UI elements such as the Navigation Bar, Footer, and Cards.
-3. **landing.css**: Contains styles strictly dedicated to the homepage.
+## Tech Stack
+| Layer | Technology |
+|-------|-----------|
+| Backend | PHP 8, Symfony 7 |
+| Templating | Twig |
+| Frontend | JavaScript, CSS3 |
+| Real-time | Mercure |
+| Database | MySQL |
+| Testing | PHPUnit |
+| Hosting | AlwaysData |
 
-### Design System Variables
+---
 
-To maintain visual consistency, always use the defined CSS variables instead of hardcoded values:
+## Installation
 
-* **Primary Color**: `var(--primary)` (#FF6B6B) - Used for main actions and branding.
-* **Accent Color**: `var(--accent)` (#4ECDC4) - Used for highlights and secondary elements.
-* **Surface Colors**: `var(--white)` and `var(--gray-light)` for backgrounds and sections.
-* **Transitions**: Use `var(--transition)` for all hover and interactive effects.
+### 1. Clone the repository
+```bash
+git clone https://github.com/Ousmane29-maker/flirty.git
+cd flirty
+```
 
-## UI Components Guide
+### 2. Install dependencies
+```bash
+composer install
+```
 
-### Buttons
+### 3. Configure environment
+```bash
+cp .env .env.local
+# Edit .env.local with your database credentials
+```
 
-We use class composition for buttons. You must always combine the base `.btn` class (structure) with a specific variant class (skin).
+### 4. Database setup
+```bash
+# Drop existing database (warning: irreversible)
+php bin/console doctrine:database:drop --force
+ 
+# Create the database
+php bin/console doctrine:database:create
+ 
+# Run migrations
+php bin/console doctrine:migrations:migrate
+```
 
-| Button Type | HTML Classes | Usage |
-| :--- | :--- | :--- |
-| Primary | `btn btn-main` | Main call-to-action (e.g., Register, Submit). |
-| Secondary | `btn btn-outline` | Secondary actions (e.g., Login, Cancel). |
-| Inverted | `btn btn-white` | Used on dark or colorful backgrounds for contrast. |
+### 5. Seed the database
+```bash
+# Create centers of interest
+php bin/console app:create-interest
+ 
+# Create test users (default: 30)
+php bin/console app:create-user
+# or specify a count:
+php bin/console app:create-user 50
+ 
+# Create moderator account
+php bin/console app:create-moderator
+# Email: moderator@flirty.fr
+# Password: adminFlirty
+```
 
-**Example:**
-`<a href="/register" class="btn btn-main">Get Started</a>`
+### 6. Start the server
+```bash
+symfony server:start
+ 
+# Open in browser
+symfony open:local
+```
 
-### Utility Classes
+---
 
-* **.text-gradient**: Applies the brand's linear gradient to text elements.
-* **.container**: Standardizes horizontal alignment and maximum width (1200px).
-* **.text-primary**: Forces the text color to the brand's primary red/coral.
+## Architecture
+MVC architecture following Symfony conventions:
 
-## Development Guidelines
+```
+src/
+├── Controller/   # 20+ controllers (auth, messaging, moderation...)
+├── Entity/       # 14 entities (User, Message, Interaction, Report...)
+├── Service/      # Business logic (notifications...)
+├── Security/     # Authentication, login listeners
+├── Form/         # Symfony form types
+└── Repository/   # Database queries
+```
 
-1. **No Inline Styles**: All styling must be handled via CSS files.
-2. **Component Scoping**: If a component is used on more than one page, its style belongs in `components.css`.
-3. **Semantic HTML**: Use correct tags (`header`, `main`, `section`, `footer`) to ensure SEO and accessibility.
-4. **Responsive Design**: Mobile-first media queries are located at the bottom of each CSS file.
-5. **Global Components**: The Footer is static and inherited by everyone. The Navigation Bar is also global but features two modes:
-   - **Homepage Mode**: Transparent and absolute (auto-detected).
-   - **Standard Mode**: Solid background (default for all other pages).
-   *Note: You don't need to re-import the Navbar; it handles the switch automatically based on the route. (ToDo)*
-6. **Content Injection**: When creating a new page, only the `{% block body %}` and `{% block stylesheets %}` sections need to be populated.
+---
 
-## Project Contributors
-    KESOX
-* DIA Ousmane 
-* HAMIDOUNI Kaël
-* RAJONHARISOA Sanda Johns
-* LEVERT Ethan
-* QIN Xiao 
+## Security Highlights
+- KYC documents stored outside the public directory
+- Role-based API access control
+- Automatic deletion of sensitive documents post-validation
+- CSRF protection on all forms
+
+---
+
+## Tests
+Functional test suite with PHPUnit covering critical user flows and business logic.
+
+```bash
+php bin/phpunit
+```
+
+---
+
+## Team
+- DIA Ousmane
+- HAMIDOUNI Kaël
+- RAJONHARISOA Sanda Johns
+- LEVERT Ethan
+- QIN Xiao
