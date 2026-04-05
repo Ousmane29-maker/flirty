@@ -124,8 +124,10 @@ php bin/phpunit
 ---
 
 ## Team
-- DIA Ousmane
-- HAMIDOUNI Kaël
-- RAJONHARISOA Sanda Johns
-- LEVERT Ethan
-- QIN Xiao
+| Développeur | Contributions |
+|-------------|--------------|
+| DIA Ousmane | Registration, profile discovery, real-time messaging, conversation list, search |
+| HAMIDOUNI Kaël | KYC verification, profile view, notifications, conversation list |
+| RAJONHARISOA Sanda Johns | Password reset, mutual like, reported profiles list |
+| LEVERT Ethan | Profile configuration, preferences, like system, reports |
+| QIN Xiao | Authentication, first message, report handling |
